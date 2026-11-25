@@ -1,4 +1,4 @@
-name: Backend Quality Assurance CI
+name: UniGerman Quality Assurance CI
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-  lint-and-test:
+  backend-quality-gates:
     name: Ruff Linting & Pytest Suite
     runs-on: ubuntu-latest
 
@@ -52,7 +52,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Ruff Linting
+      - name: Run Ruff Linting & Formatting Check
         working-directory: ./backend
         run: |
           ruff check .
@@ -76,3 +76,51 @@ jobs:
           ADMIN_URL_PATH: secure-admin/
         run: |
           pytest
+
+  frontend-quality-gates:
+    name: ESLint Strict & Vitest Suite (FR-017)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check for Frontend Manifest
+        id: check_frontend
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "frontend_dir=frontend" >> $GITHUB_OUTPUT
+            echo "has_frontend=true" >> $GITHUB_OUTPUT
+          elif [ -f "package.json" ]; then
+            echo "frontend_dir=." >> $GITHUB_OUTPUT
+            echo "has_frontend=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_frontend=false" >> $GITHUB_OUTPUT
+            echo "Frontend workspace not yet initialized. Skipping frontend gates."
+          fi
+
+      - name: Install Dependencies
+        if: steps.check_frontend.outputs.has_frontend == 'true'
+        working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
+        run: |
+          if [ -f "package-lock.json" ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Run ESLint with TypeScript Strict Checking
+        if: steps.check_frontend.outputs.has_frontend == 'true'
+        working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
+        run: npm run lint -- --max-warnings 0
+
+      - name: Execute Vitest Suite
+        if: steps.check_frontend.outputs.has_frontend == 'true'
+        working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
+        run: npx vitest run
+

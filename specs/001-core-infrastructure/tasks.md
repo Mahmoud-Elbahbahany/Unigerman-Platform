@@ -171,3 +171,15 @@
 4. User Story 3 → Binary document vault (`bytea`) with 5 MB cap operational.
 5. User Story 4 → Automated daily backup and restore drill operational.
 6. Polish → Let's Encrypt TLS helper and quickstart validation suite executed.
+
+---
+
+## Phase 8: Convergence
+
+**Purpose**: Close implementation and specification gaps identified during drift review.
+
+- [X] T033 Implement staff IP allowlist middleware restricting access to ADMIN_URL_PATH in `backend/common/middleware.py` and `backend/tests/test_admin_access.py` per FR-004 (partial)
+- [X] T034 Add frontend quality gates (ESLint strict and Vitest) to GitHub Actions workflow in `.github/workflows/ci.yml` per FR-017 (partial)
+- [X] T035 Align container test path and PostgreSQL role unigerman_app in `specs/001-core-infrastructure/quickstart.md` per plan: operations (partial)
+- [X] T036 Synchronize HealthStatus DTO schema with flat boolean contract in `specs/001-core-infrastructure/data-model.md` per FR-005 (partial)
+

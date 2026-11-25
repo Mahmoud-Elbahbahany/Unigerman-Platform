@@ -83,21 +83,16 @@ class MonetaryFieldMixin(models.Model):
 
 ### `HealthStatus` (Non-persisted Data Transfer Object)
 
-Returned by `/api/health/` to monitor runtime container health:
+Returned by `/api/health/` per FR-005 and `contracts/health-check.json` to monitor runtime container health (strictly flat boolean flags without timing, latency, or metadata):
 
 ```json
 {
   "status": "healthy",
-  "database": {
-    "connected": true,
-    "pool": "pgbouncer",
-    "latency_ms": 2.4
-  },
-  "redis": {
-    "connected": true,
-    "latency_ms": 0.8
-  },
-  "timestamp": "2026-11-25T16:40:00+02:00",
-  "version": "1.0.0"
+  "database_connected": true,
+  "redis_connected": true
 }
 ```
+
+- **HTTP 200**: Both `database_connected` and `redis_connected` are `true`, `status` is `"healthy"`.
+- **HTTP 503**: Either `database_connected` or `redis_connected` is `false`, `status` is `"unhealthy"`.
+- **Design Rule (FR-005)**: No internal latencies, pool names, timestamps, or system error messages are exposed to unauthenticated callers.

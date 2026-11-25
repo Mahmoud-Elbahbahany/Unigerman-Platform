@@ -78,7 +78,7 @@ Validates 5 MB upload limits and binary `bytea` storage rules.
 
 ```bash
 # 1. Run unit and model tests for 5 MB cap and magic byte validation (JPEG, PNG, PDF)
-docker compose exec django pytest backend/tests/test_vault.py
+docker compose exec django pytest tests/test_vault.py
 
 # 2. Test Nginx-level upload cap rejection with 6 MB payload (returns HTTP 413)
 truncate -s 6M /tmp/test-large-file.pdf
@@ -96,7 +96,7 @@ Validates that currency columns are strictly created as `numeric(10, 2)`.
 
 ```bash
 # Inspect PostgreSQL schema for money columns
-docker compose exec postgres psql -U unigerman -d unigerman -c \
+docker compose exec postgres psql -U unigerman_app -d unigerman --pset=pager=off -c \
   "SELECT table_name, column_name, data_type, numeric_precision, numeric_scale \
    FROM information_schema.columns \
    WHERE data_type = 'numeric' AND numeric_scale = 2;"
