@@ -1,0 +1,91 @@
+UniGerman Platform — Technology Stack
+Recorded from product choices. This file overrides earlier analysis where they differ
+(SvelteKit and a TypeScript ORM in ADR-001 and ADR-002).
+
+Versions below are the latest stable security patches checked on 23 November 2026.
+Stay on these release lines and take patch updates. Do not run pre-releases.
+Sources: python.org (3.15.2), djangoproject.com (6.1.3), nodejs.org (26.13.1 LTS),
+npm react (19.3.1).
+
+1. Application shape
+- Browser app: React 19.3 + Vite SPA (TypeScript, strict mode).
+- API: a separate Django 6.1 service that returns JSON. The SPA never talks to PostgreSQL.
+- Staff editing: Django admin, staff-only, not linked from the public SPA.
+- Languages in the UI: English and Arabic (RTL).
+- Environments: local Docker, a staging VPS, and a production VPS. Staging uses the same Compose layout as production and a separate database.
+
+2. Pinned runtimes
+- Python 3.15.2 (latest stable; Django 6.1.3 supports it).
+- Django 6.1.3 (latest official release; November 2026 security patch).
+- Node.js 26.13.1 LTS ("Lithium") for the SPA build and GitHub Actions.
+- React 19.3.1 and the matching react-dom.
+- PostgreSQL 16 or newer, still in support. Do not use a major that no longer receives security fixes.
+- JavaScript packages: npm. Python checks: Ruff. SPA checks: ESLint with TypeScript strict.
+
+3. Frontend
+- React, built with Vite.
+- Routing and server data: React Router + TanStack Query.
+- Forms and client checks: React Hook Form + Zod. The API still validates every request.
+- Copy and locale: react-i18next (English and Arabic, including RTL layout).
+- Styling: Tailwind CSS. Design at 375px first; no horizontal scroll.
+- Every screen that loads or submits data has loading, empty, error, and success states.
+- Unit tests: Vitest.
+- Browser tests: Playwright (checkout and other critical flows), including keyboard use.
+- Errors: Sentry in the browser, plus the on-screen error state. A failure is never only a console message.
+
+4. Backend
+- Python and Django. One data layer: the Django ORM and Django migrations.
+- SQLAlchemy and Alembic are not used.
+- HTTP API: Django REST Framework (JSON). This is the standard, smallest complete API layer for a Django service called by a React SPA. Plain views would skip pagination, auth classes, and consistent errors; GraphQL is extra surface for a catalog and checkout.
+- App server: Gunicorn behind Nginx.
+- Auth:
+  - Django authentication, email + password.
+  - Passwords hashed with Argon2.
+  - Session cookie: Secure, HttpOnly, SameSite.
+  - CSRF on every state-changing request.
+  - No long-lived tokens in localStorage.
+  - Login rate limits.
+- Staff:
+  - TOTP two-factor on every staff account.
+  - Django admin is not on the public site menu. Reach it only from an allowlisted path or IP.
+- Payments: Paymob first, behind a gateway boundary so a second provider can be added without rewriting orders. Webhooks are accepted only after the Paymob HMAC check.
+- Money: PostgreSQL NUMERIC (not float, not double). Store Egyptian pounds with a fixed scale of 2 so piasters survive sums and refunds. The API sends amounts as decimal strings, and the SPA does not do currency math with JavaScript numbers.
+- Email: transactional SMTP over TLS (a provider such as Brevo or Resend). Credentials only in environment variables. The VPS is not the public mail server.
+- Background work: Celery, with the existing Redis as the broker. Paymob follow-up work and receipt email run in a worker, not inside the web request.
+- Uploads: size cap enforced at Nginx and in Django. File bytes are stored in PostgreSQL (bytea) with metadata in normal tables.
+- Errors: Sentry for Django, with request data that can hold a password or a card reference stripped before it is sent.
+
+5. Data and cache
+- PostgreSQL 16+ in Docker.
+- PgBouncer between Django and PostgreSQL.
+- Redis is cache-aside for catalog JSON and the Celery broker. Image bytes are not copied into Redis. Login sessions stay in Django’s database session store.
+- Catalog cache uses a short TTL and is invalidated when a catalog row changes.
+
+6. Security baseline
+- CORS allowlist of the SPA origin only. Staging and production origins are separate.
+- Nginx security headers: HSTS, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, frame denial.
+- TLS via Let’s Encrypt on Nginx.
+- Secrets only in an uncommitted env file. Staging and production use different secrets.
+- Parameterized queries through the Django ORM. No string-built SQL.
+
+7. Runtime, delivery, and operations
+- Docker Compose: Nginx, Django (Gunicorn), Celery worker, PostgreSQL, PgBouncer, Redis.
+- Nginx terminates TLS, serves the SPA build, and reverse-proxies the API.
+- Daily PostgreSQL backups, stored off the database volume, with a restore check.
+- JSON logs from Django and Nginx.
+- Sentry for application errors, and an external uptime check against the public production site.
+- GitHub Actions runs Ruff, pytest, ESLint, and Vitest on each change.
+
+8. Tests
+- pytest: orders, money rounding, Paymob callbacks (including a bad HMAC), and auth.
+- Vitest: React units.
+- Playwright: checkout against a running stack.
+
+9. Explicitly not in this stack
+- SvelteKit, Next.js, Prisma, Drizzle, SQLAlchemy, Alembic.
+- PocketBase or SQLite as the primary database.
+- Cloudflare R2, AWS S3, or MinIO (files live in PostgreSQL).
+- Stripe as the first payment provider.
+- GraphQL.
+- A staff UI inside the React app in v1.
+- Float or double columns for money.

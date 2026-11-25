@@ -1,0 +1,73 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UniGerman Platform - Core Infrastructure API",
+    "version": "1.0.0",
+    "description": "API contract for foundational platform infrastructure and public health monitoring per FR-005."
+  },
+  "paths": {
+    "/api/health/": {
+      "get": {
+        "summary": "Check system and service health",
+        "description": "Validates database connectivity via PgBouncer and Redis cache/broker ping. Public unauthenticated endpoint returning strictly status, database_connected, and redis_connected.",
+        "operationId": "getSystemHealth",
+        "tags": ["Infrastructure"],
+        "responses": {
+          "200": {
+            "description": "All core infrastructure dependencies are healthy and operational.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheckResponse"
+                },
+                "example": {
+                  "status": "healthy",
+                  "database_connected": true,
+                  "redis_connected": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more core services (PostgreSQL, PgBouncer, Redis) are degraded or unreachable. Returns no metadata, error text, or timing fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheckResponse"
+                },
+                "example": {
+                  "status": "unhealthy",
+                  "database_connected": false,
+                  "redis_connected": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthCheckResponse": {
+        "type": "object",
+        "required": ["status", "database_connected", "redis_connected"],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "unhealthy"]
+          },
+          "database_connected": {
+            "type": "boolean",
+            "description": "True if SELECT 1 through PgBouncer succeeds."
+          },
+          "redis_connected": {
+            "type": "boolean",
+            "description": "True if Redis PING succeeds."
+          }
+        }
+      }
+    }
+  }
+}

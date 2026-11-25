@@ -1,0 +1,546 @@
+{
+  "project": "UniGerman Platform",
+  "version": "2.0",
+  "updated": "2026-11-23",
+  "items": [
+    {
+      "id": "BR-001",
+      "type": "business",
+      "title": "Bilingual E-Commerce Service Catalog",
+      "description": "The platform shall present 100 standardized educational and migration service products across 11 category filters in both English and Arabic with transparent EGP pricing.",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-001", "FR-002", "FR-003", "FR-004", "CMP-001", "CMP-002"]
+    },
+    {
+      "id": "BR-002",
+      "type": "business",
+      "title": "Dynamic Shopping Cart Management",
+      "description": "The system shall maintain an accurate, session-isolated cart that defaults to empty for new visitors, and allows dynamic quantity adjustments and item removals.",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-005", "CMP-001"]
+    },
+    {
+      "id": "BR-003",
+      "type": "business",
+      "title": "Streamlined 2-Step Checkout",
+      "description": "The platform shall provide a secure checkout flow collecting student identification and billing address, displaying line-item summaries and exact EGP decimal amounts.",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-005", "FR-006", "FR-007", "CMP-001", "CMP-003"]
+    },
+    {
+      "id": "BR-004",
+      "type": "business",
+      "title": "Egyptian Payment Gateway Integration",
+      "description": "The system shall integrate localized Egyptian payment rails (Paymob / Cards / Fawry / Mobile Wallets) behind a gateway boundary with Celery async workers.",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-007", "FR-008", "FR-009", "FR-010", "CMP-003", "CMP-007"]
+    },
+    {
+      "id": "BR-005",
+      "type": "business",
+      "title": "Student Authentication & Staff Administration",
+      "description": "The platform shall provide Argon2 session authentication for students and an allowlisted, unlinked Django admin protected by mandatory TOTP 2FA for staff.",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-011", "FR-012", "FR-013", "FR-014", "CMP-005"]
+    },
+    {
+      "id": "BR-006",
+      "type": "business",
+      "title": "Institutional Academic Partnerships Portal",
+      "description": "The system shall provide an interactive presentation of partnership programs for Egyptian schools and universities, detailing the 8-step German Faculty blueprint.",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-016", "CMP-001", "CMP-006"]
+    },
+    {
+      "id": "BR-007",
+      "type": "business",
+      "title": "Consumer Protection & Legal Compliance",
+      "description": "The platform shall enforce consumer rights under Egyptian Law 181/2018 and secure student document uploads in PostgreSQL bytea.",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-006", "FR-015", "BRL-001", "CMP-001", "CMP-004"]
+    },
+    {
+      "id": "BR-008",
+      "type": "business",
+      "title": "Secondary Corporate Sector Promotion",
+      "description": "The platform shall showcase UniGerman's diversified commercial sectors (Car Trading & Rental, Agricultural Investment, Exhibition Management).",
+      "priority": "Medium",
+      "moscow": "Should",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-017", "CMP-001"]
+    },
+    {
+      "id": "BR-009",
+      "type": "business",
+      "title": "SPA State Reliability & Performance",
+      "description": "The platform shall eliminate loading glitches via TanStack Query caching, explicit screen states, and automated sitemaps.",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-002", "CMP-001", "CMP-008"]
+    },
+    {
+      "id": "BR-010",
+      "type": "business",
+      "title": "Multi-Branch Contact & Inquiry Routing",
+      "description": "The system shall display physical branch information and capture customer inquiries through a validated contact form routed via Celery.",
+      "priority": "Medium",
+      "moscow": "Should",
+      "source": "Docs/analysis/BRD.md#7.1",
+      "traces_to": ["FR-018", "CMP-006", "CMP-007"]
+    },
+    {
+      "id": "BRL-001",
+      "type": "business_rule",
+      "title": "14-Day Refund Policy & Exclusions",
+      "description": "Clients may cancel a service order within 14 days under Law 181/2018, excluding initiated assessments, admissions, or translation work.",
+      "source": "Docs/analysis/BRD.md#7.3"
+    },
+    {
+      "id": "BRL-002",
+      "type": "business_rule",
+      "title": "Clean Session Cart & Explicit Consent",
+      "description": "Fresh browser sessions must initialize with an empty cart. Checkout terms consent checkboxes must be unchecked by default.",
+      "source": "Docs/analysis/BRD.md#7.3"
+    },
+    {
+      "id": "BRL-003",
+      "type": "business_rule",
+      "title": "NUMERIC(10, 2) Egyptian Pound Precision",
+      "description": "All service catalog items and orders must be stored as NUMERIC(10, 2) in PostgreSQL and serialized as decimal strings.",
+      "source": "Docs/analysis/BRD.md#7.3"
+    },
+    {
+      "id": "BRL-004",
+      "type": "business_rule",
+      "title": "Authorized Cross-Border Data Transfer",
+      "description": "Student PII and academic records may only be transmitted to German educational institutions, banks, and embassy after authenticated consent.",
+      "source": "Docs/analysis/BRD.md#7.3"
+    },
+    {
+      "id": "FR-001",
+      "type": "functional",
+      "title": "100-Product Catalog DRF API with Redis Cache",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.1",
+      "traces_to": ["BR-001", "CMP-002"]
+    },
+    {
+      "id": "FR-002",
+      "type": "functional",
+      "title": "React 19 TanStack Query Catalog with 4 Screen States",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.1",
+      "traces_to": ["BR-001", "BR-009", "CMP-001"]
+    },
+    {
+      "id": "FR-003",
+      "type": "functional",
+      "title": "Instant Client-Side Category Filtering",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.1",
+      "traces_to": ["BR-001", "CMP-001"]
+    },
+    {
+      "id": "FR-004",
+      "type": "functional",
+      "title": "Tailwind CSS Mobile-First 375px & react-i18next RTL",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.1",
+      "traces_to": ["BR-001", "CMP-001"]
+    },
+    {
+      "id": "FR-005",
+      "type": "functional",
+      "title": "Empty Initial Cart State & Line-Item Removal",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.2",
+      "traces_to": ["BR-002", "BR-003", "CMP-001"]
+    },
+    {
+      "id": "FR-006",
+      "type": "functional",
+      "title": "React Hook Form + Zod Validation with Affirmative Consent",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.2",
+      "traces_to": ["BR-003", "BR-007", "CMP-001"]
+    },
+    {
+      "id": "FR-007",
+      "type": "functional",
+      "title": "Server-Side NUMERIC(10, 2) Price Recalculation",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.2",
+      "traces_to": ["BR-003", "BR-004", "CMP-003", "CMP-004"]
+    },
+    {
+      "id": "FR-008",
+      "type": "functional",
+      "title": "Pluggable Paymob Gateway Abstraction",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.2",
+      "traces_to": ["BR-004", "CMP-003"]
+    },
+    {
+      "id": "FR-009",
+      "type": "functional",
+      "title": "Paymob HMAC-SHA512 Webhook Verification & Idempotency",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.2",
+      "traces_to": ["BR-004", "CMP-003"]
+    },
+    {
+      "id": "FR-010",
+      "type": "functional",
+      "title": "Celery Asynchronous Receipt & Notification Dispatch",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.2",
+      "traces_to": ["BR-004", "CMP-007"]
+    },
+    {
+      "id": "FR-011",
+      "type": "functional",
+      "title": "Django Argon2 Session Auth with CSRF Protection",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.3",
+      "traces_to": ["BR-005", "CMP-005"]
+    },
+    {
+      "id": "FR-012",
+      "type": "functional",
+      "title": "Login Rate Limiting",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.3",
+      "traces_to": ["BR-005", "CMP-005"]
+    },
+    {
+      "id": "FR-013",
+      "type": "functional",
+      "title": "Self-Service Password Reset via Celery SMTP Worker",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.3",
+      "traces_to": ["BR-005", "CMP-005", "CMP-007"]
+    },
+    {
+      "id": "FR-014",
+      "type": "functional",
+      "title": "Allowlisted Django Admin with Mandatory TOTP 2FA",
+      "priority": "Critical",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.3",
+      "traces_to": ["BR-005", "CMP-005"]
+    },
+    {
+      "id": "FR-015",
+      "type": "functional",
+      "title": "PostgreSQL bytea Document Upload Storage (5MB Cap)",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.3",
+      "traces_to": ["BR-007", "CMP-004"]
+    },
+    {
+      "id": "FR-016",
+      "type": "functional",
+      "title": "Interactive Partnerships Schools/Universities Tabs",
+      "priority": "High",
+      "moscow": "Must",
+      "source": "Docs/analysis/SRS.md#3.4",
+      "traces_to": ["BR-006", "CMP-001"]
+    },
+    {
+      "id": "FR-017",
+      "type": "functional",
+      "title": "Corporate Multi-Sector Promotional Sections",
+      "priority": "Medium",
+      "moscow": "Should",
+      "source": "Docs/analysis/SRS.md#3.4",
+      "traces_to": ["BR-008", "CMP-001"]
+    },
+    {
+      "id": "FR-018",
+      "type": "functional",
+      "title": "Validated Inquiry Capture & Celery Dispatch",
+      "priority": "Medium",
+      "moscow": "Should",
+      "source": "Docs/analysis/SRS.md#3.4",
+      "traces_to": ["BR-010", "CMP-006", "CMP-007"]
+    },
+    {
+      "id": "CMP-001",
+      "type": "component",
+      "title": "React 19.3 Client SPA",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-002", "FR-003", "FR-004", "FR-005", "FR-006", "FR-016", "FR-017"]
+    },
+    {
+      "id": "CMP-002",
+      "type": "component",
+      "title": "Django REST Framework API Layer",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-001"]
+    },
+    {
+      "id": "CMP-003",
+      "type": "component",
+      "title": "Order & Payment Gateway Abstraction Engine",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-007", "FR-008", "FR-009"]
+    },
+    {
+      "id": "CMP-004",
+      "type": "component",
+      "title": "PostgreSQL Persistence Layer & Django ORM (PgBouncer)",
+      "description": "Django ORM is the exclusive data access layer and migration engine for all PostgreSQL database interactions. SQLAlchemy, Alembic, Prisma, and Drizzle are strictly excluded.",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-007", "FR-015"]
+    },
+    {
+      "id": "CMP-005",
+      "type": "component",
+      "title": "Authentication, Security & Staff Admin Subsystem",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-011", "FR-012", "FR-013", "FR-014"]
+    },
+    {
+      "id": "CMP-006",
+      "type": "component",
+      "title": "Institutional Partnerships & Lead Inquiries Module",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-016", "FR-018"]
+    },
+    {
+      "id": "CMP-007",
+      "type": "component",
+      "title": "Celery Background Worker & Redis Broker",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["FR-010", "FR-013", "FR-018"]
+    },
+    {
+      "id": "CMP-008",
+      "type": "component",
+      "title": "Nginx Reverse Proxy, Security & Operations Runtime",
+      "source": "Docs/analysis/SDD.md#4.2",
+      "traces_to": ["BR-009", "NFR-004"]
+    },
+    {
+      "id": "NFR-001",
+      "type": "non_functional",
+      "title": "SPA First Contentful Paint < 1.2s; Gzipped JS < 250KB",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-001", "BR-009"]
+    },
+    {
+      "id": "NFR-002",
+      "type": "non_functional",
+      "title": "Mobile-First Layout with Zero Horizontal Scroll at 375px",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-001", "BR-003"]
+    },
+    {
+      "id": "NFR-003",
+      "type": "non_functional",
+      "title": "Fixed Scale NUMERIC(10, 2) Monetary Precision",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-003", "BR-004"]
+    },
+    {
+      "id": "NFR-004",
+      "type": "non_functional",
+      "title": "Cryptographic Protection (Argon2, Paymob HMAC, Nginx Headers)",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-004", "BR-005"]
+    },
+    {
+      "id": "NFR-005",
+      "type": "non_functional",
+      "title": "Automated Testing Coverage (pytest, Vitest, Playwright)",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-001", "BR-003", "BR-004"]
+    },
+    {
+      "id": "NFR-006",
+      "type": "non_functional",
+      "title": "Real-time Sentry Monitoring with PII Sanitization",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-001", "BR-005"]
+    },
+    {
+      "id": "NFR-007",
+      "type": "non_functional",
+      "title": "Daily PostgreSQL Backups with Restore Verification",
+      "source": "Docs/analysis/SRS.md#4",
+      "traces_to": ["BR-003", "BR-004"]
+    },
+    {
+      "id": "TRK-001",
+      "type": "technical_risk",
+      "title": "PocketBase-to-PostgreSQL Data Migration Downtime",
+      "score": 9,
+      "source": "Docs/analysis/SDD.md#9"
+    },
+    {
+      "id": "TRK-002",
+      "type": "technical_risk",
+      "title": "Paymob Webhook Dropped Callbacks",
+      "score": 12,
+      "source": "Docs/analysis/SDD.md#9"
+    },
+    {
+      "id": "TRK-003",
+      "type": "technical_risk",
+      "title": "PostgreSQL bytea Storage Bloat",
+      "score": 6,
+      "source": "Docs/analysis/SDD.md#9"
+    },
+    {
+      "id": "TM-001",
+      "type": "threat",
+      "title": "Price Tampering on Checkout Payload",
+      "source": "Docs/analysis/SDD.md#7",
+      "traces_to": ["FR-007", "CMP-003"]
+    },
+    {
+      "id": "TM-002",
+      "type": "threat",
+      "title": "Paymob Webhook Callback Spoofing",
+      "source": "Docs/analysis/SDD.md#7",
+      "traces_to": ["FR-009", "CMP-003"]
+    },
+    {
+      "id": "TM-003",
+      "type": "threat",
+      "title": "Repudiation & Webhook Replay Attacks",
+      "source": "Docs/analysis/SDD.md#7",
+      "traces_to": ["FR-009", "CMP-003"]
+    },
+    {
+      "id": "TM-004",
+      "type": "threat",
+      "title": "Malicious File Upload Execution",
+      "source": "Docs/analysis/SDD.md#7",
+      "traces_to": ["FR-015", "CMP-004"]
+    },
+    {
+      "id": "TM-005",
+      "type": "threat",
+      "title": "Staff Django Admin Brute-Force & Disclosure",
+      "source": "Docs/analysis/SDD.md#7",
+      "traces_to": ["FR-014", "CMP-005"]
+    },
+    {
+      "id": "TM-006",
+      "type": "threat",
+      "title": "Session Hijacking & XSS Credential Theft",
+      "source": "Docs/analysis/SDD.md#7",
+      "traces_to": ["FR-011", "CMP-005"]
+    },
+    {
+      "id": "KPI-001",
+      "type": "kpi",
+      "title": "Online Order Conversion Growth",
+      "target": "+35% increase within 6 months",
+      "source": "Docs/analysis/BRD.md#14",
+      "traces_to": ["BR-003", "BR-004"]
+    },
+    {
+      "id": "KPI-002",
+      "type": "kpi",
+      "title": "Cart Abandonment Reduction",
+      "target": "< 20% abandonment rate",
+      "source": "Docs/analysis/BRD.md#14",
+      "traces_to": ["BR-002", "BR-004"]
+    },
+    {
+      "id": "KPI-003",
+      "type": "kpi",
+      "title": "SPA Direct URL Loading Error Rate",
+      "target": "0.00% false 404/not found errors",
+      "source": "Docs/analysis/BRD.md#14",
+      "traces_to": ["BR-009"]
+    },
+    {
+      "id": "KPI-004",
+      "type": "kpi",
+      "title": "Institutional University MoUs",
+      "target": ">= 5 qualified MoUs signed per annum",
+      "source": "Docs/analysis/BRD.md#14",
+      "traces_to": ["BR-006"]
+    },
+    {
+      "id": "KPI-005",
+      "type": "kpi",
+      "title": "Core Web Vitals & Lighthouse Score",
+      "target": ">= 90 Mobile Performance score",
+      "source": "Docs/analysis/BRD.md#14",
+      "traces_to": ["BR-001", "BR-009"]
+    },
+    {
+      "id": "RSK-001",
+      "type": "risk",
+      "title": "German Embassy Visa Waitlist Bottlenecks",
+      "category": "External / Operational",
+      "score": 20,
+      "source": "Docs/analysis/BRD.md#12"
+    },
+    {
+      "id": "RSK-002",
+      "type": "risk",
+      "title": "Checkout Drop-off via Missing Payment Gateway",
+      "category": "Technical / Revenue",
+      "score": 16,
+      "source": "Docs/analysis/BRD.md#12"
+    },
+    {
+      "id": "RSK-003",
+      "type": "risk",
+      "title": "Traffic & Conversion Loss from SSR Hydration Glitch",
+      "category": "Technical / SEO",
+      "score": 16,
+      "source": "Docs/analysis/BRD.md#12"
+    },
+    {
+      "id": "RSK-004",
+      "type": "risk",
+      "title": "EGP Currency Depreciation",
+      "category": "Financial",
+      "score": 12,
+      "source": "Docs/analysis/BRD.md#12"
+    },
+    {
+      "id": "RSK-005",
+      "type": "risk",
+      "title": "Arabic Translation Leakage Damaging Trust",
+      "category": "UX / Brand",
+      "score": 9,
+      "source": "Docs/analysis/BRD.md#12"
+    }
+  ]
+}

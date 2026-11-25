@@ -1,0 +1,32 @@
+# ==============================================================================
+# UniGerman Docker Compose Local Development Override Example
+# ==============================================================================
+# Usage:
+#   cp docker-compose.override.yml.example docker-compose.override.yml
+# ==============================================================================
+
+services:
+  django:
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=True
+
+  celery_worker:
+    volumes:
+      - ./backend:/app
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  pgbouncer:
+    ports:
+      - "6432:6432"
+
+  redis:
+    ports:
+      - "6379:6379"
