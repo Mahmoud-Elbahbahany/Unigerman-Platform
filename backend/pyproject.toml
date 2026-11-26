@@ -36,7 +36,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["config", "common", "core"]
+known-first-party = ["config", "common", "core", "catalog"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

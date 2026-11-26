@@ -10,4 +10,7 @@ if [ ! -f /etc/letsencrypt/live/unigerman.education/fullchain.pem ]; then
         -subj "/CN=unigerman.education"
 fi
 
+mkdir -p /var/cache/nginx/catalog_images
+chown -R nginx:nginx /var/cache/nginx
+
 exec nginx -g "daemon off;"

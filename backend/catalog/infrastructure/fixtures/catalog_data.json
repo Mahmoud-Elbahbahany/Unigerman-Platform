@@ -1,0 +1,1072 @@
+{
+  "categories": [
+    {
+      "id": "german-language",
+      "name_en": "German Language",
+      "name_ar": "اللغة الألمانية",
+      "sort_order": 1
+    },
+    {
+      "id": "consultations",
+      "name_en": "Consultations",
+      "name_ar": "الاستشارات",
+      "sort_order": 2
+    },
+    {
+      "id": "university-services",
+      "name_en": "University Services",
+      "name_ar": "خدمات الجامعات",
+      "sort_order": 3
+    },
+    {
+      "id": "administrative-services",
+      "name_en": "Administrative Services",
+      "name_ar": "الخدمات الإدارية",
+      "sort_order": 4
+    },
+    {
+      "id": "accommodation",
+      "name_en": "Accommodation",
+      "name_ar": "خدمات السكن",
+      "sort_order": 5
+    },
+    {
+      "id": "visa-services",
+      "name_en": "Visa Services",
+      "name_ar": "خدمات التأشيرة",
+      "sort_order": 6
+    },
+    {
+      "id": "document-services",
+      "name_en": "Document Services",
+      "name_ar": "خدمات الوثائق",
+      "sort_order": 7
+    },
+    {
+      "id": "travel-services",
+      "name_en": "Travel Services",
+      "name_ar": "خدمات السفر",
+      "sort_order": 8
+    },
+    {
+      "id": "career-services",
+      "name_en": "Career Services",
+      "name_ar": "خدمات التوظيف والمسار المهني",
+      "sort_order": 9
+    },
+    {
+      "id": "premium-services",
+      "name_en": "Premium Services",
+      "name_ar": "الخدمات المتميزة",
+      "sort_order": 10
+    },
+    {
+      "id": "vip-services",
+      "name_en": "VIP Services",
+      "name_ar": "خدمات كبار الشخصيات",
+      "sort_order": 11
+    }
+  ],
+  "products": [
+    {
+      "slug": "german-proficiency-assessment",
+      "category_id": "german-language",
+      "title_en": "German Proficiency Assessment",
+      "title_ar": "تقييم الكفاءة اللغوية الألمانية",
+      "description_en": "Comprehensive diagnostic exam assessing CEFR level across grammar, reading comprehension, writing, and speaking.",
+      "description_ar": "امتحان تشخيصي شامل لتقييم المستوى وفق الإطار الأوروبي المشترك للغات عبر القواعد والفهم والكتابة والتحدث.",
+      "price_egp": "650.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-language-guidance",
+      "category_id": "german-language",
+      "title_en": "German Language Guidance",
+      "title_ar": "إرشادات تعلم اللغة الألمانية",
+      "description_en": "1-on-1 personalized advisory outlining self-study schedules, materials, and exam milestones.",
+      "description_ar": "جلسة إرشادية فردية لتحديد جداول الدراسة الذاتية والمواد الدراسية ومواعيد الاختبارات.",
+      "price_egp": "1350.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-interview-training",
+      "category_id": "german-language",
+      "title_en": "German Interview Training",
+      "title_ar": "تدريب على مقابلات اللغة الألمانية",
+      "description_en": "Intensive mock sessions preparing students for university oral admissions and embassy visa interviews.",
+      "description_ar": "جلسات محاكاة مكثفة لإعداد الطلاب لاختبارات القبول الشفوي في الجامعات ومقابلات التأشيرة.",
+      "price_egp": "2350.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-learning-roadmap",
+      "category_id": "german-language",
+      "title_en": "German Learning Roadmap",
+      "title_ar": "خريطة طريق تعلم الألمانية",
+      "description_en": "Structured timeline matching target intake dates with language course requirements.",
+      "description_ar": "جدول زمني منظم يربط تواريخ القبول المستهدفة مع متطلبات مستويات اللغة.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "language-school-enrollment",
+      "category_id": "german-language",
+      "title_en": "Language School Enrollment",
+      "title_ar": "التسجيل في معهد لغة في ألمانيا",
+      "description_en": "Official placement and admission into recognized German language institutes in Germany.",
+      "description_ar": "تسجيل وقبول رسمي في معاهد لغة ألمانية معتمدة داخل ألمانيا.",
+      "price_egp": "5000.00",
+      "is_active": true
+    },
+    {
+      "slug": "language-course-selection-service",
+      "category_id": "german-language",
+      "title_en": "Language Course Selection Service",
+      "title_ar": "خدمة اختيار الدورة اللغوية",
+      "description_en": "Comparative institutional analysis based on location, visa-compliant intensive hours, and tuition rates.",
+      "description_ar": "تحليل مقارن للمعاهد بناءً على الموقع والساعات المكثفة المتوافقة مع التأشيرة والرسوم.",
+      "price_egp": "10900.00",
+      "is_active": true
+    },
+    {
+      "slug": "language-school-to-university-pathway",
+      "category_id": "german-language",
+      "title_en": "Language School to University Pathway",
+      "title_ar": "مسار معهد اللغة إلى الجامعة",
+      "description_en": "Dual-admission strategy pairing intensive language preparation in Germany with conditional university admission.",
+      "description_ar": "استراتيجية قبول مزدوج تجمع بين دراسة اللغة المكثفة في ألمانيا والقبول الجامعي المشروط.",
+      "price_egp": "15500.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-language-support-program",
+      "category_id": "german-language",
+      "title_en": "Complete Language Support Program",
+      "title_ar": "برنامج دعم اللغة الشامل",
+      "description_en": "All-inclusive tutoring and mentoring from A1 beginner through B2/C1 fluency with official exam drills (Goethe/TestDaF).",
+      "description_ar": "تدريس وإرشاد شامل من مستوى المبتدئ A1 حتى الطلاقة B2/C1 مع تدريبات الامتحانات الرسمية.",
+      "price_egp": "32800.00",
+      "is_active": true
+    },
+    {
+      "slug": "quick-online-consultation",
+      "category_id": "consultations",
+      "title_en": "Quick Online Consultation",
+      "title_ar": "استشارة سريعة عبر الإنترنت",
+      "description_en": "Rapid 15–20 minute session for urgent questions.",
+      "description_ar": "جلسة سريعة لمدة 15-20 دقيقة للإجابة عن الأسئلة العاجلة.",
+      "price_egp": "450.00",
+      "is_active": true
+    },
+    {
+      "slug": "standard-online-consultation",
+      "category_id": "consultations",
+      "title_en": "Standard Online Consultation",
+      "title_ar": "استشارة قياسية عبر الإنترنت",
+      "description_en": "45-minute in-depth academic profiling.",
+      "description_ar": "جلسة مفصلة لمدة 45 دقيقة لتحديد الملف الأكاديمي والخيارات المتاحة.",
+      "price_egp": "950.00",
+      "is_active": true
+    },
+    {
+      "slug": "extended-in-person-consultation",
+      "category_id": "consultations",
+      "title_en": "Extended In-Person Consultation",
+      "title_ar": "استشارة شخصية موسعة",
+      "description_en": "90-minute face-to-face meeting at New Cairo or Maadi branches.",
+      "description_ar": "جلسة مقابلة مباشرة لمدة 90 دقيقة في فروع القاهرة الجديدة أو المعادي.",
+      "price_egp": "1850.00",
+      "is_active": true
+    },
+    {
+      "slug": "career-path-consultation",
+      "category_id": "consultations",
+      "title_en": "Career Path Consultation",
+      "title_ar": "استشارة المسار المهني",
+      "description_en": "Evaluating high-demand professions in the German economy against the student's background.",
+      "description_ar": "تقييم المهن ذات الطلب العالي في سوق العمل الألماني بناءً على خلفية الطالب.",
+      "price_egp": "2800.00",
+      "is_active": true
+    },
+    {
+      "slug": "parent-consultation-session",
+      "category_id": "consultations",
+      "title_en": "Parent Consultation Session",
+      "title_ar": "جلسة استشارة لأولياء الأمور",
+      "description_en": "Dedicated session for parents addressing security, cost of living, blocked accounts, and health insurance.",
+      "description_ar": "جلسة خاصة لأولياء الأمور تغطي الأمان وتكاليف المعيشة والحساب المغلق والتأمين الصحي.",
+      "price_egp": "2400.00",
+      "is_active": true
+    },
+    {
+      "slug": "country-comparison-service",
+      "category_id": "consultations",
+      "title_en": "Country Comparison Service",
+      "title_ar": "خدمة مقارنة الوجهات الدراسية",
+      "description_en": "In-depth structural comparison of higher education in Germany vs. UK, USA, Austria, and Canada.",
+      "description_ar": "مقارنة هيكلية متعمقة بين التعليم العالي في ألمانيا والدول الأخرى.",
+      "price_egp": "7800.00",
+      "is_active": true
+    },
+    {
+      "slug": "one-month-germany-prep-advisory",
+      "category_id": "consultations",
+      "title_en": "One-Month Germany Prep Advisory",
+      "title_ar": "استشارة الإعداد قبل السفر بشهر",
+      "description_en": "Intensive 4-week guidance immediately preceding departure.",
+      "description_ar": "إرشاد مكثف لمدة 4 أسابيع قبل السفر مباشرة لضمان الجاهزية التامة.",
+      "price_egp": "17300.00",
+      "is_active": true
+    },
+    {
+      "slug": "university-program-strategy-consultation",
+      "category_id": "consultations",
+      "title_en": "University Program Strategy Consultation",
+      "title_ar": "استشارة استراتيجية اختيار التخصص",
+      "description_en": "Personalized session determining target faculties and study programs.",
+      "description_ar": "جلسة مخصصة لتحديد الكليات والبرامج الدراسية المناسبة لأهداف الطالب.",
+      "price_egp": "3500.00",
+      "is_active": true
+    },
+    {
+      "slug": "financial-planning-consultation",
+      "category_id": "consultations",
+      "title_en": "Financial Planning & Blocked Account Consultation",
+      "title_ar": "استشارة التخطيط المالي والحساب البنكي",
+      "description_en": "Advisory detailing blocked account providers, living budget, and deposit timeline.",
+      "description_ar": "إرشادات حول مزودي الحساب المغلق وميزانية المعيشة والجدول الزمني للتحويل.",
+      "price_egp": "1900.00",
+      "is_active": true
+    },
+    {
+      "slug": "master-thesis-research-consultation",
+      "category_id": "consultations",
+      "title_en": "Master Thesis & Research Proposal Consultation",
+      "title_ar": "استشارة مقترح البحث والماجستير",
+      "description_en": "Consultation on academic research alignment with German university chairs.",
+      "description_ar": "جلسة استشارية لمواءمة خطة البحث مع متطلبات أساتذة الجامعات الألمانية.",
+      "price_egp": "4500.00",
+      "is_active": true
+    },
+    {
+      "slug": "phd-advisory-professor-outreach",
+      "category_id": "consultations",
+      "title_en": "PhD Advisory & Professor Outreach Session",
+      "title_ar": "استشارة الدكتوراه والتواصل مع المشرفين",
+      "description_en": "Strategic guidance for doctoral candidates on finding doctoral advisors (Doktorvater).",
+      "description_ar": "إرشادات استراتيجية لمرشحي الدكتوراه حول إيجاد المشرف الأكاديمي والتواصل معه.",
+      "price_egp": "6200.00",
+      "is_active": true
+    },
+    {
+      "slug": "annual-study-plan",
+      "category_id": "university-services",
+      "title_en": "Annual Study Plan",
+      "title_ar": "خطة دراسية سنوية",
+      "description_en": "Comprehensive 12-month roadmap for university selection and test preparation.",
+      "description_ar": "خطة طريق شاملة لمدة 12 شهراً لاختيار الجامعات والاستعداد لاختبارات القبول.",
+      "price_egp": "10000.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-germany-study-plan",
+      "category_id": "university-services",
+      "title_en": "Complete Germany Study Plan",
+      "title_ar": "الخطة الدراسية الكاملة لألمانيا",
+      "description_en": "Tailored degree program matching and admission strategy.",
+      "description_ar": "استراتيجية قبول ومطابقة دقيقة للدرجات العلمية والجامعات.",
+      "price_egp": "11900.00",
+      "is_active": true
+    },
+    {
+      "slug": "bachelors-degree-package",
+      "category_id": "university-services",
+      "title_en": "Bachelor's Degree Package",
+      "title_ar": "باقة التقديم لدرجة البكالوريوس",
+      "description_en": "Complete application management for undergraduate programs across German universities.",
+      "description_ar": "إدارة كاملة لطلبات التقديم لبرامج البكالوريوس في الجامعات الألمانية.",
+      "price_egp": "14600.00",
+      "is_active": true
+    },
+    {
+      "slug": "masters-degree-strategy-package",
+      "category_id": "university-services",
+      "title_en": "Master's Degree Strategy & Filing Packages",
+      "title_ar": "باقة التقديم لدرجة الماجستير",
+      "description_en": "Customized packages for graduate and research degrees.",
+      "description_ar": "باقات مخصصة لدرجات الدراسات العليا والماجستير البحثي.",
+      "price_egp": "16500.00",
+      "is_active": true
+    },
+    {
+      "slug": "studienkolleg-placement-services",
+      "category_id": "university-services",
+      "title_en": "Studienkolleg Placement Services",
+      "title_ar": "خدمة القبول في سنة التحضيرية",
+      "description_en": "Application and entrance exam preparation for Egyptian Thanaweya Amma holders.",
+      "description_ar": "التقديم والتحضير لاختبار القبول للسنة التحضيرية لحملة الثانوية العامة.",
+      "price_egp": "12500.00",
+      "is_active": true
+    },
+    {
+      "slug": "uniassist-application-handling",
+      "category_id": "university-services",
+      "title_en": "UniAssist Application Handling",
+      "title_ar": "إدارة التقديم عبر يوني أسيست",
+      "description_en": "Official document authentication, VPD conversion, and portal submission.",
+      "description_ar": "تصديق المستندات وتحويل المعدل للتقييم الأولي وإرسال الطلبات عبر البوابة.",
+      "price_egp": "3800.00",
+      "is_active": true
+    },
+    {
+      "slug": "university-document-verification",
+      "category_id": "university-services",
+      "title_en": "University Application Document Verification",
+      "title_ar": "تدقيق وثائق التقديم الجامعي",
+      "description_en": "Detailed compliance check against German university admission prerequisites.",
+      "description_ar": "فحص دقيق لتوافق الأوراق والمعدل مع شروط القبول بالجامعات المستهدفة.",
+      "price_egp": "2800.00",
+      "is_active": true
+    },
+    {
+      "slug": "direct-state-university-application",
+      "category_id": "university-services",
+      "title_en": "Direct State University Application",
+      "title_ar": "التقديم المباشر للجامعات الحكومية",
+      "description_en": "Handling direct portal admissions for universities outside the UniAssist system.",
+      "description_ar": "إدارة التقديم عبر البوابات المباشرة للجامعات المستقلة عن يوني أسيست.",
+      "price_egp": "4200.00",
+      "is_active": true
+    },
+    {
+      "slug": "private-university-priority-admission",
+      "category_id": "university-services",
+      "title_en": "Private University Priority Admission",
+      "title_ar": "القبول المباشر في الجامعات الخاصة",
+      "description_en": "Fast-track guaranteed processing for accredited private German universities.",
+      "description_ar": "إجراءات سريعة ومضمونة للقبول في الجامعات الألمانية الخاصة المعتمدة.",
+      "price_egp": "8500.00",
+      "is_active": true
+    },
+    {
+      "slug": "english-taught-bachelor-placement",
+      "category_id": "university-services",
+      "title_en": "English-Taught Bachelor Program Placement",
+      "title_ar": "قبول برامج البكالوريوس باللغة الإنجليزية",
+      "description_en": "Targeted search and application for English-medium undergraduate degrees.",
+      "description_ar": "بحث متخصص والتقديم لبرامج البكالوريوس التي تدرس باللغة الإنجليزية في ألمانيا.",
+      "price_egp": "13200.00",
+      "is_active": true
+    },
+    {
+      "slug": "english-taught-master-placement",
+      "category_id": "university-services",
+      "title_en": "English-Taught Master Program Placement",
+      "title_ar": "قبول برامج الماجستير باللغة الإنجليزية",
+      "description_en": "Targeted application filing for English-medium graduate programs.",
+      "description_ar": "إدارة التقديم لبرامج الماجستير الدولية التي تدرس بالكامل بالإنجليزية.",
+      "price_egp": "15000.00",
+      "is_active": true
+    },
+    {
+      "slug": "technical-university-tu9-track",
+      "category_id": "university-services",
+      "title_en": "Technical University (TU9) Application Track",
+      "title_ar": "مسار التقديم للجامعات التقنية TU9",
+      "description_en": "Specialized application track for Germany's leading technical universities.",
+      "description_ar": "مسار تقديم متخصص للنخبة من الجامعات التقنية الرائدة في ألمانيا.",
+      "price_egp": "18000.00",
+      "is_active": true
+    },
+    {
+      "slug": "medical-dentistry-admissions-strategy",
+      "category_id": "university-services",
+      "title_en": "Medical & Dentistry Admissions Strategy",
+      "title_ar": "استراتيجية قبول كليات الطب وطب الأسنان",
+      "description_en": "High-competition filing strategy for restricted medical majors (Numerus Clausus).",
+      "description_ar": "استراتيجية تقديم دقيقة للتخصصات الطبية ذات التنافسية العالية والمعدلات المحددة.",
+      "price_egp": "21000.00",
+      "is_active": true
+    },
+    {
+      "slug": "studienkolleg-aufnahmepruefung-track",
+      "category_id": "university-services",
+      "title_en": "Studienkolleg Aufnahmeprüfung Preparation Track",
+      "title_ar": "مسار الإعداد لاختبار القبول التحضيري",
+      "description_en": "Academic curriculum drills in German mathematics and core subjects.",
+      "description_ar": "تدريب مكثف على نماذج اختبارات القبول في الرياضيات والمواد الأساسية.",
+      "price_egp": "9500.00",
+      "is_active": true
+    },
+    {
+      "slug": "duales-studium-placement",
+      "category_id": "university-services",
+      "title_en": "Duales Studium Application & Placement",
+      "title_ar": "التقديم للدراسة المزدوجة مع التدريب العملي",
+      "description_en": "Securing corporate training contracts paired with technical university study.",
+      "description_ar": "التنسيق للحصول على عقود تدريب مع الشركات بالتوازي مع الدراسة الجامعية.",
+      "price_egp": "19500.00",
+      "is_active": true
+    },
+    {
+      "slug": "semester-contribution-enrollment",
+      "category_id": "university-services",
+      "title_en": "Semester Contribution & Enrollment Support",
+      "title_ar": "دعم دفع رسوم الفصل والتسجيل النهائي",
+      "description_en": "Step-by-step guidance transferring semester fees and obtaining student ID (Immatrikulation).",
+      "description_ar": "دعم تحويل الرسوم الفصلية واستكمال إجراءات القيد واستلام البطاقة الجامعية.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "academic-transcripts-vpd-filing",
+      "category_id": "university-services",
+      "title_en": "Academic Transcripts & VPD Equivalency Filing",
+      "title_ar": "معادلة الشهادات وشهادة التقييم الأولي VPD",
+      "description_en": "Managing document translations and grade conversions via official German authorities.",
+      "description_ar": "إدارة ترجمة وتصديق وتحويل كشوف الدرجات للحصول على شهادة VPD.",
+      "price_egp": "4800.00",
+      "is_active": true
+    },
+    {
+      "slug": "second-round-clearing-support",
+      "category_id": "university-services",
+      "title_en": "Second-Round University Clearing Support",
+      "title_ar": "دعم الجولة التكميلية للقبول الجامعي",
+      "description_en": "Tracking vacant seats (Losverfahren) and late clearing admission slots.",
+      "description_ar": "متابعة المقاعد الشاغرة في جولات القبول الإضافية بعد انتهاء المواعيد الرسمية.",
+      "price_egp": "5500.00",
+      "is_active": true
+    },
+    {
+      "slug": "post-baccalaureate-foundation-track",
+      "category_id": "university-services",
+      "title_en": "Post-Baccalaureate Foundation Track",
+      "title_ar": "مسار السنة التأهيلية لخريجي الجامعات",
+      "description_en": "Preparing non-EU degree holders for Master's qualification eligibility.",
+      "description_ar": "إعداد خريجي الجامعات لسد الفجوات الأكاديمية المطلوبة لبرامج الماجستير.",
+      "price_egp": "14000.00",
+      "is_active": true
+    },
+    {
+      "slug": "university-transfer-credit-recognition",
+      "category_id": "university-services",
+      "title_en": "University Transfer & Credit Recognition",
+      "title_ar": "تحويل الساعات المعتمدة والدراسة الجامعية",
+      "description_en": "Filing course descriptions and syllabus mappings for transfer students.",
+      "description_ar": "إعداد التوصيفات الأكاديمية لمعادلة الساعات المكتسبة والتحويل للجامعات الألمانية.",
+      "price_egp": "11000.00",
+      "is_active": true
+    },
+    {
+      "slug": "aps-documentation-preparation",
+      "category_id": "administrative-services",
+      "title_en": "APS Documentation Preparation",
+      "title_ar": "تجهيز أوراق فحص شهادة APS",
+      "description_en": "Compiling and certifying academic records for the German Academic Evaluation Centre (APS).",
+      "description_ar": "تجميع وتوثيق الملف الأكاديمي لمركز تقييم الشهادات الأكاديمية الألماني APS.",
+      "price_egp": "3700.00",
+      "is_active": true
+    },
+    {
+      "slug": "aps-interview-preparation",
+      "category_id": "administrative-services",
+      "title_en": "APS Interview Preparation",
+      "title_ar": "التدريب على مقابلة APS",
+      "description_en": "Coaching for technical and academic subject interviews.",
+      "description_ar": "تدريب مكثف على المقابلة العلمية ومناقشة المقررات الدراسية لـ APS.",
+      "price_egp": "4600.00",
+      "is_active": true
+    },
+    {
+      "slug": "blocked-account-insurance-setup",
+      "category_id": "administrative-services",
+      "title_en": "Blocked Account & Insurance Setup",
+      "title_ar": "فتح الحساب المغلق والتأمين الصحي",
+      "description_en": "Opening a German Sperrkonto (via Expatrio, Fintiba, or Coracle) and enrolling in statutory health insurance (TK / Barmer).",
+      "description_ar": "فتح الحساب البنكي المغلق والاشتراك في التأمين الصحي الحكومي المعتمد.",
+      "price_egp": "19200.00",
+      "is_active": true
+    },
+    {
+      "slug": "city-registration-anmeldung-guidance",
+      "category_id": "administrative-services",
+      "title_en": "City Registration (Anmeldung) & German Tax ID Guidance",
+      "title_ar": "تسجيل السكن والحصول على الرقم الضريبي",
+      "description_en": "Support for local municipality registration upon arrival.",
+      "description_ar": "المساعدة في حجز موعد البلدية وإتمام تسجيل محل الإقامة واستخراج الرقم الضريبي.",
+      "price_egp": "1400.00",
+      "is_active": true
+    },
+    {
+      "slug": "health-insurance-enrollment-exemption",
+      "category_id": "administrative-services",
+      "title_en": "Health Insurance Enrollment & Exemption",
+      "title_ar": "تسجيل وإعفاء التأمين الصحي الجامعي",
+      "description_en": "Enrolling in public insurance (TK/Barmer) or official exemption for private plans.",
+      "description_ar": "إتمام القيد في التأمين الحكومي أو استخراج شهادة الإعفاء الرسمية للتسجيل الجامعي.",
+      "price_egp": "2200.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-bank-account-opening",
+      "category_id": "administrative-services",
+      "title_en": "German Bank Account Opening Assistance (Girokonto)",
+      "title_ar": "فتح الحساب الجاري الألماني",
+      "description_en": "Setting up a standard checking account with major German banks for daily living expenses.",
+      "description_ar": "المساعدة في فتح حساب بنكي جاري في ألمانيا لتحويل واستلام النفقات الشهرية.",
+      "price_egp": "1800.00",
+      "is_active": true
+    },
+    {
+      "slug": "certified-document-translation-coordination",
+      "category_id": "administrative-services",
+      "title_en": "Certified Document Translation Coordination",
+      "title_ar": "تنسيق الترجمة المعتمدة للوثائق",
+      "description_en": "Arranging certified German translations by sworn court translators.",
+      "description_ar": "تنسيق ترجمة المستندات والشهادات من مترجمين محلفين معتمدين.",
+      "price_egp": "3100.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-sim-card-setup",
+      "category_id": "administrative-services",
+      "title_en": "German Sim Card & Mobile Plan Setup",
+      "title_ar": "توفير وتفعيل شريحة الهاتف الألمانية",
+      "description_en": "Pre-activating a German mobile plan with data connectivity upon arrival.",
+      "description_ar": "توفير شريحة اتصال ألمانية وتفعيلها لضمان الاتصال بالإنترنت فور الوصول.",
+      "price_egp": "1500.00",
+      "is_active": true
+    },
+    {
+      "slug": "radio-tv-license-registration",
+      "category_id": "administrative-services",
+      "title_en": "Radio & TV License Registration (GEZ)",
+      "title_ar": "تسجيل ضريبة التلفزيون والراديو GEZ",
+      "description_en": "Registering or requesting exemptions for household broadcasting fees.",
+      "description_ar": "إتمام التسجيل الإلزامي لرسوم البث الإذاعي والتلفزيوني أو طلب الإعفاء للطلاب.",
+      "price_egp": "1600.00",
+      "is_active": true
+    },
+    {
+      "slug": "residence-permit-booking-support",
+      "category_id": "administrative-services",
+      "title_en": "Residence Permit (Aufenthaltstitel) First-Time Booking",
+      "title_ar": "حجز وتجهيز موعد الإقامة الأول",
+      "description_en": "Compilation of paperwork and booking slots at the local foreigners registration office (Ausländerbehörde).",
+      "description_ar": "تجهيز ملف تمديد التأشيرة واستخراج بطاقة الإقامة الألمانية لدى مكتب الأجانب.",
+      "price_egp": "6500.00",
+      "is_active": true
+    },
+    {
+      "slug": "official-notarization-legalization-support",
+      "category_id": "administrative-services",
+      "title_en": "Official Notarization & Legalization Support",
+      "title_ar": "دعم التصديقات القنصلية والتوثيقات",
+      "description_en": "Guiding students through embassy and foreign ministry authentication pipelines.",
+      "description_ar": "إرشاد الطلاب في خطوات تصديق الشهادات من وزارة الخارجية والسفارة الألمانية.",
+      "price_egp": "5800.00",
+      "is_active": true
+    },
+    {
+      "slug": "lease-agreement-review",
+      "category_id": "accommodation",
+      "title_en": "Lease Agreement Review",
+      "title_ar": "مراجعة عقد الإيجار الألماني",
+      "description_en": "Legal check of German rental contracts (Mietvertrag) and deposit terms (Kaution).",
+      "description_ar": "فحص قانوني لبنود عقد الإيجار السكني وشروط التأمين المسترد.",
+      "price_egp": "950.00",
+      "is_active": true
+    },
+    {
+      "slug": "wg-flat-application-drafting",
+      "category_id": "accommodation",
+      "title_en": "WG & Shared Flat Application Drafting",
+      "title_ar": "صياغة طلبات السكن المشترك WG",
+      "description_en": "Custom German inquiry messages for WG-Gesucht and Immobilienscout24.",
+      "description_ar": "صياغة رسائل تقديم احترافية باللغة الألمانية لمنصات السكن الطلابي المشترك.",
+      "price_egp": "1800.00",
+      "is_active": true
+    },
+    {
+      "slug": "premium-housing-search",
+      "category_id": "accommodation",
+      "title_en": "Premium Housing Search",
+      "title_ar": "البحث المتقدم عن السكن الطلابي",
+      "description_en": "Active city-wide search and landlord liaison.",
+      "description_ar": "بحث ميداني وإلكتروني شامل في المدينة المستهدفة والتواصل مع الملاك.",
+      "price_egp": "11400.00",
+      "is_active": true
+    },
+    {
+      "slug": "accommodation-guarantee-package",
+      "category_id": "accommodation",
+      "title_en": "Accommodation Guarantee Package",
+      "title_ar": "باقة ضمان السكن المؤكد",
+      "description_en": "Full concierge securing verified student housing prior to flight departure.",
+      "description_ar": "خدمة شاملة تضمن توفير سكن طلابي موثق ومؤكد قبل مغادرة مصر.",
+      "price_egp": "25500.00",
+      "is_active": true
+    },
+    {
+      "slug": "student-dormitory-application",
+      "category_id": "accommodation",
+      "title_en": "Student Dormitory (Studentenwerk) Application",
+      "title_ar": "التقديم على السكن الجامعي الحكومي",
+      "description_en": "Submitting applications to city student services organizations.",
+      "description_ar": "تقديم الطلبات لمؤسسة خدمات الطلاب للحصول على سكن جامعي مدعوم.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "private-student-residence-placement",
+      "category_id": "accommodation",
+      "title_en": "Private Student Residence Placement",
+      "title_ar": "الحجز في سكن طلابي خاص",
+      "description_en": "Securing studio apartments in private student housing complexes.",
+      "description_ar": "حجز غرف واستوديوهات مفروشة في مجمعات سكن الطلاب الخاصة.",
+      "price_egp": "7500.00",
+      "is_active": true
+    },
+    {
+      "slug": "temporary-accommodation-booking",
+      "category_id": "accommodation",
+      "title_en": "Temporary Accommodation Booking Support",
+      "title_ar": "حجز السكن المؤقت لأول أسبوعين",
+      "description_en": "Reserving verified hostels, boarding houses, or temporary furnished apartments.",
+      "description_ar": "حجز شقق مفروشة مؤقتة أو نزل معتمدة للإقامة خلال الأيام الأولى بعد الوصول.",
+      "price_egp": "2800.00",
+      "is_active": true
+    },
+    {
+      "slug": "landlord-communication-handover",
+      "category_id": "accommodation",
+      "title_en": "Landlord Communication & Handover Protocol Support",
+      "title_ar": "التواصل مع المالك وبروتوكول الاستلام",
+      "description_en": "Assistance in signing handover protocols (Übergabeprotokoll) and defect logging.",
+      "description_ar": "المساعدة في التواصل مع المالك وتوثيق حالة السكن ومحضر استلام الشقة.",
+      "price_egp": "4200.00",
+      "is_active": true
+    },
+    {
+      "slug": "housing-deposit-advisory",
+      "category_id": "accommodation",
+      "title_en": "Housing Deposit (Kaution) Guarantee Advisory",
+      "title_ar": "إرشادات دفع واسترداد تأمين السكن",
+      "description_en": "Secure payment methods and escrow account setup for rental security deposits.",
+      "description_ar": "إرشادات آليات الدفع الآمن والحسابات الوسيطة لتأمين الإيجار.",
+      "price_egp": "1600.00",
+      "is_active": true
+    },
+    {
+      "slug": "embassy-interview-preparation",
+      "category_id": "visa-services",
+      "title_en": "Embassy Interview Preparation",
+      "title_ar": "الإعداد لمقابلة السفارة الألمانية",
+      "description_en": "Comprehensive simulation covering study plans, financial proof, and language readiness.",
+      "description_ar": "محاكاة شاملة لمقابلة السفارة الألمانية بالقاهرة تغطي خطة الدراسة والتمويل.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "embassy-appointment-booking-support",
+      "category_id": "visa-services",
+      "title_en": "Embassy Appointment Booking Support",
+      "title_ar": "متابعة وحجز موعد السفارة",
+      "description_en": "Monitoring and scheduling German Embassy waitlist appointments.",
+      "description_ar": "متابعة قوائم الانتظار وحجز مواعيد تأشيرة الدراسة بالسفارة الألمانية.",
+      "price_egp": "9100.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-visa-solution",
+      "category_id": "visa-services",
+      "title_en": "Complete Visa Solution",
+      "title_ar": "الحل الكامل للتأشيرة الدراسية",
+      "description_en": "Full dossier compilation, form completion, motivation letter tailoring, and submission preparation.",
+      "description_ar": "تجهيز كامل لملف التأشيرة ونماذج التقديم وخطاب الدوافع ومراجعة المستندات.",
+      "price_egp": "13700.00",
+      "is_active": true
+    },
+    {
+      "slug": "visa-rejection-appeal-remonstration",
+      "category_id": "visa-services",
+      "title_en": "Visa Rejection Appeal (Remonstration)",
+      "title_ar": "الطعن والتظلم على رفض التأشيرة",
+      "description_en": "Legal analysis of rejection notices and formal remonstration letter drafting to the German Federal Foreign Office.",
+      "description_ar": "تحليل قانوني لأسباب الرفض وصياغة خطاب التظلم الرسمي لوزارة الخارجية الألمانية.",
+      "price_egp": "27400.00",
+      "is_active": true
+    },
+    {
+      "slug": "visa-dossier-compilation",
+      "category_id": "visa-services",
+      "title_en": "Visa Application Form & Dossier Compilation",
+      "title_ar": "تدقيق وترتيب ملف التأشيرة",
+      "description_en": "Structuring the physical application dossier according to embassy checklists.",
+      "description_ar": "ترتيب الملف الورقي وأصول المستندات وفقاً للقوائم المعتمدة من السفارة الألمانية.",
+      "price_egp": "4800.00",
+      "is_active": true
+    },
+    {
+      "slug": "motivation-letter-embassy",
+      "category_id": "visa-services",
+      "title_en": "Motivation Letter Drafting for Embassy",
+      "title_ar": "صياغة خطاب الدوافع للسفارة",
+      "description_en": "Crafting a compelling study and return intent rationale aligned with visa regulations.",
+      "description_ar": "كتابة خطاب دوافع مقنع يوضح الأهداف الأكاديمية والمهنية وخطط العودة.",
+      "price_egp": "3600.00",
+      "is_active": true
+    },
+    {
+      "slug": "proof-of-financial-resources-review",
+      "category_id": "visa-services",
+      "title_en": "Proof of Financial Resources Review",
+      "title_ar": "مراجعة إثبات الملاءة المالية للتأشيرة",
+      "description_en": "Audit of blocked accounts, scholarship letters, or formal obligations (Verpflichtungserklärung).",
+      "description_ar": "تدقيق صحة الحساب المغلق أو خطابات المنح أو كفالة الضامن الرسمي.",
+      "price_egp": "2500.00",
+      "is_active": true
+    },
+    {
+      "slug": "travel-health-insurance-verification",
+      "category_id": "visa-services",
+      "title_en": "Travel Health Insurance Verification for Visa",
+      "title_ar": "التأمين الصحي للسفر ومتطلبات الفيزا",
+      "description_en": "Verifying incoming travel insurance policy compliance for visa issuance.",
+      "description_ar": "التحقق من مطابقة وثيقة التأمين الصحي للسفر للشروط المحددة من السفارة.",
+      "price_egp": "1850.00",
+      "is_active": true
+    },
+    {
+      "slug": "urgent-visa-appointment-tracking",
+      "category_id": "visa-services",
+      "title_en": "Urgent Visa Appointment Tracking & Rescheduling",
+      "title_ar": "تتبع المواعيد العاجلة وإعادة الجدولة",
+      "description_en": "Daily priority tracking for newly opened appointment slots.",
+      "description_ar": "متابعة يومية مستمرة للمواعيد الشاغرة وإعادة الجدولة في الحالات الطارئة.",
+      "price_egp": "7800.00",
+      "is_active": true
+    },
+    {
+      "slug": "job-seeker-visa-dossier",
+      "category_id": "visa-services",
+      "title_en": "Job Seeker Visa Dossier Preparation",
+      "title_ar": "تجهيز ملف تأشيرة البحث عن عمل",
+      "description_en": "Preparing equivalence papers and documentation for graduates seeking German employment.",
+      "description_ar": "تجهيز أوراق معادلة المؤهلات وملف التأشيرة للخريجين الراغبين في البحث عن عمل.",
+      "price_egp": "16200.00",
+      "is_active": true
+    },
+    {
+      "slug": "family-reunion-visa-support",
+      "category_id": "visa-services",
+      "title_en": "Family Reunion Visa Support",
+      "title_ar": "دعم تأشيرة لم الشمل الأسري",
+      "description_en": "Dossier assembly for spouses and children accompanying students in Germany.",
+      "description_ar": "إعداد ملفات تأشيرة لم الشمل للمرافقين من الزوجات والأبناء.",
+      "price_egp": "18500.00",
+      "is_active": true
+    },
+    {
+      "slug": "germany-arrival-support-package",
+      "category_id": "premium-services",
+      "title_en": "Germany Arrival Support Package",
+      "title_ar": "باقة الاستقبال والدعم عند الوصول",
+      "description_en": "Airport reception, local SIM card, public transit pass, and city orientation.",
+      "description_ar": "استقبال في المطار وشريحة هاتف واشتراك مواصلات وجولة تعريفية بالمدينة.",
+      "price_egp": "18200.00",
+      "is_active": true
+    },
+    {
+      "slug": "elite-full-service-package",
+      "category_id": "premium-services",
+      "title_en": "Elite Full-Service Package",
+      "title_ar": "الباقة المتكاملة المتميزة",
+      "description_en": "University placement, visa filing, and arrival support combined.",
+      "description_ar": "باقة شاملة تضم القبول الجامعي وملف التأشيرة والدعم عند الوصول في ألمانيا.",
+      "price_egp": "32000.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-integration-plan",
+      "category_id": "premium-services",
+      "title_en": "Complete Integration Plan",
+      "title_ar": "خطة الاندماج الكامل في ألمانيا",
+      "description_en": "Total academic, legal, and residential settlement management.",
+      "description_ar": "إدارة متكاملة للجوانب الأكاديمية والقانونية والسكنية للاستقرار بألمانيا.",
+      "price_egp": "41000.00",
+      "is_active": true
+    },
+    {
+      "slug": "all-in-one-study-migration-package",
+      "category_id": "premium-services",
+      "title_en": "Comprehensive All-In-One Study Migration Package",
+      "title_ar": "باقة الهجرة الدراسية الشاملة",
+      "description_en": "End-to-end guidance from Egyptian high school through first semester in Germany.",
+      "description_ar": "مرافقة متكاملة من الثانوية المصرية وحتى انتهاء الفصل الدراسي الأول بألمانيا.",
+      "price_egp": "38500.00",
+      "is_active": true
+    },
+    {
+      "slug": "fast-track-university-visa-dossier",
+      "category_id": "premium-services",
+      "title_en": "Fast-Track University & Visa Dossier",
+      "title_ar": "المسار السريع للقبول والتأشيرة",
+      "description_en": "Expedited priority processing for urgent university and embassy deadlines.",
+      "description_ar": "معالجة ذات أولوية قصوى لملفات القبول الجامعي والتأشيرة في أوقات ضيقة.",
+      "price_egp": "26500.00",
+      "is_active": true
+    },
+    {
+      "slug": "pre-departure-orientation-toolkit",
+      "category_id": "premium-services",
+      "title_en": "Pre-Departure Orientation & Essential Toolkit",
+      "title_ar": "دورة الإعداد والتوجيه قبل السفر",
+      "description_en": "Cultural, academic, and financial readiness seminars for outbound students.",
+      "description_ar": "ندوات توعوية حول الثقافة والأنظمة الأكاديمية والمالية للمسافرين لألمانيا.",
+      "price_egp": "19800.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-departure-package",
+      "category_id": "travel-services",
+      "title_en": "Complete Departure Package",
+      "title_ar": "باقة السفر والمغادرة الكاملة",
+      "description_en": "Pre-flight dossier inspection, luggage allowance advisory, and airport logistics.",
+      "description_ar": "مراجعة ملفات السفر وأوزان الحقائب والتنسيق اللوجستي لرحلة الطيران.",
+      "price_egp": "6400.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-travel-plan",
+      "category_id": "travel-services",
+      "title_en": "Complete Travel Plan",
+      "title_ar": "خطة السفر التفصيلية",
+      "description_en": "Comprehensive itinerary mapping flights, ground transfers, and check-in schedules.",
+      "description_ar": "جدول سفر متكامل يوضح مسارات الطيران والانتقالات الداخلية ومواعيد الوصول.",
+      "price_egp": "8200.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-travel-arrival-package",
+      "category_id": "travel-services",
+      "title_en": "Complete Travel & Arrival Package",
+      "title_ar": "باقة السفر والاستقبال المزدوجة",
+      "description_en": "Flight planning combined with on-ground escort directly to student housing.",
+      "description_ar": "تخطيط السفر مع مرافقة أرضية من المطار مباشرة حتى مقر السكن في ألمانيا.",
+      "price_egp": "23700.00",
+      "is_active": true
+    },
+    {
+      "slug": "flight-booking-baggage-advisory",
+      "category_id": "travel-services",
+      "title_en": "Flight Booking & Baggage Advisory",
+      "title_ar": "استشارات حجز الطيران وسياسات الأمتعة",
+      "description_en": "Guidance on selecting student fares with extra luggage allowances to German airports.",
+      "description_ar": "إرشادات حجز تذاكر الطلاب مع أوزان إضافية لأهم مطارات ألمانيا.",
+      "price_egp": "950.00",
+      "is_active": true
+    },
+    {
+      "slug": "airport-transit-train-booking",
+      "category_id": "travel-services",
+      "title_en": "Airport Transit & Deutsche Bahn Train Booking",
+      "title_ar": "حجز قطارات دويتشه بان والانتقال الداخلي",
+      "description_en": "Arranging ICE train tickets from major airports (Frankfurt/Munich) to campus cities.",
+      "description_ar": "حجز تذاكر القطارات السريعة من المطارات الكبرى إلى مدن الجامعات الألمانية.",
+      "price_egp": "1800.00",
+      "is_active": true
+    },
+    {
+      "slug": "job-search-consultation-germany",
+      "category_id": "career-services",
+      "title_en": "Job Search Consultation Germany",
+      "title_ar": "استشارة البحث عن وظيفة في ألمانيا",
+      "description_en": "Evaluating employment market pathways, salary benchmarks, and visa work permits.",
+      "description_ar": "تقييم مسارات سوق العمل ومستويات الرواتب وتصاريح العمل بعد التخرج.",
+      "price_egp": "5500.00",
+      "is_active": true
+    },
+    {
+      "slug": "internship-search-service",
+      "category_id": "career-services",
+      "title_en": "Internship Search Service",
+      "title_ar": "خدمة البحث عن تدريب عملي (Praktikum)",
+      "description_en": "Matching academic profiles with mandatory student internships in German enterprises.",
+      "description_ar": "ربط التخصصات الأكاديمية بفرص التدريب الإلزامي في الشركات الألمانية.",
+      "price_egp": "20100.00",
+      "is_active": true
+    },
+    {
+      "slug": "business-consulting-students",
+      "category_id": "career-services",
+      "title_en": "Business Consulting for Students",
+      "title_ar": "استشارات تأسيس الأعمال للطلاب",
+      "description_en": "Guidance on freelance permits (Freiberufler) and startup incubators in Germany.",
+      "description_ar": "إرشادات للطلاب حول العمل الحر وتأسيس المشاريع الناشئة في ألمانيا.",
+      "price_egp": "33700.00",
+      "is_active": true
+    },
+    {
+      "slug": "working-student-strategy",
+      "category_id": "career-services",
+      "title_en": "Working Student (Werkstudent) Strategy & Resume",
+      "title_ar": "استراتيجية وظائف الطلاب والـ Werkstudent",
+      "description_en": "Optimizing CVs and finding student jobs compliant with the 140-full-day work limit.",
+      "description_ar": "تجهيز السيرة الذاتية والبحث عن وظائف طلابية متوافقة مع قانون العمل الألماني.",
+      "price_egp": "12800.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-cv-creation",
+      "category_id": "document-services",
+      "title_en": "German CV Creation",
+      "title_ar": "إعداد السيرة الذاتية بالنمط الألماني",
+      "description_en": "Creating an ATS-compliant, German-format Europass/Tabellarischer Lebenslauf.",
+      "description_ar": "تصميم سيرة ذاتية احترافية بالنمط الألماني المعتمد ومطابقة لأنظمة ATS.",
+      "price_egp": "1350.00",
+      "is_active": true
+    },
+    {
+      "slug": "application-document-review",
+      "category_id": "document-services",
+      "title_en": "Application Document Review",
+      "title_ar": "مراجعة وتدقيق مستندات التقديم",
+      "description_en": "Comprehensive proofreading and formatting audit for all application attachments.",
+      "description_ar": "تدقيق لغوي وتنسيقي شامل لجميع مرفقات طلب التقديم للجامعة أو السفارة.",
+      "price_egp": "1900.00",
+      "is_active": true
+    },
+    {
+      "slug": "academic-cv-creation",
+      "category_id": "document-services",
+      "title_en": "Academic CV Creation",
+      "title_ar": "إعداد السيرة الذاتية الأكاديمية والبحثية",
+      "description_en": "Curating extensive research, publication, and laboratory background for postgraduates.",
+      "description_ar": "إعداد سيرة ذاتية مفصلة تبرز الأبحاث والخبرات المعملية للمتقدمين للدراسات العليا.",
+      "price_egp": "3700.00",
+      "is_active": true
+    },
+    {
+      "slug": "art-design-portfolio-creation",
+      "category_id": "document-services",
+      "title_en": "Art & Design Portfolio Creation",
+      "title_ar": "إعداد ملف الأعمال الفنية والمعمارية",
+      "description_en": "Curating and formatting creative portfolios for German architecture and design academies.",
+      "description_ar": "تنسيق وإخراج ملف الأعمال الفنية لتخصصات العمارة والتصميم بالمعايير الألمانية.",
+      "price_egp": "8200.00",
+      "is_active": true
+    },
+    {
+      "slug": "motivation-letter-tailoring",
+      "category_id": "document-services",
+      "title_en": "Motivation Letter Tailoring for German Universities",
+      "title_ar": "صياغة خطاب الدوافع للجامعات",
+      "description_en": "Customizing statements of motivation for specific German university faculties.",
+      "description_ar": "كتابة وتخصيص خطابات الدوافع لكل كلية وجامعة ألمانية مستهدفة.",
+      "price_egp": "2800.00",
+      "is_active": true
+    },
+    {
+      "slug": "letter-of-recommendation-drafting",
+      "category_id": "document-services",
+      "title_en": "Letter of Recommendation (LOR) Drafting & Editing",
+      "title_ar": "صياغة وتعديل خطابات التوصية",
+      "description_en": "Structuring academic recommendation letters highlighting student research strengths.",
+      "description_ar": "صياغة خطابات التوصية الأكاديمية لإبراز تميز الطالب الأكاديمي والبحثي.",
+      "price_egp": "2400.00",
+      "is_active": true
+    },
+    {
+      "slug": "statement-of-purpose-polish",
+      "category_id": "document-services",
+      "title_en": "Statement of Purpose (SOP) Polish",
+      "title_ar": "مراجعة وتلميع البيان الشخصي SOP",
+      "description_en": "Stylistic enhancement and structural editing of academic purpose statements.",
+      "description_ar": "تحسين الأسلوب والتدقيق الاحترافي للبيان الشخصي لبرامج الماجستير.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "research-proposal-drafting",
+      "category_id": "document-services",
+      "title_en": "Research Proposal Drafting",
+      "title_ar": "صياغة مقترح البحث الأكاديمي",
+      "description_en": "Developing structured research methodologies for STEM and humanities graduate programs.",
+      "description_ar": "إعداد مقترح بحثي أكاديمي منظم بمنهجية علمية متوافقة مع متطلبات الماجستير والدكتوراه.",
+      "price_egp": "6500.00",
+      "is_active": true
+    },
+    {
+      "slug": "certificate-verification-apostille",
+      "category_id": "document-services",
+      "title_en": "Certificate Verification & Apostille Guidance",
+      "title_ar": "إرشادات الأبوستيل وتوثيق الشهادات",
+      "description_en": "Assisting in authentication workflows and Apostille stamp verification.",
+      "description_ar": "المساعدة في خطوات توثيق الشهادات والأختام القنصلية والأبوستيل.",
+      "price_egp": "4100.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-legal-terminology-translation-review",
+      "category_id": "document-services",
+      "title_en": "German Legal Terminology Translation Review",
+      "title_ar": "مراجعة الترجمة القانونية والمصطلحات الألمانية",
+      "description_en": "Reviewing official translations to ensure legal terminology aligns with German standards.",
+      "description_ar": "تدقيق المصطلحات الألمانية في الوثائق المترجمة لضمان دقتها القانونية.",
+      "price_egp": "5200.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-dossier-standardization",
+      "category_id": "document-services",
+      "title_en": "Complete Dossier Standardization & Formatting",
+      "title_ar": "التوحيد والتنسيق الشامل لملف الوثائق",
+      "description_en": "Exhaustive audit and end-to-end certification of an entire multi-year academic dossier.",
+      "description_ar": "مراجعة وتنسيق شامل لملف التقديم الكامل وجميع سنوات الدراسة بشهاداتها.",
+      "price_egp": "38300.00",
+      "is_active": true
+    },
+    {
+      "slug": "one-year-mentoring-germany",
+      "category_id": "vip-services",
+      "title_en": "One-Year Mentoring in Germany",
+      "title_ar": "برنامج الإرشاد السنوي في ألمانيا",
+      "description_en": "Ongoing academic tutoring and life advisory during the student's first two semesters.",
+      "description_ar": "إشراف ومتابعة أكاديمية وحياتية مستمرة للطالب خلال أول فصلين دراسيين بألمانيا.",
+      "price_egp": "36400.00",
+      "is_active": true
+    },
+    {
+      "slug": "vip-family-package",
+      "category_id": "vip-services",
+      "title_en": "VIP Family Package",
+      "title_ar": "باقة كبار الشخصيات العائلية",
+      "description_en": "Accompanying family members' visas, relocation, and housing.",
+      "description_ar": "باقة خاصة تغطي تأشيرات المرافقين من أفراد العائلة وترتيبات السفر والإقامة.",
+      "price_egp": "43700.00",
+      "is_active": true
+    },
+    {
+      "slug": "turnkey-relocation-package",
+      "category_id": "vip-services",
+      "title_en": "Turnkey Relocation Package",
+      "title_ar": "باقة الانتقال الشاملة المتكاملة",
+      "description_en": "Top-tier concierge service managing every aspect of the transition.",
+      "description_ar": "خدمة كونسيرج متكاملة تتولى كل مرحلة من مراحل الانتقال والدراسة بأعلى مستويات الرفاهية.",
+      "price_egp": "45500.00",
+      "is_active": true
+    },
+    {
+      "slug": "executive-relocation-vip-concierge",
+      "category_id": "vip-services",
+      "title_en": "Executive Relocation & Family VIP Concierge",
+      "title_ar": "كونسيرج الانتقال التنفيذي لكبار الشخصيات",
+      "description_en": "Executive-tier study and relocation consulting for corporate families.",
+      "description_ar": "خدمة تنفيذية خاصة للعائلات والمديرين لترتيب انتقال ودراسة أبنائهم بألمانيا.",
+      "price_egp": "41200.00",
+      "is_active": true
+    }
+  ]
+}

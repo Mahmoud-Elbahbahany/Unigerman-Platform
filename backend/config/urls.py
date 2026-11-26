@@ -9,4 +9,6 @@ urlpatterns = [
     path(settings.ADMIN_URL_PATH, admin.site.urls),
     # Core foundational and common API routes
     path("api/", include("common.urls")),
+    # Course catalog and educational services API routes
+    path("api/v1/", include("catalog.urls")),
 ]

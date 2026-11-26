@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # Internal apps
     "common.apps.CommonConfig",
     "core.apps.CoreConfig",
+    "catalog.apps.CatalogConfig",
 ]
 
 MIDDLEWARE = [

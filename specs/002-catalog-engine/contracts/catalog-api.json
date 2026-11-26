@@ -1,0 +1,377 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UniGerman Platform - Course Catalog & Categories API",
+    "version": "1.0.0",
+    "description": "API contract for the 100-product educational course catalog, categories, and binary image streaming with Redis cache-aside caching."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api/v1",
+      "description": "Local Development API"
+    },
+    {
+      "url": "https://staging.unigerman.education/api/v1",
+      "description": "Staging API"
+    }
+  ],
+  "paths": {
+    "/categories/": {
+      "get": {
+        "summary": "List Service Categories",
+        "description": "Returns all 11 standardized operational categories sorted ascending by sort_order. Unrestricted public read access.",
+        "operationId": "listCategories",
+        "tags": ["Catalog"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Array of active categories returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "german-language",
+                    "nameEn": "German Language",
+                    "nameAr": "اللغة الألمانية",
+                    "sortOrder": 1
+                  },
+                  {
+                    "id": "consultations",
+                    "nameEn": "Consultations",
+                    "nameAr": "الاستشارات",
+                    "sortOrder": 2
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/": {
+      "get": {
+        "summary": "List Service Catalog Products",
+        "description": "Returns active products matching criteria with standard pagination (20 items/page, max 100). Cached via Redis cache-aside.",
+        "operationId": "listProducts",
+        "tags": ["Catalog"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Filter products by category ID slug (e.g. 'german-language')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (default: 1)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "Items per page (default: 20, max: 100)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of products returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProductList"
+                },
+                "example": {
+                  "count": 100,
+                  "next": "http://localhost:8000/api/v1/products/?page=2",
+                  "previous": null,
+                  "results": [
+                    {
+                      "id": "550e8400-e29b-41d4-a716-446655440000",
+                      "slug": "german-proficiency-assessment",
+                      "categoryId": "german-language",
+                      "titleEn": "German Proficiency Assessment",
+                      "titleAr": "تقييم الكفاءة اللغوية الألمانية",
+                      "descriptionEn": "Comprehensive diagnostic exam assessing CEFR level across grammar, reading comprehension, writing, and speaking.",
+                      "descriptionAr": "امتحان تشخيصي شامل لتقييم المستوى وفق الإطار الأوروبي المشترك للغات.",
+                      "priceEgp": "650.00",
+                      "hasImage": false,
+                      "isActive": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/": {
+      "get": {
+        "summary": "Retrieve Product Detail",
+        "description": "Returns full details for a single active product matching the unique slug identifier.",
+        "operationId": "getProductDetail",
+        "tags": ["Catalog"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Unique URL slug of the product",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "id": "550e8400-e29b-41d4-a716-446655440000",
+                  "slug": "complete-language-support-program",
+                  "categoryId": "german-language",
+                  "titleEn": "Complete Language Support Program",
+                  "titleAr": "برنامج دعم اللغة الشامل",
+                  "descriptionEn": "All-inclusive tutoring and mentoring from A1 beginner through B2/C1 fluency with official exam drills (Goethe/TestDaF).",
+                  "descriptionAr": "برنامج تدريس وإرشاد شامل من مبتدئ A1 حتى طلاقة B2/C1 مع تدريبات الامتحانات الرسمية.",
+                  "priceEgp": "32800.00",
+                  "hasImage": true,
+                  "isActive": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found or inactive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Product not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/image/": {
+      "get": {
+        "summary": "Stream Product Image Binary",
+        "description": "Streams raw binary image bytes directly from PostgreSQL bytea with HTTP caching headers.",
+        "operationId": "getProductImage",
+        "tags": ["Catalog"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Unique URL slug of the product",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary image stream returned.",
+            "headers": {
+              "Content-Type": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["image/jpeg", "image/png"]
+                },
+                "description": "MIME type of the image."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "public, max-age=86400"
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Image not found or product has no uploaded image.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Product not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Category": {
+        "type": "object",
+        "required": ["id", "nameEn", "nameAr", "sortOrder"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "german-language"
+          },
+          "nameEn": {
+            "type": "string",
+            "example": "German Language"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "اللغة الألمانية"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "categoryId",
+          "titleEn",
+          "titleAr",
+          "descriptionEn",
+          "descriptionAr",
+          "priceEgp",
+          "hasImage",
+          "isActive"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "complete-language-support-program"
+          },
+          "categoryId": {
+            "type": "string",
+            "example": "german-language"
+          },
+          "titleEn": {
+            "type": "string",
+            "example": "Complete Language Support Program"
+          },
+          "titleAr": {
+            "type": "string",
+            "example": "برنامج دعم اللغة الشامل"
+          },
+          "descriptionEn": {
+            "type": "string",
+            "example": "All-inclusive tutoring and mentoring from A1 beginner through B2/C1 fluency."
+          },
+          "descriptionAr": {
+            "type": "string",
+            "example": "برنامج تدريس وإرشاد شامل من مبتدئ A1 حتى طلاقة B2/C1."
+          },
+          "priceEgp": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{2}$",
+            "description": "Exact decimal string representation of monetary amount in EGP (fixed scale 2).",
+            "example": "32800.00"
+          },
+          "hasImage": {
+            "type": "boolean",
+            "example": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "PaginatedProductList": {
+        "type": "object",
+        "required": ["count", "results"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 100
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "example": "http://localhost:8000/api/v1/products/?page=2"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Product not found"
+          }
+        }
+      }
+    }
+  }
+}
