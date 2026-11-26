@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "home": "Home",
+    "catalog": "Services & Programs",
+    "about": "About UniGerman",
+    "contact": "Contact Us",
+    "languageSwitch": "العربية"
+  },
+  "catalog": {
+    "title": "Study in Germany - Educational Services",
+    "subtitle": "Discover 100 standardized packages and consultations for German university admission and visa preparation.",
+    "allCategories": "All Services",
+    "emptyCategoryTitle": "No services found in this category",
+    "emptyCategoryDesc": "There are currently no active services under this category. Please explore our other offerings.",
+    "resetFilter": "Show All Services",
+    "priceSuffix": "EGP",
+    "viewDetails": "View Details"
+  },
+  "states": {
+    "loading": "Loading catalog services...",
+    "connectionError": "We couldn't connect to UniGerman servers. Please check your connection.",
+    "retry": "Try Again",
+    "serviceNotFound": "Service Not Found",
+    "serviceNotFoundDesc": "The requested educational service could not be located or is no longer available.",
+    "backToCatalog": "Back to Services Catalog"
+  },
+  "footer": {
+    "copyright": "© 2026 UniGerman Platform. All rights reserved.",
+    "monetaryNotice": "All prices are fixed and listed in Egyptian Pounds (EGP)."
+  }
+}

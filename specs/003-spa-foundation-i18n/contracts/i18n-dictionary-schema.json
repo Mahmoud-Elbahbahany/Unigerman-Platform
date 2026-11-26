@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "I18nDictionarySchema",
+  "description": "Validation schema and structural parity contract for English (en) and Arabic (ar) translation resource dictionaries.",
+  "type": "object",
+  "required": ["nav", "catalog", "states", "footer"],
+  "properties": {
+    "nav": {
+      "type": "object",
+      "required": ["home", "catalog", "about", "contact", "languageSwitch"],
+      "properties": {
+        "home": { "type": "string", "minLength": 1 },
+        "catalog": { "type": "string", "minLength": 1 },
+        "about": { "type": "string", "minLength": 1 },
+        "contact": { "type": "string", "minLength": 1 },
+        "languageSwitch": { "type": "string", "minLength": 1 }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "required": [
+        "title",
+        "subtitle",
+        "allCategories",
+        "emptyCategoryTitle",
+        "emptyCategoryDesc",
+        "resetFilter",
+        "priceSuffix",
+        "viewDetails"
+      ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string", "minLength": 1 },
+        "allCategories": { "type": "string", "minLength": 1 },
+        "emptyCategoryTitle": { "type": "string", "minLength": 1 },
+        "emptyCategoryDesc": { "type": "string", "minLength": 1 },
+        "resetFilter": { "type": "string", "minLength": 1 },
+        "priceSuffix": { "type": "string", "minLength": 1 },
+        "viewDetails": { "type": "string", "minLength": 1 }
+      }
+    },
+    "states": {
+      "type": "object",
+      "required": [
+        "loading",
+        "connectionError",
+        "retry",
+        "serviceNotFound",
+        "serviceNotFoundDesc",
+        "backToCatalog"
+      ],
+      "properties": {
+        "loading": { "type": "string", "minLength": 1 },
+        "connectionError": { "type": "string", "minLength": 1 },
+        "retry": { "type": "string", "minLength": 1 },
+        "serviceNotFound": { "type": "string", "minLength": 1 },
+        "serviceNotFoundDesc": { "type": "string", "minLength": 1 },
+        "backToCatalog": { "type": "string", "minLength": 1 }
+      }
+    },
+    "footer": {
+      "type": "object",
+      "required": ["copyright", "monetaryNotice"],
+      "properties": {
+        "copyright": { "type": "string", "minLength": 1 },
+        "monetaryNotice": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "auditRules": {
+    "keyParity": "en.json and ar.json must have 100% identical key hierarchies.",
+    "arabicPurity": "In ar.json, all string values for interface chrome must not contain untranslated Latin/English word tokens. Backend product and category data from DRF API is permitted.",
+    "monetaryFormat": "Prices must use Western numerals (0-9) in both en and ar, followed by EGP (in en) or ج.م (in ar)."
+  }
+}

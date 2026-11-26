@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClientSPARouteContract",
+  "description": "Defines the declarative client routing hierarchy, language prefixing, and screen state contracts for the UniGerman React 19 SPA.",
+  "version": "1.0.0",
+  "routes": [
+    {
+      "path": "/",
+      "type": "redirect",
+      "target": "/en",
+      "description": "Root URL entry point. Deterministically redirects to English locale, ignoring browser language."
+    },
+    {
+      "path": "/products/:slug",
+      "type": "redirect",
+      "target": "/en/products/:slug",
+      "description": "Legacy deep-link redirect without language prefix. Rewrites to canonical /en/ path."
+    },
+    {
+      "path": "/:lang",
+      "type": "layout",
+      "params": {
+        "lang": {
+          "type": "string",
+          "enum": ["en", "ar"],
+          "default": "en"
+        }
+      },
+      "behavior": {
+        "onMount": "Syncs language with i18next; sets document.documentElement.dir ('ltr' or 'rtl') and document.documentElement.lang ('en' or 'ar'); applies Cairo/Almarai fonts for Arabic."
+      },
+      "children": [
+        {
+          "path": "",
+          "name": "CatalogPage",
+          "component": "CatalogView",
+          "description": "Public educational catalog listing with 11 category pills and instant client-side filtering.",
+          "queryState": {
+            "fetch": ["/api/v1/products/?page_size=100", "/api/v1/categories/"],
+            "states": ["loading", "empty", "error", "success"]
+          }
+        },
+        {
+          "path": "products/:slug",
+          "name": "ProductDetailPage",
+          "component": "ProductDetailView",
+          "description": "Single educational service detail view with pricing, syllabus, and image resolution.",
+          "params": {
+            "slug": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "queryState": {
+            "fetch": ["/api/v1/products/:slug/"],
+            "states": ["loading", "empty", "error", "success"],
+            "on404": "Renders 'Service Not Found' error card with CTA returning to /:lang"
+          }
+        },
+        {
+          "path": "not-found",
+          "name": "NotFoundPage",
+          "component": "NotFoundView",
+          "description": "Dedicated localized 404 screen."
+        },
+        {
+          "path": "*",
+          "type": "redirect",
+          "target": "/:lang/not-found"
+        }
+      ]
+    },
+    {
+      "path": "*",
+      "type": "redirect",
+      "target": "/en/not-found"
+    }
+  ]
+}

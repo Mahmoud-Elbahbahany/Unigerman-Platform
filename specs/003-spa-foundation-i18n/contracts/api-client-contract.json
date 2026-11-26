@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APIClientConsumptionContract",
+  "description": "Defines the HTTP communication boundaries, CORS headers, endpoints, and error handling contracts consumed by the React 19 SPA.",
+  "version": "1.0.0",
+  "baseUrl": "/api/v1",
+  "cors": {
+    "credentials": "include",
+    "origin": "Configured via Django CORS allowlist (matching frontend server origin)"
+  },
+  "endpoints": {
+    "listCategories": {
+      "method": "GET",
+      "path": "/categories/",
+      "cachePolicy": "staleTime: 5m, gcTime: 10m",
+      "expectedStatus": 200,
+      "responseType": "Category[]"
+    },
+    "listProducts": {
+      "method": "GET",
+      "path": "/products/",
+      "queryParams": {
+        "page_size": { "type": "integer", "default": 100, "maximum": 100 },
+        "category": { "type": "string", "optional": true }
+      },
+      "cachePolicy": "staleTime: 5m, gcTime: 10m",
+      "expectedStatus": 200,
+      "responseType": "PaginatedResponse<Product>"
+    },
+    "getProductDetail": {
+      "method": "GET",
+      "path": "/products/:slug/",
+      "pathParams": {
+        "slug": { "type": "string" }
+      },
+      "cachePolicy": "staleTime: 5m, gcTime: 10m",
+      "expectedStatus": 200,
+      "errorStatuses": {
+        "404": "Structured error envelope: { error: 'Product not found' }",
+        "502": "Gateway/server connection error handled by UI retry state"
+      },
+      "responseType": "Product"
+    },
+    "getProductImage": {
+      "method": "GET",
+      "path": "/products/:slug/image/",
+      "pathParams": {
+        "slug": { "type": "string" }
+      },
+      "expectedStatus": 200,
+      "contentType": "image/jpeg | image/png",
+      "caching": "Cache-Control: public, max-age=86400",
+      "fallback": "Accessible client-side SVG placeholder if 404 or network failure"
+    }
+  }
+}

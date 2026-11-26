@@ -14,12 +14,23 @@ services:
     depends_on:
       django:
         condition: service_healthy
+      frontend:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/api/health/ || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 10s
+    networks:
+      - unigerman_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: unigerman_frontend
+    restart: unless-stopped
     networks:
       - unigerman_net
 
