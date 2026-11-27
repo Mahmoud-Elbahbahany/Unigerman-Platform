@@ -8,6 +8,7 @@ Citing data-model.md:
 
 import uuid
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -83,6 +84,11 @@ class DocumentVaultRecord(models.Model):
     """
 
     DOC_TYPE_CHOICES = (
+        ("passport", "Passport"),
+        ("high_school_transcript", "High School Transcript"),
+        ("language_certificate", "Language Certificate"),
+        ("university_admission", "University Admission Letter"),
+        ("other", "Other Verification Document"),
         ("PASSPORT", "Passport"),
         ("NATIONAL_ID", "National ID"),
         ("CERTIFICATE", "Academic Certificate"),
@@ -97,8 +103,16 @@ class DocumentVaultRecord(models.Model):
     )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="vault_documents",
+        help_text="Owning student account.",
+    )
     student_id = models.UUIDField(null=True, blank=True, db_index=True)
-    document_type = models.CharField(max_length=50, choices=DOC_TYPE_CHOICES, default="OTHER")
+    document_type = models.CharField(max_length=50, choices=DOC_TYPE_CHOICES, default="other")
     filename = models.CharField(max_length=255)
     mime_type = models.CharField(max_length=100, choices=MIME_CHOICES)
     file_size_bytes = models.PositiveIntegerField(
@@ -123,6 +137,7 @@ class DocumentVaultRecord(models.Model):
             ),
         ]
         indexes = [
+            models.Index(fields=["user"], name="idx_doc_vault_user"),
             models.Index(fields=["student_id"], name="idx_doc_vault_student"),
             models.Index(fields=["-uploaded_at"], name="idx_doc_vault_uploaded"),
         ]

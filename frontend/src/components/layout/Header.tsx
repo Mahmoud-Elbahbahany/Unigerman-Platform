@@ -1,15 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { GraduationCap, LogIn, LogOut, User as UserIcon } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { CartBadge } from '../cart/CartBadge';
 import { CartDrawer } from '../cart/CartDrawer';
-import { GraduationCap } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { LoginModal } from '../auth/LoginModal';
+import { RegisterModal } from '../auth/RegisterModal';
+import { ForgotPasswordModal } from '../auth/ForgotPasswordModal';
+import { VerificationBanner } from '../auth/VerificationBanner';
 
 export const Header: React.FC = () => {
   const { t } = useTranslation();
   const { lang } = useLanguage();
+  const { isAuthenticated, openLogin, openRegister, logout } = useAuth();
 
   return (
     <>
@@ -36,19 +42,67 @@ export const Header: React.FC = () => {
             </Link>
 
             {/* Navigation & Controls */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <Link
                 to={`/${lang}`}
                 className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
                 {t('nav.catalog')}
               </Link>
+
+              {/* Student Auth Triggers */}
+              {isAuthenticated ? (
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Link
+                    to={`/${lang}/profile`}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-primary-600 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-300 transition-colors min-h-[44px]"
+                  >
+                    <UserIcon className="w-4 h-4 text-primary-600" />
+                    <span className="hidden md:inline">{t('auth.profile')}</span>
+                  </Link>
+                  <button
+                    onClick={() => logout()}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg transition-colors min-h-[44px]"
+                    aria-label={t('auth.logout')}
+                    title={t('auth.logout')}
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span className="hidden lg:inline">{t('auth.logout')}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    onClick={openLogin}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-primary-600 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors min-h-[44px]"
+                  >
+                    <LogIn className="w-4 h-4 text-gray-500" />
+                    <span>{t('auth.login')}</span>
+                  </button>
+                  <button
+                    onClick={openRegister}
+                    className="hidden sm:inline-flex items-center text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 px-3.5 py-1.5 rounded-lg transition-colors shadow-xs min-h-[44px]"
+                  >
+                    {t('auth.register')}
+                  </button>
+                </div>
+              )}
+
               <CartBadge />
               <LanguageSwitcher />
             </div>
           </div>
         </div>
       </header>
+
+      {/* Unverified Email Warning Banner */}
+      <VerificationBanner />
+
+      {/* Global Auth Modals */}
+      <LoginModal />
+      <RegisterModal />
+      <ForgotPasswordModal />
+
       <CartDrawer />
     </>
   );

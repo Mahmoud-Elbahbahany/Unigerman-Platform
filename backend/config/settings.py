@@ -3,6 +3,7 @@
 Generated for UniGerman Education Platform adhering to Constitution Principles I-VII.
 """
 
+import sys
 from pathlib import Path
 
 import environ
@@ -45,7 +46,11 @@ INSTALLED_APPS = [
     "common.apps.CommonConfig",
     "core.apps.CoreConfig",
     "catalog.apps.CatalogConfig",
+    "authentication.apps.AuthenticationConfig",
 ]
+
+AUTH_USER_MODEL = "authentication.User"
+FILE_UPLOAD_MAX_MEMORY_SIZE = 6291456  # 6 MB to avoid disk spooling during 5 MB inspection
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -80,10 +85,16 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Database Configuration (PostgreSQL 16+ via PgBouncer on port 6432)
-# Constitution Principle I: Single Django ORM on PostgreSQL 16+
-DB_HOST = env("PGBOUNCER_HOST", default=env("POSTGRES_HOST", default="localhost"))
-DB_PORT = env.int("PGBOUNCER_PORT", default=env.int("POSTGRES_PORT", default=6432))
+# Database Configuration (PostgreSQL 16+ via PgBouncer on port 6432 in production)
+# When running tests, connect directly to PostgreSQL on 5432 to allow test db creation
+RUNNING_TESTS = "pytest" in sys.modules or (len(sys.argv) > 1 and sys.argv[1] == "test")
+
+if RUNNING_TESTS:
+    DB_HOST = env("POSTGRES_HOST", default="postgres")
+    DB_PORT = env.int("POSTGRES_PORT", default=5432)
+else:
+    DB_HOST = env("PGBOUNCER_HOST", default=env("POSTGRES_HOST", default="localhost"))
+    DB_PORT = env.int("PGBOUNCER_PORT", default=env.int("POSTGRES_PORT", default=6432))
 DB_NAME = env("POSTGRES_DB", default="unigerman")
 DB_USER = env("POSTGRES_USER", default="unigerman_app")
 DB_PASSWORD = env("POSTGRES_PASSWORD", default="test_password")
@@ -235,3 +246,15 @@ LOGGING = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Email Configuration (Principle III & IV)
+EMAIL_BACKEND = env(
+    "DJANGO_EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="UniGerman <noreply@unigerman.com>")
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")

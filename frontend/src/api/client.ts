@@ -6,6 +6,12 @@
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
+export function getCsrfToken(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(^|;)\s*csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[2]) : null;
+}
+
 export class ApiError extends Error {
   status: number;
   data: unknown;
@@ -24,9 +30,19 @@ export async function apiClient<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
-  const defaultHeaders: HeadersInit = {
+  const defaultHeaders: Record<string, string> = {
     'Accept': 'application/json',
   };
+
+  const method = (options.method || 'GET').toUpperCase();
+  const isStateChanging = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+
+  if (isStateChanging) {
+    const csrfToken = getCsrfToken();
+    if (csrfToken) {
+      defaultHeaders['X-CSRFToken'] = csrfToken;
+    }
+  }
 
   if (options.body && typeof options.body === 'string') {
     defaultHeaders['Content-Type'] = 'application/json';
@@ -36,7 +52,7 @@ export async function apiClient<T>(
     ...options,
     headers: {
       ...defaultHeaders,
-      ...options.headers,
+      ...(options.headers as Record<string, string>),
     },
     credentials: 'include', // Enforce cookies on every request per Principle III
   };

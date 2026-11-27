@@ -11,4 +11,6 @@ urlpatterns = [
     path("api/", include("common.urls")),
     # Course catalog and educational services API routes
     path("api/v1/", include("catalog.urls")),
+    # Authentication, profile, and document vault API routes
+    path("api/v1/", include("authentication.urls")),
 ]

@@ -1,0 +1,728 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UniGerman Authentication & Document Vault API",
+    "version": "1.0.0",
+    "description": "API contracts for Student Authentication, Profile Management, and PostgreSQL Document Vault (CMP-004, CMP-005, CMP-007)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api/v1",
+      "description": "Local development API server"
+    },
+    {
+      "url": "https://api.unigerman.education/api/v1",
+      "description": "Production API server"
+    }
+  ],
+  "paths": {
+    "/auth/csrf/": {
+      "get": {
+        "summary": "Retrieve CSRF Token Cookie",
+        "description": "Sets the csrftoken cookie for cross-origin SPA requests and returns the token in body.",
+        "responses": {
+          "200": {
+            "description": "CSRF cookie set",
+            "headers": {
+              "Set-Cookie": {
+                "schema": { "type": "string", "example": "csrftoken=xyz; Path=/; SameSite=Lax" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "csrfToken": { "type": "string", "example": "u3bZ2Qv..." },
+                    "detail": { "type": "string", "example": "CSRF cookie set." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register/": {
+      "post": {
+        "summary": "Register New Student Account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "student@example.com" },
+                  "password": { "type": "string", "minLength": 12, "example": "SecurePassphrase123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account registered successfully; verification email enqueued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "email": { "type": "string", "format": "email" },
+                    "is_email_verified": { "type": "boolean", "example": false },
+                    "detail": { "type": "string", "example": "Registration successful. Please verify your email." }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or duplicate email",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": { "type": "array", "items": { "type": "string" }, "example": ["email already registered"] },
+                    "password": { "type": "array", "items": { "type": "string" }, "example": ["Password must be at least 12 characters."] },
+                    "detail": { "type": "string", "example": "Invalid registration data." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login/": {
+      "post": {
+        "summary": "Student Login & Session Cookie Creation",
+        "description": "Validates credentials against Argon2 hash and sets HttpOnly sessionid cookie. Throttled after 5 failed attempts per 15 minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful. Sets HttpOnly session cookie.",
+            "headers": {
+              "Set-Cookie": {
+                "schema": { "type": "string", "example": "sessionid=xyz; HttpOnly; Secure; SameSite=Lax; Max-Age=1209600" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials (uniform response)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Invalid email or password." }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests (Rate limit exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": { "type": "integer", "example": 900 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Too many failed login attempts. Please try again later." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout/": {
+      "post": {
+        "summary": "Student Logout",
+        "description": "Purges database session record and clears browser session cookie.",
+        "responses": {
+          "200": {
+            "description": "Logged out successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Logged out successfully." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me/": {
+      "get": {
+        "summary": "Current Authenticated Student Profile",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        }
+      }
+    },
+    "/auth/verify-email/": {
+      "post": {
+        "summary": "Confirm Signup Email Verification Link",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": {
+                  "token": { "type": "string", "example": "a1b2c3d4..." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Email verified successfully." }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Expired or invalid verification token"
+          }
+        }
+      }
+    },
+    "/auth/resend-verification/": {
+      "post": {
+        "summary": "Resend Signup Verification Email",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generic response to prevent account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "If an unverified account exists, instructions have been sent." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/forgot-password/": {
+      "post": {
+        "summary": "Request Password Reset Link",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generic enumeration-safe response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "If an account exists with this email, reset instructions have been sent." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reset-password/": {
+      "post": {
+        "summary": "Complete Password Reset via Single-Use Token",
+        "description": "Sets new Argon2 password and deletes all active database sessions across all devices.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token", "password"],
+                "properties": {
+                  "token": { "type": "string" },
+                  "password": { "type": "string", "minLength": 12 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset successful; all sessions invalidated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Password has been reset successfully. Please log in." }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid, expired, or previously consumed token"
+          }
+        }
+      }
+    },
+    "/profile/": {
+      "patch": {
+        "summary": "Update Profile Details (Phone)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": { "type": "string", "maxLength": 32, "example": "+201012345678" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/change-password/": {
+      "post": {
+        "summary": "Change Password for Signed-in Student",
+        "description": "Requires current password. Deletes other active sessions and preserves current session.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["current_password", "new_password"],
+                "properties": {
+                  "current_password": { "type": "string" },
+                  "new_password": { "type": "string", "minLength": 12 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated; other sessions deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Password updated successfully." }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid current password or new password validation failure"
+          }
+        }
+      }
+    },
+    "/profile/change-email/": {
+      "post": {
+        "summary": "Request Email Change",
+        "description": "Requires current password. Dispatches 24-hour verification link to new email address. Current email remains active until confirmed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["current_password", "new_email"],
+                "properties": {
+                  "current_password": { "type": "string" },
+                  "new_email": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmation link sent to new email address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Confirmation link has been sent to your new email." }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect current password or email already registered"
+          }
+        }
+      }
+    },
+    "/profile/confirm-email/": {
+      "post": {
+        "summary": "Confirm New Email Address",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": {
+                  "token": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email address updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": { "type": "string", "format": "email" },
+                    "detail": { "type": "string", "example": "Email updated successfully." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/delete/": {
+      "post": {
+        "summary": "Self-Service Student Account Deletion",
+        "description": "Requires current password. Deletes user credentials, active sessions, and uploaded documents. Retains historical paid orders with user_id = NULL for financial accounting.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["password"],
+                "properties": {
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": { "type": "string", "example": "Account and associated personal records deleted successfully." }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect password"
+          }
+        }
+      }
+    },
+    "/documents/": {
+      "get": {
+        "summary": "List Student Uploaded Documents",
+        "description": "Returns list of up to 10 uploaded documents for the authenticated student.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudentDocumentSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload Verification Document to PostgreSQL bytea Vault",
+        "description": "Stores file binary directly in PostgreSQL bytea. Requires JPEG, PNG, or PDF under 5 MB. Capped at 10 documents total per student.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file", "category"],
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": ["passport", "high_school_transcript", "language_certificate", "university_admission", "other"]
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentDocumentSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid format, magic byte failure, or 10-document quota exceeded"
+          },
+          "413": {
+            "description": "File exceeds 5 MB limit"
+          }
+        }
+      }
+    },
+    "/documents/{id}/": {
+      "get": {
+        "summary": "Download or Preview Vault Document",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "disposition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["inline", "attachment"],
+              "default": "inline"
+            },
+            "description": "Choose inline for browser view or attachment for forced download"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary file payload delivered with private no-store cache headers",
+            "headers": {
+              "Content-Disposition": {
+                "schema": { "type": "string", "example": "inline; filename=\"transcript.pdf\"" }
+              },
+              "Cache-Control": {
+                "schema": { "type": "string", "example": "private, no-store, no-cache, must-revalidate" }
+              },
+              "Content-Type": {
+                "schema": { "type": "string", "example": "application/pdf" }
+              }
+            },
+            "content": {
+              "application/pdf": { "schema": { "type": "string", "format": "binary" } },
+              "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+              "image/png": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden: attempt to download another student's document"
+          },
+          "404": {
+            "description": "Document not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Document from PostgreSQL bytea Vault",
+        "description": "Executes immediate hard deletion of binary row.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Document deleted successfully"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/documents/{id}/preview/": {
+      "get": {
+        "summary": "Stream Document Inline for Browser Preview",
+        "description": "Streams binary payload with inline Content-Disposition and Cache-Control: private, no-store.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary file payload delivered with inline Content-Disposition",
+            "headers": {
+              "Content-Disposition": {
+                "schema": { "type": "string", "example": "inline; filename=\"transcript.pdf\"" }
+              },
+              "Cache-Control": {
+                "schema": { "type": "string", "example": "private, no-store" }
+              },
+              "Content-Type": {
+                "schema": { "type": "string", "example": "application/pdf" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: attempt to preview another student's document"
+          },
+          "404": {
+            "description": "Document not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": "string", "example": "+201012345678" },
+          "is_email_verified": { "type": "boolean" },
+          "date_joined": { "type": "string", "format": "date-time" }
+        }
+      },
+      "StudentDocumentSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "category": { "type": "string", "enum": ["passport", "high_school_transcript", "language_certificate", "university_admission", "other"] },
+          "filename": { "type": "string", "example": "transcript.pdf" },
+          "file_size_bytes": { "type": "integer", "example": 2048500 },
+          "mime_type": { "type": "string", "example": "application/pdf" },
+          "uploaded_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

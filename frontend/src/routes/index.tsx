@@ -1,10 +1,13 @@
 import React from 'react';
-import { Routes, Route, Navigate, Outlet, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useParams, useSearchParams } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CatalogPage } from '../pages/CatalogPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
+import { ProfilePage } from '../pages/ProfilePage';
+import { ResetPasswordPage } from '../pages/ResetPasswordPage';
+import { VerifyEmailPage } from '../pages/VerifyEmailPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { useLanguage } from '../hooks/useLanguage';
 
@@ -41,11 +44,24 @@ const LegacyProductRedirect: React.FC = () => {
   return <Navigate to={`/en/products/${slug || ''}`} replace />;
 };
 
+/**
+ * Helper component to redirect un-prefixed email links while preserving query params
+ */
+const RedirectWithSearch: React.FC<{ to: string }> = ({ to }) => {
+  const [searchParams] = useSearchParams();
+  const search = searchParams.toString();
+  return <Navigate to={`${to}${search ? `?${search}` : ''}`} replace />;
+};
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
       {/* Root redirect to default English locale per Clarification */}
       <Route path="/" element={<Navigate to="/en" replace />} />
+
+      {/* Transactional email landing redirects preserving ?token=... */}
+      <Route path="/verify-email" element={<RedirectWithSearch to="/en/verify-email" />} />
+      <Route path="/reset-password" element={<RedirectWithSearch to="/en/reset-password" />} />
 
       {/* Legacy deep-link redirect without language prefix */}
       <Route path="/products/:slug" element={<LegacyProductRedirect />} />
@@ -55,6 +71,9 @@ export const AppRoutes: React.FC = () => {
         <Route index element={<CatalogPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
         <Route path="create-order" element={<CheckoutPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="not-found" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="not-found" replace />} />
       </Route>
