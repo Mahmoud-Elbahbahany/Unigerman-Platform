@@ -4,7 +4,8 @@
     "catalog": "الخدمات والبرامج",
     "about": "عن يوني جيرمان",
     "contact": "تواصل معنا",
-    "languageSwitch": "English"
+    "languageSwitch": "English",
+    "cart": "سلة الخدمات"
   },
   "catalog": {
     "title": "الدراسة في ألمانيا - الخدمات التعليمية",
@@ -15,6 +16,44 @@
     "resetFilter": "عرض جميع الخدمات",
     "priceSuffix": "ج.م",
     "viewDetails": "عرض التفاصيل"
+  },
+  "cart": {
+    "title": "سلة الخدمات",
+    "emptyTitle": "سلة الخدمات فارغة",
+    "emptyDesc": "لم تقم باختيار أي خدمات تعليمية بعد. استكشف دليل الخدمات للعثور على الدورات التحضيرية واستشارات التأشيرة.",
+    "browseCatalog": "تصفح الخدمات",
+    "enrollNow": "سجل الآن",
+    "addToCart": "أضف إلى السلة",
+    "quantity": "الكمية",
+    "decreaseQuantity": "تقليل الكمية",
+    "increaseQuantity": "زيادة الكمية",
+    "removeItem": "حذف الخدمة",
+    "subtotal": "المجموع الفرعي",
+    "total": "المجموع الإجمالي",
+    "proceedToCheckout": "المتابعة لإتمام الطلب",
+    "itemAdded": "تمت إضافة الخدمة إلى السلة",
+    "viewCart": "عرض السلة",
+    "itemRemoved": "تم حذف الخدمة من السلة",
+    "undo": "تراجع",
+    "close": "إغلاق السلة",
+    "openCart": "فتح سلة الخدمات",
+    "itemsCount": "{{count}} خدمات",
+    "itemsCount_one": "خدمة واحدة",
+    "maxQuantityReached": "تم الوصول للحد الأقصى (10 وحدات)"
+  },
+  "checkout": {
+    "orderSummary": "ملخص الطلب",
+    "service": "الخدمة",
+    "price": "السعر",
+    "quantity": "الكمية",
+    "lineTotal": "الإجمالي",
+    "actions": "إجراءات",
+    "emptyCheckoutNotice": "سلة الخدمات فارغة حالياً. يرجى اختيار خدمات من الدليل قبل المتابعة لإتمام الطلب.",
+    "submitOrder": "تأكيد الطلب",
+    "personalDetails": "بيانات المتقدم",
+    "fullName": "الاسم بالكامل",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف"
   },
   "states": {
     "loading": "جاري تحميل الخدمات التعليمية...",

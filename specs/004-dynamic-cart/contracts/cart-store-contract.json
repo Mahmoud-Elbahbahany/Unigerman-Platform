@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CartStoreContract",
+  "description": "Contract defining client-side cart store actions, selectors, and state interface",
+  "type": "object",
+  "properties": {
+    "state": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CartItem"
+          }
+        },
+        "isDrawerOpen": {
+          "type": "boolean"
+        },
+        "undoItem": {
+          "type": ["object", "null"]
+        }
+      },
+      "required": ["items", "isDrawerOpen"]
+    },
+    "actions": {
+      "type": "object",
+      "properties": {
+        "addItem": {
+          "description": "Adds a product with quantity 1 or increments existing item quantity by 1 (max 10)",
+          "parameters": {
+            "product": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "slug": { "type": "string" },
+                "titleEn": { "type": "string" },
+                "titleAr": { "type": "string" },
+                "priceEgp": { "type": "string" },
+                "imageUrl": { "type": "string" }
+              },
+              "required": ["id", "slug", "titleEn", "titleAr", "priceEgp"]
+            }
+          }
+        },
+        "updateQuantity": {
+          "description": "Sets exact quantity for a product (bounded between 1 and 10). Decrement to 0 triggers removeItem.",
+          "parameters": {
+            "productId": { "type": "string" },
+            "quantity": { "type": "integer", "minimum": 0, "maximum": 10 }
+          }
+        },
+        "removeItem": {
+          "description": "Removes product from cart and buffers it in undoItem with a 5-second expiration",
+          "parameters": {
+            "productId": { "type": "string" }
+          }
+        },
+        "undoRemove": {
+          "description": "Restores the most recently removed item from the undo buffer to its previous position and quantity"
+        },
+        "clearCart": {
+          "description": "Clears all items, resetting cart strictly to []"
+        },
+        "openDrawer": {
+          "description": "Opens the slide-over cart drawer"
+        },
+        "closeDrawer": {
+          "description": "Closes the slide-over cart drawer"
+        },
+        "toggleDrawer": {
+          "description": "Toggles the slide-over cart drawer open/closed state"
+        }
+      }
+    },
+    "selectors": {
+      "type": "object",
+      "properties": {
+        "totalItems": { "type": "integer", "description": "Sum of all item quantities" },
+        "subtotalEgp": { "type": "string", "description": "Exact decimal string subtotal" },
+        "totalEgp": { "type": "string", "description": "Exact decimal string grand total" },
+        "isEmpty": { "type": "boolean", "description": "True when items.length === 0" },
+        "getItemQuantity": { "type": "function", "description": "(productId: string) => number" }
+      }
+    }
+  },
+  "$defs": {
+    "CartItem": {
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "slug": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "unitPriceEgp": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d{2})$"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["productId", "slug", "titleEn", "titleAr", "unitPriceEgp", "quantity"]
+    }
+  }
+}

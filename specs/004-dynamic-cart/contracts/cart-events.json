@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CartEventsContract",
+  "description": "Defines browser window and multi-tab synchronization events for the cart subsystem",
+  "type": "object",
+  "properties": {
+    "storageEvent": {
+      "type": "object",
+      "description": "Standard DOM StorageEvent fired on window across different tabs when localStorage updates",
+      "properties": {
+        "key": {
+          "type": "string",
+          "const": "unigerman_cart_v1"
+        },
+        "newValue": {
+          "type": ["string", "null"],
+          "description": "Serialized JSON string conforming to cart-storage-schema.json or null on clear"
+        },
+        "oldValue": {
+          "type": ["string", "null"]
+        },
+        "storageArea": {
+          "type": "string",
+          "const": "localStorage"
+        }
+      },
+      "required": ["key"]
+    }
+  }
+}

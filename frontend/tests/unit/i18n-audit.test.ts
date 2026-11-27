@@ -46,9 +46,11 @@ describe('i18n Localization Verification Audit (RSK-005 & SC-008)', () => {
 
       const value = getValueByPath(arTranslation, key);
       if (typeof value === 'string') {
+        // Strip i18next interpolation tags e.g. {{count}}, {{slug}}
+        const sanitized = value.replace(/\{\{[^}]+\}\}/g, '');
         // Strip Arabic characters, numbers, common punctuation, symbols, and whitespace
         // Arabic Unicode range: \u0600-\u06FF, \u0750-\u077F, \u08A0-\u08FF, \uFB50-\uFDFF, \uFE70-\uFEFF
-        const remainingLatin = value.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF0-9\s.,!?:;()©"'/\\-]/g, '');
+        const remainingLatin = sanitized.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF0-9\s.,!?:;()©"'/\\-]/g, '');
 
         // If English letters remain, record untranslated leakage
         if (/[a-zA-Z]/.test(remainingLatin)) {

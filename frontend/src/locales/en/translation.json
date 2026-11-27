@@ -4,7 +4,8 @@
     "catalog": "Services & Programs",
     "about": "About UniGerman",
     "contact": "Contact Us",
-    "languageSwitch": "العربية"
+    "languageSwitch": "العربية",
+    "cart": "Shopping Cart"
   },
   "catalog": {
     "title": "Study in Germany - Educational Services",
@@ -15,6 +16,44 @@
     "resetFilter": "Show All Services",
     "priceSuffix": "EGP",
     "viewDetails": "View Details"
+  },
+  "cart": {
+    "title": "Shopping Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptyDesc": "You haven't selected any educational services yet. Explore our catalog to find preparation courses and visa consultations.",
+    "browseCatalog": "Browse Services",
+    "enrollNow": "Enroll Now",
+    "addToCart": "Add to Cart",
+    "quantity": "Quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "removeItem": "Remove item",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "proceedToCheckout": "Proceed to Checkout",
+    "itemAdded": "Item added to cart",
+    "viewCart": "View Cart",
+    "itemRemoved": "Item removed from cart",
+    "undo": "Undo",
+    "close": "Close cart",
+    "openCart": "Open shopping cart",
+    "itemsCount": "{{count}} items",
+    "itemsCount_one": "1 item",
+    "maxQuantityReached": "Maximum limit reached (10 units)"
+  },
+  "checkout": {
+    "orderSummary": "Order Summary",
+    "service": "Service",
+    "price": "Price",
+    "quantity": "Quantity",
+    "lineTotal": "Total",
+    "actions": "Actions",
+    "emptyCheckoutNotice": "Your cart is currently empty. Please select services from the catalog before proceeding to checkout.",
+    "submitOrder": "Submit Order",
+    "personalDetails": "Applicant Information",
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone Number"
   },
   "states": {
     "loading": "Loading catalog services...",

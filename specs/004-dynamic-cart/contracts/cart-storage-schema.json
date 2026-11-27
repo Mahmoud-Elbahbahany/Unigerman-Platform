@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CartLocalStorageSchema",
+  "description": "Validation schema for unigerman_cart_v1 payload stored in browser localStorage",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "titleAr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unitPriceEgp": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{2})$"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "imageUrl": {
+            "type": "string"
+          }
+        },
+        "required": ["productId", "slug", "titleEn", "titleAr", "unitPriceEgp", "quantity"]
+      }
+    },
+    "updatedAt": {
+      "type": "integer",
+      "description": "Epoch millisecond timestamp of last cart mutation"
+    }
+  },
+  "required": ["version", "items", "updatedAt"],
+  "additionalProperties": false
+}

@@ -4,6 +4,7 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CatalogPage } from '../pages/CatalogPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { useLanguage } from '../hooks/useLanguage';
 
@@ -53,6 +54,7 @@ export const AppRoutes: React.FC = () => {
       <Route path="/:lang" element={<LanguageLayout />}>
         <Route index element={<CatalogPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
+        <Route path="create-order" element={<CheckoutPage />} />
         <Route path="not-found" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="not-found" replace />} />
       </Route>
