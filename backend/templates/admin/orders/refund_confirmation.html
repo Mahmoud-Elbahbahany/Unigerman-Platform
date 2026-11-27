@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 30px auto; padding: 24px; background: #fff; border: 1px solid #ccc; border-radius: 8px;">
+    <h2>{% trans "Issue Full Service Refund" %}</h2>
+    <p>
+        {% trans "Under Egyptian Consumer Protection Law 181/2018, issuing a refund records a full reversal on the platform ledger. No automated payment gateway call is dispatched." %}
+    </p>
+
+    <div style="background: #f8f9fa; padding: 16px; border-radius: 4px; margin: 20px 0;">
+        <p><strong>{% trans "Order ID:" %}</strong> {{ order.id }}</p>
+        <p><strong>{% trans "Customer:" %}</strong> {{ order.billing_name }} ({{ order.user.email }})</p>
+        <p><strong>{% trans "Refund Amount:" %}</strong> <span style="color: #c0392b; font-weight: bold;">EGP {{ order.total_egp }}</span> (Full Refund)</p>
+    </div>
+
+    {% if error %}
+    <div style="padding: 12px; margin-bottom: 16px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 4px;">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label for="id_reason" style="display: block; font-weight: bold; margin-bottom: 8px;">
+                {% trans "Administrative Refund Reason (Mandatory, min 5 characters):" %}
+            </label>
+            <textarea name="reason" id="id_reason" rows="4" required minlength="5"
+                      style="width: 100%; padding: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #ccc;"
+                      placeholder="{% trans 'Enter detailed reason under Egyptian Consumer Protection Law 181/2018...' %}"></textarea>
+        </div>
+        <div>
+            <button type="submit" class="button" style="background: #c0392b; color: #fff; padding: 10px 20px; font-size: 15px; border: none; border-radius: 4px; cursor: pointer;">
+                {% trans "Confirm Full Refund" %}
+            </button>
+            <a href="../../" class="button" style="margin-left: 12px; padding: 10px 20px; text-decoration: none; background: #e0e0e0; color: #333; border-radius: 4px;">
+                {% trans "Cancel" %}
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

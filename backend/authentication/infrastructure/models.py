@@ -7,6 +7,7 @@ Citing:
 
 import uuid
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
@@ -176,3 +177,79 @@ class AuthToken(models.Model):
     @property
     def is_consumed(self) -> bool:
         return self.consumed_at is not None
+
+
+class AuditLogEntry(models.Model):
+    """Immutable administrative audit record adhering to Constitution Principle III and data-model.md §2.3.
+
+    Captures create, update, delete, and refund actions performed in Django Admin.
+    """
+
+    ACTION_FLAG_CHOICES = (
+        ("CREATE", "Create"),
+        ("UPDATE", "Update"),
+        ("DELETE", "Delete"),
+        ("REFUND", "Refund"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="audit_logs",
+        help_text="Authenticated staff member who performed the action.",
+    )
+    user_email = models.EmailField(
+        max_length=254,
+        db_index=True,
+        help_text="Preserved staff email address even if user account is deleted.",
+    )
+    ip_address = models.GenericIPAddressField(
+        help_text="Client IP address captured from trusted reverse proxy.",
+    )
+    action_time = models.DateTimeField(
+        default=timezone.now,
+        db_index=True,
+        help_text="Timestamp of action recorded in Africa/Cairo context.",
+    )
+    content_type = models.CharField(
+        max_length=128,
+        db_index=True,
+        help_text="Model identifier (e.g. catalog.Product, orders.Order).",
+    )
+    object_id = models.CharField(
+        max_length=255,
+        db_index=True,
+        help_text="String representation of target entity primary key.",
+    )
+    object_repr = models.CharField(
+        max_length=255,
+        help_text="Human-readable summary of the affected entity.",
+    )
+    action_flag = models.CharField(
+        max_length=16,
+        choices=ACTION_FLAG_CHOICES,
+        db_index=True,
+        help_text="Action classification (CREATE, UPDATE, DELETE, REFUND).",
+    )
+    change_message = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Structured diff or details of modified fields and values.",
+    )
+
+    class Meta:
+        db_table = "authentication_audit_log"
+        ordering = ["-action_time"]
+        verbose_name = "Audit Log Entry"
+        verbose_name_plural = "Audit Log Entries"
+        indexes = [
+            models.Index(fields=["-action_time"], name="idx_audit_log_time"),
+            models.Index(fields=["content_type", "object_id"], name="idx_audit_log_target"),
+            models.Index(fields=["user_email", "-action_time"], name="idx_audit_log_actor"),
+        ]
+
+    def __str__(self):
+        return f"[{self.action_time:%Y-%m-%d %H:%M:%S}] {self.user_email} {self.action_flag} {self.content_type}:{self.object_id}"

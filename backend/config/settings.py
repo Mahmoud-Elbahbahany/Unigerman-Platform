@@ -42,11 +42,14 @@ INSTALLED_APPS = [
     # Third party apps
     "rest_framework",
     "corsheaders",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
     # Internal apps
     "common.apps.CommonConfig",
     "core.apps.CoreConfig",
     "catalog.apps.CatalogConfig",
     "authentication.apps.AuthenticationConfig",
+    "orders.apps.OrdersConfig",
 ]
 
 AUTH_USER_MODEL = "authentication.User"
@@ -60,6 +63,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
+    "authentication.infrastructure.middleware.StaffSessionIdleTimeoutMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -179,6 +184,7 @@ STAFF_IP_ALLOWLIST = env.list(
     "STAFF_IP_ALLOWLIST",
     default=["127.0.0.1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
 )
+OTP_TOTP_THROTTLE_FACTOR = 0  # Rate limiting managed via StaffTOTPRateLimiter in Redis per FR-014.5
 
 # Django REST Framework Settings
 REST_FRAMEWORK = {

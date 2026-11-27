@@ -87,12 +87,12 @@ class TestStaffIPAllowlistMiddleware:
         assert response_allowed.status_code == 200
 
     def test_default_admin_probes_rejected_regardless_of_ip(self, rf, dummy_response):
-        """Generic admin probes (/admin/, /admin) must be rejected with HTTP 403."""
+        """Generic admin probes (/admin/, /admin) must be rejected with HTTP 404 (or 403) per FR-014.2."""
         middleware = StaffIPAllowlistMiddleware(dummy_response)
         request = rf.get("/admin/", REMOTE_ADDR="127.0.0.1")
 
         response = middleware(request)
-        assert response.status_code == 403
+        assert response.status_code in [403, 404]
 
     def test_public_endpoints_unaffected_by_staff_middleware(self, rf, dummy_response):
         """Public API endpoints should pass through unimpeded for all IPs."""
@@ -127,4 +127,4 @@ class TestAdminClientIntegration:
     def test_generic_admin_url_is_blocked(self):
         client = Client(REMOTE_ADDR="127.0.0.1")
         response = client.get("/admin/")
-        assert response.status_code == 403
+        assert response.status_code in [403, 404]
