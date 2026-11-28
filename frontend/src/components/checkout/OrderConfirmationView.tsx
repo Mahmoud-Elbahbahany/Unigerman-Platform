@@ -1,0 +1,101 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { CheckCircle, ArrowRight, ShieldCheck, CreditCard, Ban } from 'lucide-react';
+import { CheckoutResponse } from '../../types/checkout';
+import { SupportedLanguage } from '../../types/i18n';
+import { formatEgpPrice } from '../../utils/currency';
+
+interface OrderConfirmationViewProps {
+  order: CheckoutResponse;
+  onCancelRequest?: (orderNumber: string) => void;
+  canCancel?: boolean;
+}
+
+export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
+  order,
+  onCancelRequest,
+  canCancel = false,
+}) => {
+  const { t, i18n } = useTranslation();
+  const currentLang = (i18n.language.startsWith('ar') ? 'ar' : 'en') as SupportedLanguage;
+  const isRTL = currentLang === 'ar';
+
+  return (
+    <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-xs p-6 sm:p-10 text-center">
+      {/* Success Badge */}
+      <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6">
+        <CheckCircle className="w-8 h-8" aria-hidden="true" />
+      </div>
+
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
+        {t('checkout.orderPlacedTitle')}
+      </h1>
+      <p className="text-sm sm:text-base text-gray-600 mb-8">
+        {t('checkout.orderPlacedSubtitle')}
+      </p>
+
+      {/* Order Details Card */}
+      <div className="bg-gray-50 rounded-xl p-5 mb-8 text-start space-y-3 border border-gray-100">
+        <div className="flex items-center justify-between">
+          <span className="text-xs sm:text-sm text-gray-500">{t('checkout.orderReference')}</span>
+          <span className="font-mono font-bold text-sm sm:text-base text-gray-900">
+            {order.orderNumber}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-gray-200/60 pt-3">
+          <span className="text-xs sm:text-sm text-gray-500">{t('checkout.orderStatus')}</span>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+            {t('checkout.statusPendingPayment')}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-gray-200/60 pt-3">
+          <span className="text-xs sm:text-sm text-gray-500">{t('cart.total')}</span>
+          <span className="text-lg font-bold text-primary-700">
+            {formatEgpPrice(order.totalAmountEgp, currentLang)}
+          </span>
+        </div>
+      </div>
+
+      {/* Payment Gateway Handoff Notice */}
+      <div className="p-4 rounded-xl bg-blue-50 border border-blue-100 text-start text-xs sm:text-sm text-blue-900 mb-6 flex items-start gap-3">
+        <CreditCard className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
+        <div>
+          <p className="font-semibold mb-1">{t('checkout.paymentNotice')}</p>
+        </div>
+      </div>
+
+      {/* Guest Access Advisory */}
+      {order.guestOrderToken && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 text-start text-xs sm:text-sm text-amber-900 mb-8 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <p>{t('checkout.guestTokenNotice')}</p>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+        {canCancel && onCancelRequest && (
+          <button
+            type="button"
+            onClick={() => onCancelRequest(order.orderNumber)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] border border-red-200 text-red-600 hover:bg-red-50 font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-red-200"
+          >
+            <Ban className="w-4 h-4" aria-hidden="true" />
+            <span>{t('checkout.cancelOrder')}</span>
+          </button>
+        )}
+
+        <Link
+          to="/"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+        >
+          <span>{t('cart.browseCatalog')}</span>
+          <ArrowRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+};

@@ -1,19 +1,68 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../store/cartStore';
+import { useAuth } from '../context/AuthContext';
 import { EmptyCartView } from '../components/cart/EmptyCartView';
 import { CheckoutSummary } from '../components/cart/CheckoutSummary';
-import { User, ShieldCheck } from 'lucide-react';
+import { CheckoutWizard } from '../components/checkout/CheckoutWizard';
+import { OrderConfirmationView } from '../components/checkout/OrderConfirmationView';
+import { OrderCancelModal } from '../components/checkout/OrderCancelModal';
+import { CheckoutResponse } from '../types/checkout';
+import { orderService } from '../services/orderService';
 
 export const CheckoutPage: React.FC = () => {
   const { t } = useTranslation();
   const { isEmpty } = useCart();
+  const { user, isAuthenticated } = useAuth();
 
-  // Controlled form state to verify typed fields are preserved across cart item deletions (FR-011, SC-004)
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [createdOrder, setCreatedOrder] = useState<CheckoutResponse | null>(null);
+  const [orderToCancel, setOrderToCancel] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
+  // If order was just placed, render OrderConfirmationView
+  if (createdOrder) {
+    // Per spec.md FR-007.11 and tasks.md T026, self-service cancellation is strictly restricted to authenticated students
+    const isSelfServicePermitted = Boolean(isAuthenticated && user?.email);
+
+    const handleConfirmCancel = async () => {
+      if (!orderToCancel) return;
+      setIsCancelling(true);
+      setCancelError(null);
+      try {
+        await orderService.cancelOrder(orderToCancel);
+        setCreatedOrder(null);
+        setOrderToCancel(null);
+      } catch (err: unknown) {
+        setCancelError(err instanceof Error ? err.message : 'Failed to cancel order.');
+      } finally {
+        setIsCancelling(false);
+      }
+    };
+
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <OrderConfirmationView
+          order={createdOrder}
+          canCancel={isSelfServicePermitted}
+          onCancelRequest={(num) => setOrderToCancel(num)}
+        />
+
+        {orderToCancel && (
+          <OrderCancelModal
+            isOpen={Boolean(orderToCancel)}
+            orderNumber={orderToCancel}
+            onClose={() => setOrderToCancel(null)}
+            onConfirm={handleConfirmCancel}
+            isLoading={isCancelling}
+            error={cancelError}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // If cart is empty and no order placed, render EmptyCartView
   if (isEmpty) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -22,6 +71,7 @@ export const CheckoutPage: React.FC = () => {
     );
   }
 
+  // Active checkout flow with wizard and review summary
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">
@@ -29,73 +79,12 @@ export const CheckoutPage: React.FC = () => {
       </h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Applicant Information Form */}
-        <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-xs">
-          <div className="flex items-center gap-2.5 mb-6 text-gray-900 font-bold text-lg border-b border-gray-100 pb-4">
-            <User className="w-5 h-5 text-primary-600" aria-hidden="true" />
-            <span>{t('checkout.personalDetails')}</span>
-          </div>
-
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
-            <div>
-              <label htmlFor="fullName" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                {t('checkout.fullName')}
-              </label>
-              <div className="relative">
-                <input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Karim El-Sayed"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent min-h-[44px] text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                {t('checkout.email')}
-              </label>
-              <div className="relative">
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. karim@example.com"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent min-h-[44px] text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                {t('checkout.phone')}
-              </label>
-              <div className="relative">
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. +20 100 123 4567"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent min-h-[44px] text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="pt-4 flex items-center gap-2 text-xs text-gray-500">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-              <span>{t('footer.monetaryNotice')}</span>
-            </div>
-          </form>
+        {/* Left Column: Two-Step Checkout Wizard */}
+        <div className="lg:col-span-7">
+          <CheckoutWizard onSuccess={(res) => setCreatedOrder(res)} />
         </div>
 
-        {/* Right Column: Checkout Order Summary Table */}
+        {/* Right Column: Interactive Order Review Summary */}
         <div className="lg:col-span-5">
           <CheckoutSummary />
         </div>

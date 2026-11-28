@@ -4,6 +4,7 @@ Citing:
 - specs/006-staff-admin-2fa/data-model.md §2.4 (Order)
 - specs/006-staff-admin-2fa/data-model.md §2.5 (OrderItem)
 - specs/006-staff-admin-2fa/data-model.md §2.6 (OrderRefundRecord)
+- specs/007-checkout-order-engine/data-model.md §2.1 & §2.2
 """
 
 import uuid
@@ -17,14 +18,20 @@ from django.utils import timezone
 class Order(models.Model):
     """Domain order model representing consultation and educational service bookings.
 
-    Citing data-model.md §2.4:
+    Citing specs/007-checkout-order-engine/data-model.md §2.1:
     - Order.id: UUID primary key.
-    - Order.user: Enrolled student account reference (nullable on student deletion).
-    - Order.status: Order lifecycle status choices.
+    - Order.order_number: Unique Base32 order reference UG-YYYYMMDD-XXXXXXXX.
+    - Order.user: Enrolled student account reference (nullable on guest or student deletion).
+    - Order.status: Order lifecycle status choices (Pending_Payment default).
     - Order.total_egp: Total amount in Egyptian Pounds NUMERIC(10, 2) >= 0.
-    - Order.billing_name: Customer billing name.
+    - Order.customer_first_name: First name of applicant (2-50 chars).
+    - Order.customer_last_name: Last name of applicant (2-50 chars).
+    - Order.customer_email: Contact email address.
+    - Order.customer_phone: Contact phone number (+201...).
+    - Order.billing_name: Customer billing name (for backward compatibility).
+    - Order.billing_address: Customer billing physical address.
     - Order.billing_country: Customer billing country (default Egypt).
-    - Order.terms_agreed: Affirmative legal consent flag.
+    - Order.terms_agreed: Affirmative legal consent flag under Law 181/2018.
     - Order.created_at: Placement timestamp.
     - Order.paid_at: Payment webhook timestamp.
     """
@@ -34,21 +41,28 @@ class Order(models.Model):
         PENDING_PAYMENT = "Pending_Payment", "Pending Payment"
         PAID = "Paid", "Paid"
         CANCELLED = "Cancelled", "Cancelled"
+        FAILED = "Failed", "Failed"
         REFUNDED = "Refunded", "Refunded"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order_number = models.CharField(
+        max_length=32,
+        unique=True,
+        db_index=True,
+        help_text="Unique collision-resistant order identifier UG-YYYYMMDD-XXXXXXXX.",
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="orders",
-        help_text="Enrolled student account (set to null if student exercises right to delete).",
+        help_text="Enrolled student account (set to null if guest order or user deleted).",
     )
     status = models.CharField(
         max_length=32,
         choices=Status.choices,
-        default=Status.DRAFT,
+        default=Status.PENDING_PAYMENT,
         db_index=True,
         help_text="Lifecycle state of the order.",
     )
@@ -58,11 +72,40 @@ class Order(models.Model):
         default=Decimal("0.00"),
         help_text="Total order amount in Egyptian Pounds (EGP) NUMERIC(10, 2).",
     )
+    customer_first_name = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        help_text="Customer first name (2-50 chars).",
+    )
+    customer_last_name = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        help_text="Customer last name (2-50 chars).",
+    )
+    customer_email = models.EmailField(
+        max_length=254,
+        blank=True,
+        default="",
+        help_text="Customer contact email.",
+    )
+    customer_phone = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        help_text="Customer phone number in E.164 format (+201...).",
+    )
     billing_name = models.CharField(
         max_length=255,
         blank=True,
         default="",
         help_text="Customer billing contact name.",
+    )
+    billing_address = models.TextField(
+        blank=True,
+        default="",
+        help_text="Customer billing physical address.",
     )
     billing_country = models.CharField(
         max_length=64,
@@ -98,10 +141,13 @@ class Order(models.Model):
         indexes = [
             models.Index(fields=["status", "-created_at"], name="idx_orders_status_created"),
             models.Index(fields=["user", "-created_at"], name="idx_orders_user_created"),
+            models.Index(fields=["order_number"], name="idx_orders_order_number"),
         ]
 
     def __str__(self):
-        return f"Order {str(self.id)[:8]} - {self.status} (EGP {self.total_egp})"
+        return (
+            f"Order {self.order_number or str(self.id)[:8]} - {self.status} (EGP {self.total_egp})"
+        )
 
     @property
     def can_be_cancelled(self) -> bool:
@@ -117,12 +163,13 @@ class Order(models.Model):
 class OrderItem(models.Model):
     """Line item within an educational service order.
 
-    Citing data-model.md §2.5:
+    Citing specs/007-checkout-order-engine/data-model.md §2.2:
     - OrderItem.id: UUID primary key.
     - OrderItem.order: Owning order foreign reference.
     - OrderItem.product: Referenced catalog service (PROTECT).
-    - OrderItem.quantity: Positive item quantity > 0.
+    - OrderItem.quantity: Item quantity 1 <= quantity <= 10.
     - OrderItem.unit_price_egp: Line item price at booking time NUMERIC(10, 2) >= 0.
+    - OrderItem.line_total_egp: Computed line total NUMERIC(10, 2) >= 0.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -140,12 +187,18 @@ class OrderItem(models.Model):
     )
     quantity = models.PositiveIntegerField(
         default=1,
-        help_text="Booked quantity.",
+        help_text="Booked quantity (1-10).",
     )
     unit_price_egp = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         help_text="Historical unit price in Egyptian Pounds NUMERIC(10, 2).",
+    )
+    line_total_egp = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        help_text="Recalculated line total NUMERIC(10, 2) >= 0.",
     )
 
     class Meta:
@@ -154,12 +207,16 @@ class OrderItem(models.Model):
         verbose_name_plural = "Order Items"
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(quantity__gt=0),
-                name="chk_order_item_quantity_positive",
+                condition=models.Q(quantity__gte=1) & models.Q(quantity__lte=10),
+                name="chk_order_item_quantity_range",
             ),
             models.CheckConstraint(
                 condition=models.Q(unit_price_egp__gte=Decimal("0.00")),
                 name="chk_order_item_price_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(line_total_egp__gte=Decimal("0.00")),
+                name="chk_order_item_line_total_non_negative",
             ),
         ]
 

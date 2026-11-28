@@ -23,4 +23,6 @@ urlpatterns = [
     path("api/v1/", include("catalog.urls")),
     # Authentication, profile, and document vault API routes
     path("api/v1/", include("authentication.urls")),
+    # Orders and checkout API routes
+    path("api/v1/", include("orders.infrastructure.urls")),
 ]

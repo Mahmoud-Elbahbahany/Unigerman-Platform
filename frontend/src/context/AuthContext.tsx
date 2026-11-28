@@ -178,7 +178,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    return {
+      user: null,
+      isLoading: false,
+      isAuthenticated: false,
+      login: async () => { throw new Error('Auth not initialized'); },
+      register: async () => { throw new Error('Auth not initialized'); },
+      logout: async () => {},
+      refreshUser: async () => {},
+      isLoginOpen: false,
+      isRegisterOpen: false,
+      isForgotPasswordOpen: false,
+      openLogin: () => {},
+      closeLogin: () => {},
+      openRegister: () => {},
+      closeRegister: () => {},
+      openForgotPassword: () => {},
+      closeForgotPassword: () => {},
+      switchToRegister: () => {},
+      switchToLogin: () => {},
+      switchToForgotPassword: () => {},
+    };
   }
   return context;
 };

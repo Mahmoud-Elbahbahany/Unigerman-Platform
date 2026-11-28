@@ -1,0 +1,359 @@
+openapi: 3.1.0
+info:
+  title: UniGerman Checkout & Order Engine API
+  version: 1.0.0
+  description: Endpoints for two-step checkout processing, server-side price recalculation, order inspection, and unpaid order cancellation.
+
+servers:
+  - url: /api/v1
+    description: Current Environment Base API
+
+paths:
+  /checkout/:
+    post:
+      summary: Submit Order & Process Checkout
+      description: Validates contact/billing data, recalculates line items and totals directly against PostgreSQL NUMERIC(10, 2) columns, commits order inside an atomic transaction, and prepares payment handoff.
+      operationId: processCheckout
+      security:
+        - sessionAuth: []
+        - {}
+      parameters:
+        - name: X-CSRFToken
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Standard Django CSRF token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Order created successfully with server-recalculated totals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '400':
+          description: Validation error, missing affirmative terms consent, inactive product, or tampered payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: CSRF verification failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (5 checkouts/minute per IP address via AnonRateThrottle).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Order number collision threshold exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /orders/{orderNumber}/:
+    get:
+      summary: Retrieve Order Details and Status
+      description: Returns full line-item invoice and lifecycle status. Restricted to the student owner or a guest providing the verified signed guest token issued at checkout.
+      operationId: getOrderDetail
+      parameters:
+        - name: orderNumber
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^UG-\d{8}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$'
+          example: 'UG-20261128-7A8K9MNP'
+        - name: X-Guest-Order-Token
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 24-hour signed cryptographic HMAC token required for guest order retrieval.
+      responses:
+        '200':
+          description: Order retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailResponse'
+        '401':
+          description: Unauthenticated request lacking a valid guest order token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden (authenticated student requesting another student's order).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Order not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /orders/{orderNumber}/cancel/:
+    post:
+      summary: Cancel Unpaid Order
+      description: Allows an authenticated student to self-service cancel their own order while it remains in Pending_Payment status.
+      operationId: cancelOrder
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: orderNumber
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 'UG-20261128-7A8K9MNP'
+        - name: X-CSRFToken
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order cancelled successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderNumber:
+                    type: string
+                  status:
+                    type: string
+                    example: Cancelled
+                  message:
+                    type: string
+                    example: Order successfully cancelled.
+        '400':
+          description: Invalid transition (order is already Paid, Cancelled, or Refunded).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthenticated.
+        '403':
+          description: Forbidden (order belongs to another student).
+        '404':
+          description: Order not found.
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+
+  schemas:
+    CheckoutRequestItem:
+      type: object
+      required:
+        - productId
+        - quantity
+      properties:
+        productId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          example: 1
+
+    CheckoutRequest:
+      type: object
+      required:
+        - customerFirstName
+        - customerLastName
+        - customerEmail
+        - customerPhone
+        - billingAddress
+        - billingCountry
+        - termsAgreed
+        - items
+      properties:
+        customerFirstName:
+          type: string
+          minLength: 2
+          maxLength: 50
+          example: "Karim"
+        customerLastName:
+          type: string
+          minLength: 2
+          maxLength: 50
+          example: "El-Sayed"
+        customerEmail:
+          type: string
+          format: email
+          example: "karim@example.com"
+        customerPhone:
+          type: string
+          example: "+201001234567"
+        billingAddress:
+          type: string
+          minLength: 10
+          example: "123 El-Tahrir Street, Dokki, Giza"
+        billingCountry:
+          type: string
+          enum: [Egypt]
+          default: Egypt
+        termsAgreed:
+          type: boolean
+          enum: [true]
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CheckoutRequestItem'
+
+    CheckoutResponse:
+      type: object
+      required:
+        - orderNumber
+        - paymentUrl
+        - totalAmountEgp
+      properties:
+        orderNumber:
+          type: string
+          example: "UG-20261128-7A8K9MNP"
+        paymentUrl:
+          type: string
+          example: "/orders/UG-20261128-7A8K9MNP/pay"
+        totalAmountEgp:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          example: "45500.00"
+        guestOrderToken:
+          type: string
+          nullable: true
+          description: Signed 24-hour cryptographic token returned for unauthenticated guest checkouts.
+          example: "eyJvcmRlcl9udW1iZXIiOiJVRy0yMDI2MTEyOC03QThLOU1OUCJ9:1tJk..."
+
+    OrderItemResponse:
+      type: object
+      required:
+        - id
+        - productId
+        - productTitleEn
+        - productTitleAr
+        - quantity
+        - unitPriceEgp
+        - lineTotalEgp
+      properties:
+        id:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productTitleEn:
+          type: string
+          example: "Complete University Preparation Package"
+        productTitleAr:
+          type: string
+          example: "حزمة التحضير الجامعي الشاملة"
+        quantity:
+          type: integer
+          example: 1
+        unitPriceEgp:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          example: "45500.00"
+        lineTotalEgp:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          example: "45500.00"
+
+    OrderDetailResponse:
+      type: object
+      required:
+        - id
+        - orderNumber
+        - status
+        - totalAmountEgp
+        - customerFirstName
+        - customerLastName
+        - customerEmail
+        - customerPhone
+        - billingAddress
+        - billingCountry
+        - termsAgreed
+        - createdAt
+        - items
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderNumber:
+          type: string
+          example: "UG-20261128-7A8K9MNP"
+        status:
+          type: string
+          enum: [Draft, Pending_Payment, Paid, Cancelled, Failed, Refunded]
+          example: "Pending_Payment"
+        totalAmountEgp:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          example: "45500.00"
+        customerFirstName:
+          type: string
+          example: "Karim"
+        customerLastName:
+          type: string
+          example: "El-Sayed"
+        customerEmail:
+          type: string
+          example: "karim@example.com"
+        customerPhone:
+          type: string
+          example: "+201001234567"
+        billingAddress:
+          type: string
+          example: "123 El-Tahrir Street, Dokki, Giza"
+        billingCountry:
+          type: string
+          example: "Egypt"
+        termsAgreed:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemResponse'
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: "Service is no longer available"
+        details:
+          type: object
+          additionalProperties: true

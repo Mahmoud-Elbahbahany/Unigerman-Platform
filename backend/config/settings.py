@@ -197,6 +197,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "COERCE_DECIMAL_TO_STRING": True,  # Ensures exact monetary string representation
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "5/minute",
+        "checkout_anon": "5/minute",
+    },
 }
 
 # Redis & Celery Configuration (Principle I & IV)
