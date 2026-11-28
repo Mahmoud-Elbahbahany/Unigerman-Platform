@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { CheckCircle, ArrowRight, ShieldCheck, CreditCard, Ban } from 'lucide-react';
+import { CheckCircle, ArrowRight, ShieldCheck, CreditCard, Ban, ExternalLink, Loader2 } from 'lucide-react';
 import { CheckoutResponse } from '../../types/checkout';
 import { SupportedLanguage } from '../../types/i18n';
 import { formatEgpPrice } from '../../utils/currency';
+import { orderService } from '../../services/orderService';
 
 interface OrderConfirmationViewProps {
   order: CheckoutResponse;
@@ -20,6 +21,29 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
   const { t, i18n } = useTranslation();
   const currentLang = (i18n.language.startsWith('ar') ? 'ar' : 'en') as SupportedLanguage;
   const isRTL = currentLang === 'ar';
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const handleProceedToPayment = async () => {
+    setIsRedirecting(true);
+    setPaymentError(null);
+    try {
+      if (order.paymentUrl && order.paymentUrl.startsWith('http')) {
+        window.location.href = order.paymentUrl;
+        return;
+      }
+      // If relative URL or needs refresh, fetch via retryPayment endpoint
+      const retryResult = await orderService.retryPayment(order.orderNumber, order.guestOrderToken);
+      if (retryResult.paymentUrl && retryResult.paymentUrl.startsWith('http')) {
+        window.location.href = retryResult.paymentUrl;
+      } else {
+        window.location.href = retryResult.paymentUrl || `/orders/${order.orderNumber}/`;
+      }
+    } catch (err: unknown) {
+      setIsRedirecting(false);
+      setPaymentError(err instanceof Error ? err.message : 'Failed to redirect to payment gateway.');
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-xs p-6 sm:p-10 text-center">
@@ -59,12 +83,35 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         </div>
       </div>
 
-      {/* Payment Gateway Handoff Notice */}
-      <div className="p-4 rounded-xl bg-blue-50 border border-blue-100 text-start text-xs sm:text-sm text-blue-900 mb-6 flex items-start gap-3">
-        <CreditCard className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
-        <div>
-          <p className="font-semibold mb-1">{t('checkout.paymentNotice')}</p>
+      {/* Payment Gateway Handoff Notice & Primary Button */}
+      <div className="p-5 rounded-xl bg-blue-50 border border-blue-100 text-start text-xs sm:text-sm text-blue-900 mb-6 space-y-3">
+        <div className="flex items-start gap-3">
+          <CreditCard className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <p className="font-semibold mb-1">{t('checkout.paymentNotice')}</p>
+          </div>
         </div>
+        {paymentError && (
+          <p className="text-red-600 font-medium text-xs">{paymentError}</p>
+        )}
+        <button
+          type="button"
+          onClick={handleProceedToPayment}
+          disabled={isRedirecting}
+          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-60"
+        >
+          {isRedirecting ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+              <span>{t('checkout.redirectingToPayment')}</span>
+            </>
+          ) : (
+            <>
+              <span>{t('checkout.payNow')}</span>
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </>
+          )}
+        </button>
       </div>
 
       {/* Guest Access Advisory */}
@@ -75,7 +122,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         </div>
       )}
 
-      {/* Actions */}
+      {/* Secondary Actions */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
         {canCancel && onCancelRequest && (
           <button
@@ -90,7 +137,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
 
         <Link
           to="/"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
         >
           <span>{t('cart.browseCatalog')}</span>
           <ArrowRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} aria-hidden="true" />

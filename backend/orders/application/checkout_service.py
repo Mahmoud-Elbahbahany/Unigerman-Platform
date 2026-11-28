@@ -35,9 +35,16 @@ class CheckoutService:
         self,
         token_service: GuestOrderTokenService | None = None,
         order_number_gen: OrderNumberGenerator | None = None,
+        payment_gateway: Any | None = None,
     ):
         self.token_service = token_service or GuestOrderTokenService()
         self.order_number_gen = order_number_gen or OrderNumberGenerator()
+        if payment_gateway is not None:
+            self.payment_gateway = payment_gateway
+        else:
+            from orders.infrastructure.gateways.paymob import PaymobGateway
+
+            self.payment_gateway = PaymobGateway()
 
     @transaction.atomic
     def process_checkout(
@@ -51,6 +58,7 @@ class CheckoutService:
         terms_agreed: bool,
         items_data: list[dict[str, Any]],
         user: Any | None = None,
+        locale: str = "ar",
     ) -> dict[str, Any]:
         """Execute atomic checkout with server-side recalculated pricing."""
         if not terms_agreed:
@@ -113,6 +121,7 @@ class CheckoutService:
 
         # Create Order
         billing_name = f"{customer_first_name.strip()} {customer_last_name.strip()}".strip()
+        order_locale = locale if locale in ("ar", "en") else "ar"
         order = Order.objects.create(
             order_number=order_number,
             user=authenticated_user,
@@ -126,6 +135,7 @@ class CheckoutService:
             billing_address=billing_address.strip(),
             billing_country="Egypt",
             terms_agreed=True,
+            locale=order_locale,
         )
 
         # Create OrderItems
@@ -146,8 +156,13 @@ class CheckoutService:
                 email=order.customer_email,
             )
 
-        # Construct relative payment URL (Paymob execution deferred to Step 08)
-        payment_url = f"/orders/{order.order_number}/pay/"
+        # Obtain Paymob Intention checkout URL
+        payment_result = self.payment_gateway.create_intention(order)
+        if payment_result.intention_id:
+            order.payment_intention_id = payment_result.intention_id
+            order.save(update_fields=["payment_intention_id"])
+
+        payment_url = payment_result.checkout_url or f"/orders/{order.order_number}/pay/"
 
         return {
             "orderNumber": order.order_number,

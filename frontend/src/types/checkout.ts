@@ -42,7 +42,7 @@ export interface OrderItemResponse {
   lineTotalEgp: string;
 }
 
-export type OrderStatus = 'Draft' | 'Pending_Payment' | 'Paid' | 'Cancelled' | 'Failed' | 'Refunded';
+export type OrderStatus = 'Draft' | 'Pending_Payment' | 'Paid' | 'Cancelled' | 'Failed' | 'Expired' | 'Refunded';
 
 export interface OrderDetailResponse {
   id: string;

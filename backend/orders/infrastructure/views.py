@@ -7,6 +7,7 @@ Citing:
 """
 
 import logging
+from datetime import UTC
 
 from django.core.exceptions import ValidationError
 from rest_framework import status
@@ -77,6 +78,7 @@ class CheckoutView(APIView):
                 terms_agreed=validated_data["termsAgreed"],
                 items_data=validated_data["items"],
                 user=request.user,
+                locale=validated_data.get("locale", "ar"),
             )
         except (ValidationError, ProductNotAvailableError) as exc:
             return Response(
@@ -167,5 +169,149 @@ class OrderCancelView(APIView):
                 "status": order.status,
                 "message": "Order successfully cancelled.",
             },
+            status=status.HTTP_200_OK,
+        )
+
+
+class OrderPaymentRetryView(APIView):
+    """Enables retrieval or refreshing of Paymob Unified Checkout portal URL
+
+    for unpaid orders in Pending_Payment per contracts/payment-api.yaml.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request, orderNumber: str, *args, **kwargs):
+        guest_token = request.headers.get("X-Guest-Order-Token") or request.query_params.get(
+            "token"
+        )
+        query_service = OrderQueryService()
+
+        try:
+            order = query_service.get_order(
+                order_number=orderNumber,
+                user=request.user,
+                guest_token=guest_token,
+            )
+        except OrderNotFoundError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
+        except OrderAccessUnauthorizedError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_401_UNAUTHORIZED)
+        except OrderAccessForbiddenError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+
+        from orders.infrastructure.models import Order
+
+        if order.status != Order.Status.PENDING_PAYMENT:
+            return Response(
+                {
+                    "error": f"Order {orderNumber} is not awaiting payment (current status: {order.status})."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        from orders.infrastructure.gateways.paymob import PaymobGateway
+
+        gateway = PaymobGateway()
+        payment_result = gateway.create_intention(order)
+        if payment_result.intention_id:
+            order.payment_intention_id = payment_result.intention_id
+            order.save(update_fields=["payment_intention_id"])
+
+        payment_url = payment_result.checkout_url or f"/orders/{order.order_number}/pay/"
+
+        return Response(
+            {
+                "orderNumber": order.order_number,
+                "paymentUrl": payment_url,
+                "totalAmountEgp": f"{order.total_egp:.2f}",
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class PaymobWebhookView(APIView):
+    """Handles asynchronous callbacks from Paymob.
+
+    Secured via HMAC-SHA512 verification against PAYMOB_HMAC_SECRET.
+    Achieves < 50ms SLA by delegating background actions to Celery tasks.
+    Citing contracts/payment-api.yaml and plan.md §1.2.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        # 1. Multi-source HMAC extraction
+        hmac_sig = (
+            request.query_params.get("hmac")
+            or request.headers.get("X-Paymob-Hmac")
+            or (
+                request.data.get("obj", {}).get("data", {}).get("hmac")
+                if isinstance(request.data, dict)
+                else None
+            )
+            or (request.data.get("hmac") if isinstance(request.data, dict) else None)
+        )
+
+        if not hmac_sig:
+            return Response(
+                {"error": "Missing HMAC signature in request query, headers, or body."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        payload = request.data
+        data = payload.get("obj", payload) if isinstance(payload, dict) else {}
+
+        # 2. Check 24-hour expiration (replay prevention)
+        from datetime import datetime, timedelta
+
+        created_at_str = data.get("created_at")
+        if created_at_str:
+            try:
+                parsed_time = datetime.fromisoformat(str(created_at_str).replace("Z", "+00:00"))
+                if datetime.now(UTC) - parsed_time > timedelta(hours=24):
+                    return Response(
+                        {"error": "Webhook payload expired (> 24 hours old)."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            except (ValueError, TypeError):
+                pass
+
+        # 3. Cryptographic signature check
+        from orders.infrastructure.gateways.paymob import PaymobGateway
+
+        gateway = PaymobGateway()
+        if not gateway.verify_webhook(payload, str(hmac_sig)):
+            return Response(
+                {"error": "Invalid HMAC signature."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        # 4. Process transaction idempotently
+        from orders.application.payment_service import (
+            OrderNotFoundError as PaymentOrderNotFoundError,
+        )
+        from orders.application.payment_service import (
+            PaymentService,
+            PriceTamperingError,
+        )
+
+        service = PaymentService(gateway=gateway)
+        try:
+            _ok, msg, tx_id = service.process_webhook(payload)
+        except PriceTamperingError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except PaymentOrderNotFoundError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as exc:
+            logger.exception("Unexpected error processing Paymob webhook: %s", exc)
+            return Response(
+                {"error": "Internal error processing payment transaction."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        return Response(
+            {"status": "success", "transactionId": tx_id, "message": msg},
             status=status.HTTP_200_OK,
         )

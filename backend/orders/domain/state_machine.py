@@ -12,6 +12,8 @@ class OrderStatus:
     PENDING_PAYMENT = "Pending_Payment"
     PAID = "Paid"
     CANCELLED = "Cancelled"
+    FAILED = "Failed"
+    EXPIRED = "Expired"
     REFUNDED = "Refunded"
 
 
@@ -20,14 +22,18 @@ class OrderStateMachine:
 
     TERMINAL_STATES: set[str] = {
         OrderStatus.CANCELLED,
+        OrderStatus.FAILED,
+        OrderStatus.EXPIRED,
         OrderStatus.REFUNDED,
     }
 
-    # Explicit allowed transitions per data-model.md §2.4
+    # Explicit allowed transitions per data-model.md §3
     ALLOWED_TRANSITIONS = {
         (OrderStatus.DRAFT, OrderStatus.PENDING_PAYMENT),
         (OrderStatus.PENDING_PAYMENT, OrderStatus.PAID),
         (OrderStatus.PENDING_PAYMENT, OrderStatus.CANCELLED),
+        (OrderStatus.PENDING_PAYMENT, OrderStatus.FAILED),
+        (OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED),
         (OrderStatus.PAID, OrderStatus.REFUNDED),
     }
 

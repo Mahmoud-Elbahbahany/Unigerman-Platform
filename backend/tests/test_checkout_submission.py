@@ -203,3 +203,33 @@ def test_anon_checkout_rate_throttle_exceeded(client, valid_checkout_payload):
         content_type="application/json",
     )
     assert resp.status_code == 429
+
+
+@pytest.mark.django_db
+def test_order_payment_retry_endpoint(client, valid_checkout_payload):
+    """Test POST /api/v1/orders/{orderNumber}/pay/ returns paymentUrl for pending order."""
+    # 1. Create order via checkout
+    resp = client.post(
+        "/api/v1/checkout/",
+        data=valid_checkout_payload,
+        content_type="application/json",
+    )
+    assert resp.status_code == 201
+    data = resp.json()
+    order_number = data["orderNumber"]
+    guest_token = data["guestOrderToken"]
+
+    # 2. Retry payment endpoint with guest token
+    retry_resp = client.post(
+        f"/api/v1/orders/{order_number}/pay/",
+        HTTP_X_GUEST_ORDER_TOKEN=guest_token,
+    )
+    assert retry_resp.status_code == 200
+    retry_data = retry_resp.json()
+    assert retry_data["orderNumber"] == order_number
+    assert "paymentUrl" in retry_data
+    assert retry_data["totalAmountEgp"] == "3000.00"
+
+    # 3. Retry without token fails 401
+    unauth_resp = client.post(f"/api/v1/orders/{order_number}/pay/")
+    assert unauth_resp.status_code == 401

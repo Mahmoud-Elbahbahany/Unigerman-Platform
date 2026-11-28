@@ -23,14 +23,42 @@ class CheckoutRequestItemSerializer(serializers.Serializer):
 class CheckoutRequestSerializer(serializers.Serializer):
     """Checkout payload submitted by student or guest applicant."""
 
-    customerFirstName = serializers.CharField(required=True, min_length=2, max_length=50)
-    customerLastName = serializers.CharField(required=True, min_length=2, max_length=50)
-    customerEmail = serializers.EmailField(required=True, max_length=254)
-    customerPhone = serializers.CharField(required=True, max_length=32)
+    customerFirstName = serializers.CharField(required=False, min_length=2, max_length=50)
+    firstName = serializers.CharField(required=False, min_length=2, max_length=50)
+    customerLastName = serializers.CharField(required=False, min_length=2, max_length=50)
+    lastName = serializers.CharField(required=False, min_length=2, max_length=50)
+    customerEmail = serializers.EmailField(required=False, max_length=254)
+    email = serializers.EmailField(required=False, max_length=254)
+    customerPhone = serializers.CharField(required=False, max_length=32)
+    phone = serializers.CharField(required=False, max_length=32)
     billingAddress = serializers.CharField(required=True, min_length=10)
     billingCountry = serializers.CharField(required=True, max_length=64)
     termsAgreed = serializers.BooleanField(required=True)
+    locale = serializers.ChoiceField(choices=["ar", "en"], default="ar", required=False)
     items = CheckoutRequestItemSerializer(many=True, allow_empty=False)
+
+    def validate(self, attrs):
+        first_name = attrs.get("customerFirstName") or attrs.get("firstName")
+        if not first_name:
+            raise serializers.ValidationError({"customerFirstName": "This field is required."})
+        attrs["customerFirstName"] = self.validate_customerFirstName(first_name)
+
+        last_name = attrs.get("customerLastName") or attrs.get("lastName")
+        if not last_name:
+            raise serializers.ValidationError({"customerLastName": "This field is required."})
+        attrs["customerLastName"] = self.validate_customerLastName(last_name)
+
+        email = attrs.get("customerEmail") or attrs.get("email")
+        if not email:
+            raise serializers.ValidationError({"customerEmail": "This field is required."})
+        attrs["customerEmail"] = email
+
+        phone = attrs.get("customerPhone") or attrs.get("phone")
+        if not phone:
+            raise serializers.ValidationError({"customerPhone": "This field is required."})
+        attrs["customerPhone"] = self.validate_customerPhone(phone)
+
+        return attrs
 
     def validate_customerFirstName(self, value: str) -> str:
         trimmed = value.strip()

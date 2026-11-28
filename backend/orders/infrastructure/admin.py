@@ -15,7 +15,7 @@ from django.utils.html import format_html
 
 from authentication.infrastructure.admin_site import staff_admin_site
 from orders.application.refund_service import OrderRefundService
-from orders.models import Order, OrderItem, OrderRefundRecord
+from orders.models import Order, OrderItem, OrderRefundRecord, PaymentTransaction
 
 
 class OrderItemInline(admin.TabularInline):
@@ -229,6 +229,43 @@ class OrderRefundRecordAdmin(admin.ModelAdmin):
         return False
 
 
+@admin.register(PaymentTransaction)
+class PaymentTransactionAdmin(admin.ModelAdmin):
+    """Read-only payment transaction audit administration."""
+
+    list_display = (
+        "gateway_transaction_id",
+        "order",
+        "gateway_provider",
+        "amount_egp",
+        "currency",
+        "payment_method",
+        "masked_pan",
+        "status",
+        "created_at",
+    )
+    list_filter = ("status", "gateway_provider", "payment_method", "created_at")
+    search_fields = (
+        "gateway_transaction_id",
+        "order__order_number",
+        "masked_pan",
+    )
+    ordering = ("-created_at",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return [f.name for f in PaymentTransaction._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 # Register with hardened StaffOTPAdminSite
 staff_admin_site.register(Order, OrderAdmin)
 staff_admin_site.register(OrderRefundRecord, OrderRefundRecordAdmin)
+staff_admin_site.register(PaymentTransaction, PaymentTransactionAdmin)

@@ -268,3 +268,22 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="UniGerman <noreply@unigerman.com>")
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+
+# Paymob Payment Gateway Configuration (Principle IV)
+PAYMOB_API_KEY = env("PAYMOB_API_KEY", default="")
+PAYMOB_PUBLIC_KEY = env("PAYMOB_PUBLIC_KEY", default="")
+PAYMOB_SECRET_KEY = env("PAYMOB_SECRET_KEY", default="")
+PAYMOB_HMAC_SECRET = env("PAYMOB_HMAC_SECRET", default="")
+PAYMOB_INTEGRATION_ID = env("PAYMOB_INTEGRATION_ID", default="")
+PAYMOB_API_BASE_URL = env("PAYMOB_API_BASE_URL", default="https://accept.paymob.com")
+
+# Staff Notification Email (Principle IV)
+STAFF_NOTIFICATION_EMAIL = env("STAFF_NOTIFICATION_EMAIL", default="admissions@unigerman.com")
+
+# Celery Beat Schedule (Principle IV, TRK-002)
+CELERY_BEAT_SCHEDULE = {
+    "reconcile-pending-orders-every-15-mins": {
+        "task": "orders.reconcile_pending_orders",
+        "schedule": 900.0,  # 15 minutes in seconds
+    },
+}

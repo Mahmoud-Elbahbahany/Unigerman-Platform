@@ -1,0 +1,21 @@
+منصة UniGerman التعليمية - إيصال سداد رسمي وتأكيد حجز الخدمات
+
+عزيزنا الطالب / {{ order.customer_first_name }} {{ order.customer_last_name }}،
+
+نشكركم على إتمام عملية الدفع. تم تأكيد حجزكم بنجاح. فيما يلي تفاصيل المعاملة المالية:
+
+رقم مرجع الطلب: {{ order.order_number }}
+حالة الدفع: تم السداد بنجاح
+التاريخ والوقت: {{ order.paid_at|date:"Y-m-d H:i:s" }}
+{% if transaction %}طريقة السداد: {{ transaction.payment_method }} ({{ transaction.masked_pan }})
+رقم المعاملة: {{ transaction.gateway_transaction_id }}{% endif %}
+
+الخدمات المحجوزة:
+------------------------------------------------------------
+{% for item in items %}- {{ item.product.title_ar|default:item.product.title_en }} × {{ item.quantity }} = {{ item.line_total_egp }} ج.م
+{% endfor %}------------------------------------------------------------
+إجمالي المبلغ المسدد: {{ order.total_egp }} ج.م
+
+في حال كان لديكم أي استفسار، يسعدنا تواصلكم مع فريق الدعم على support@unigerman.edu.
+
+© 2026 جميع الحقوق محفوظة لمنصة UniGerman.

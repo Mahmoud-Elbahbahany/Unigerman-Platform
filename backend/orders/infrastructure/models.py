@@ -42,6 +42,7 @@ class Order(models.Model):
         PAID = "Paid", "Paid"
         CANCELLED = "Cancelled", "Cancelled"
         FAILED = "Failed", "Failed"
+        EXPIRED = "Expired", "Expired"
         REFUNDED = "Refunded", "Refunded"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -115,6 +116,19 @@ class Order(models.Model):
     terms_agreed = models.BooleanField(
         default=False,
         help_text="Affirmative consumer consent flag under Law 181/2018.",
+    )
+    payment_intention_id = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="External payment intention or checkout token from gateway.",
+    )
+    locale = models.CharField(
+        max_length=5,
+        choices=[("ar", "Arabic"), ("en", "English")],
+        default="ar",
+        help_text="Customer language selected during checkout for receipts and notifications.",
     )
     created_at = models.DateTimeField(
         default=timezone.now,
@@ -278,3 +292,130 @@ class OrderRefundRecord(models.Model):
 
     def __str__(self):
         return f"Refund for Order {str(self.order_id)[:8]} (EGP {self.amount_egp})"
+
+
+class PaymentTransaction(models.Model):
+    """Audited financial callback and transaction record.
+
+    Citing specs/008-paymob-celery-worker/data-model.md §2.1:
+    - id: UUID primary key.
+    - order: Foreign key to Order (on_delete=models.PROTECT).
+    - gateway_provider: Provider identifier (default 'PAYMOB').
+    - gateway_transaction_id: Unique provider transaction ID.
+    - amount_egp: Transacted amount in EGP NUMERIC(10, 2) >= 0.00.
+    - amount_cents: Transacted amount in piasters >= 0.
+    - currency: Fixed to 'EGP'.
+    - payment_method: Rail: CARD, MEEZA, WALLET, FAWRY.
+    - masked_pan: Masked card or wallet identifier (e.g. **** 1234), zero raw PAN.
+    - status: SUCCESS, PENDING, FAILED, CANCELLED, REFUNDED, AMOUNT_MISMATCH.
+    - is_refund: Boolean flag.
+    - raw_payload: JSON field storing normalized response.
+    - created_at: Timestamp.
+    """
+
+    class Status(models.TextChoices):
+        SUCCESS = "SUCCESS", "Success"
+        PENDING = "PENDING", "Pending"
+        FAILED = "FAILED", "Failed"
+        CANCELLED = "CANCELLED", "Cancelled"
+        REFUNDED = "REFUNDED", "Refunded"
+        AMOUNT_MISMATCH = "AMOUNT_MISMATCH", "Amount Mismatch"
+
+    class PaymentMethod(models.TextChoices):
+        CARD = "CARD", "Card"
+        MEEZA = "MEEZA", "Meeza"
+        WALLET = "WALLET", "Mobile Wallet"
+        FAWRY = "FAWRY", "Fawry"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.PROTECT,
+        related_name="transactions",
+        help_text="Target order protected from deletion while financial records exist.",
+    )
+    gateway_provider = models.CharField(
+        max_length=32,
+        default="PAYMOB",
+        db_index=True,
+        help_text="Payment gateway provider.",
+    )
+    gateway_transaction_id = models.CharField(
+        max_length=128,
+        unique=True,
+        db_index=True,
+        help_text="Unique external transaction ID for global idempotency.",
+    )
+    amount_egp = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        help_text="Transacted amount in EGP NUMERIC(10, 2).",
+    )
+    amount_cents = models.BigIntegerField(
+        default=0,
+        help_text="Transacted amount in Egyptian piasters.",
+    )
+    currency = models.CharField(
+        max_length=8,
+        default="EGP",
+        help_text="Transaction currency.",
+    )
+    payment_method = models.CharField(
+        max_length=32,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.CARD,
+        help_text="Payment rail used.",
+    )
+    masked_pan = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        help_text="Masked payment identifier (e.g. **** 1234), never raw PAN.",
+    )
+    status = models.CharField(
+        max_length=32,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+        help_text="Payment transaction outcome status.",
+    )
+    is_refund = models.BooleanField(
+        default=False,
+        help_text="Whether this transaction represents a refund.",
+    )
+    raw_payload = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Sanitized webhook or inquiry payload for auditing.",
+    )
+    created_at = models.DateTimeField(
+        default=timezone.now,
+        db_index=True,
+        help_text="Audit record creation timestamp.",
+    )
+
+    class Meta:
+        db_table = "orders_payment_transaction"
+        ordering = ["-created_at"]
+        verbose_name = "Payment Transaction"
+        verbose_name_plural = "Payment Transactions"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount_egp__gte=Decimal("0.00")),
+                name="chk_payment_tx_amount_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount_cents__gte=0),
+                name="chk_payment_tx_cents_non_negative",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["order", "-created_at"], name="idx_payment_tx_order_created"),
+            models.Index(
+                fields=["gateway_provider", "status"], name="idx_payment_tx_provider_status"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.gateway_provider} Tx {self.gateway_transaction_id} - {self.status} (EGP {self.amount_egp})"

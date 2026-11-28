@@ -13,6 +13,7 @@ import {
   OrderDetailResponse,
   OrderCancelResponse,
 } from '../types/checkout';
+import { PaymentRetryResponse } from '../types/payment';
 
 export const orderService = {
   /**
@@ -46,6 +47,21 @@ export const orderService = {
   async cancelOrder(orderNumber: string): Promise<OrderCancelResponse> {
     return apiClient<OrderCancelResponse>(`/orders/${orderNumber}/cancel/`, {
       method: 'POST',
+    });
+  },
+
+  /**
+   * Retrieves or refreshes Paymob Unified Checkout URL for pending order.
+   * Citing specs/008-paymob-celery-worker/contracts/payment-api.yaml
+   */
+  async retryPayment(orderNumber: string, guestToken?: string | null): Promise<PaymentRetryResponse> {
+    const headers: Record<string, string> = {};
+    if (guestToken) {
+      headers['X-Guest-Order-Token'] = guestToken;
+    }
+    return apiClient<PaymentRetryResponse>(`/orders/${orderNumber}/pay/`, {
+      method: 'POST',
+      headers,
     });
   },
 };

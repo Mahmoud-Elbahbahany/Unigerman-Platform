@@ -1,0 +1,21 @@
+UniGerman Platform - Official Payment Receipt & Confirmation
+
+Dear {{ order.customer_first_name }} {{ order.customer_last_name }},
+
+Thank you for your payment. Your booking has been confirmed. Below are the details of your transaction:
+
+Order Reference: {{ order.order_number }}
+Payment Status: PAID
+Date & Time: {{ order.paid_at|date:"Y-m-d H:i:s e" }}
+{% if transaction %}Payment Method: {{ transaction.payment_method }} ({{ transaction.masked_pan }})
+Transaction ID: {{ transaction.gateway_transaction_id }}{% endif %}
+
+Purchased Services:
+------------------------------------------------------------
+{% for item in items %}- {{ item.product.title_en }} x {{ item.quantity }} = {{ item.line_total_egp }} EGP
+{% endfor %}------------------------------------------------------------
+Total Amount Paid: {{ order.total_egp }} EGP
+
+If you have any questions regarding your application or educational services, please contact our support team at support@unigerman.edu.
+
+© 2026 UniGerman Platform. All rights reserved.
