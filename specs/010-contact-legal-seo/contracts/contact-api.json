@@ -1,0 +1,35 @@
+{
+  "endpoint": "POST /api/v1/contact/",
+  "auth": "None. Session cookie is not required. CSRF token is required on the state-changing request.",
+  "request": {
+    "contentType": "application/json",
+    "fields": {
+      "name": "string, 2–120 characters",
+      "email": "string, email",
+      "phone": "string, Egyptian mobile number matching ^(?:\\+20|0)?1[0125]\\d{8}$ (accepts 01XXXXXXXXX, +201XXXXXXXXX, +2001XXXXXXXXX), normalized to 01XXXXXXXXX",
+      "branchId": "new-cairo | maadi",
+      "serviceInterest": "published catalog category slug",
+      "message": "string, 20–2000 characters",
+      "companyWebsite": "honeypot string; must be empty"
+    }
+  },
+  "responses": {
+    "201": {
+      "when": "Valid inquiry stored, or honeypot filled (nothing stored). Body is the same shape either way.",
+      "body": { "status": "received" }
+    },
+    "400": {
+      "when": "Validation failed and honeypot was empty.",
+      "body": { "fields": { "<field>": ["message"] } }
+    },
+    "429": {
+      "when": "More than 3 requests from the same client IP address within 10 minutes. Returns Retry-After header.",
+      "body": { "detail": "Please wait before sending another inquiry." }
+    }
+  },
+  "sideEffects": [
+    "On a real 201, enqueue branch notification only after the database commit.",
+    "Honeypot 201 enqueues nothing.",
+    "Mail failure does not change the HTTP result and does not change status from new."
+  ]
+}

@@ -25,4 +25,5 @@ urlpatterns = [
     path("api/v1/", include("authentication.urls")),
     # Orders and checkout API routes
     path("api/v1/", include("orders.infrastructure.urls")),
+    path("api/v1/", include("inquiries.urls")),
 ]

@@ -326,5 +326,45 @@
         "summary": "International educational fairs and exhibitions."
       }
     ]
+  },
+  "contactPage": {
+    "title": "Contact UniGerman",
+    "intro": "Visit a branch or send a consultation request.",
+    "newCairo": {
+      "name": "New Cairo Headquarters",
+      "address": "Block 53, Capital Mall, 2nd Floor, First District, 5th Settlement, New Cairo, Egypt, 11835.",
+      "hours": "Saturday–Thursday, 10:00 AM – 7:00 PM",
+      "phone": "+20 10 9282 0287",
+      "map": "Open New Cairo on the map"
+    },
+    "maadi": {
+      "name": "Maadi Branch",
+      "address": "4H/4 Salem Abdelsalam Street, El Laselky District, Maadi, Cairo, Egypt, 11435.",
+      "hours": "Consultation hours by appointment",
+      "phone": "+20 10 9282 0287",
+      "map": "Open Maadi on the map"
+    },
+    "form": {
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Egyptian mobile",
+      "branch": "Branch",
+      "interest": "Service interest",
+      "message": "Message",
+      "submit": "Send inquiry",
+      "sending": "Sending…",
+      "success": "Your inquiry was received. An advisor will call you.",
+      "error": "We could not send your inquiry. Try again.",
+      "wait": "Please wait before sending another inquiry.",
+      "website": "Website"
+    }
+  },
+  "legal": {
+    "refundTitle": "Refund policy",
+    "refundBody": "Under Egyptian Consumer Protection Law No. 181 of 2018 you may cancel within 14 days. Fees become non-refundable once operational work has started: academic assessment completed, UniAssist application submitted, German embassy appointment locked, or certified translations initiated.",
+    "privacyTitle": "Privacy policy",
+    "privacyBody": "Student personal information is processed to deliver study-in-Germany services. It may be shared with German universities, UniAssist, blocked-account banks (Sperrkonto), and the German Embassy only when that step of the service requires it, and not for unrelated marketing.",
+    "termsTitle": "Terms of service",
+    "termsBody": "Disputes are under Egyptian law and the courts of Cairo. UniGerman does not promise a German Embassy Cairo visa interview date."
   }
 }

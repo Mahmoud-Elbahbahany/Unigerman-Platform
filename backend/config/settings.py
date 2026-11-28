@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "catalog.apps.CatalogConfig",
     "authentication.apps.AuthenticationConfig",
     "orders.apps.OrdersConfig",
+    "inquiries.apps.InquiriesConfig",
 ]
 
 AUTH_USER_MODEL = "authentication.User"
@@ -279,6 +280,8 @@ PAYMOB_API_BASE_URL = env("PAYMOB_API_BASE_URL", default="https://accept.paymob.
 
 # Staff Notification Email (Principle IV)
 STAFF_NOTIFICATION_EMAIL = env("STAFF_NOTIFICATION_EMAIL", default="admissions@unigerman.com")
+INQUIRY_EMAIL_NEW_CAIRO = env("INQUIRY_EMAIL_NEW_CAIRO", default="newcairo@unigerman.education")
+INQUIRY_EMAIL_MAADI = env("INQUIRY_EMAIL_MAADI", default="maadi@unigerman.education")
 
 # Celery Beat Schedule (Principle IV, TRK-002)
 CELERY_BEAT_SCHEDULE = {

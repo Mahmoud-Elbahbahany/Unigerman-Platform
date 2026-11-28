@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProductDetail } from '../hooks/useProductDetail';
@@ -23,6 +23,20 @@ export const ProductDetailPage: React.FC = () => {
   const [imageError, setImageError] = useState(false);
 
   const { data: product, isLoading, isError, error, refetch } = useProductDetail(slug);
+  const title = product ? (lang === 'ar' ? product.titleAr : product.titleEn) : '';
+  const description = product ? (lang === 'ar' ? product.descriptionAr : product.descriptionEn) : '';
+
+  useEffect(() => {
+    if (!title) return;
+    document.title = `${title} | UniGerman`;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'description');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', description.slice(0, 160));
+  }, [title, description]);
 
   if (isLoading) {
     return (
@@ -81,8 +95,6 @@ export const ProductDetailPage: React.FC = () => {
     );
   }
 
-  const title = lang === 'ar' ? product.titleAr : product.titleEn;
-  const description = lang === 'ar' ? product.descriptionAr : product.descriptionEn;
   const formattedPrice = formatEgpPrice(product.priceEgp, lang);
   const imageUrl = `/api/v1/products/${product.slug}/image/`;
 

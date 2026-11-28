@@ -11,6 +11,10 @@ import { VerifyEmailPage } from '../pages/VerifyEmailPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PartnershipsPage } from '../pages/PartnershipsPage';
 import { ServicesPage } from '../pages/ServicesPage';
+import { ContactPage } from '../pages/contact/ContactPage';
+import { RefundPage } from '../pages/legal/RefundPage';
+import { PrivacyPage } from '../pages/legal/PrivacyPage';
+import { TermsPage } from '../pages/legal/TermsPage';
 import { useLanguage } from '../hooks/useLanguage';
 
 /**
@@ -78,6 +82,10 @@ export const AppRoutes: React.FC = () => {
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="partnerships" element={<PartnershipsPage />} />
         <Route path="services" element={<ServicesPage />} />
+        <Route path="contact" element={<ContactPage />} />
+        <Route path="refund-policy" element={<RefundPage />} />
+        <Route path="privacy-policy" element={<PrivacyPage />} />
+        <Route path="terms" element={<TermsPage />} />
         <Route path="not-found" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="not-found" replace />} />
       </Route>
