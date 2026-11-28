@@ -62,18 +62,38 @@ describe('i18n Localization Verification Audit (RSK-005 & SC-008)', () => {
     expect(untranslatedValues).toEqual([]);
   });
 
+function isNonEmpty(val: unknown): boolean {
+  if (typeof val === "string") return val.trim().length > 0;
+  if (Array.isArray(val)) {
+    return (
+      val.length > 0 &&
+      val.every((item) => {
+        if (typeof item === "string") return item.trim().length > 0;
+        if (typeof item === "object" && item !== null) {
+          return Object.values(item).every((v) => {
+            if (typeof v === "string") return v.trim().length > 0;
+            return true;
+          });
+        }
+        return true;
+      })
+    );
+  }
+  return false;
+}
+
   it('ensures all translation strings are non-empty', () => {
     const enKeys = getNestedKeys(enTranslation);
     const arKeys = getNestedKeys(arTranslation);
 
     enKeys.forEach((key) => {
       const val = getValueByPath(enTranslation, key);
-      expect(typeof val === 'string' && val.trim().length > 0).toBe(true);
+      expect(isNonEmpty(val)).toBe(true);
     });
 
     arKeys.forEach((key) => {
       const val = getValueByPath(arTranslation, key);
-      expect(typeof val === 'string' && val.trim().length > 0).toBe(true);
+      expect(isNonEmpty(val)).toBe(true);
     });
   });
 });

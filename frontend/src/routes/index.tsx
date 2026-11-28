@@ -9,6 +9,8 @@ import { ProfilePage } from '../pages/ProfilePage';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../pages/VerifyEmailPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { PartnershipsPage } from '../pages/PartnershipsPage';
+import { ServicesPage } from '../pages/ServicesPage';
 import { useLanguage } from '../hooks/useLanguage';
 
 /**
@@ -74,6 +76,8 @@ export const AppRoutes: React.FC = () => {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="partnerships" element={<PartnershipsPage />} />
+        <Route path="services" element={<ServicesPage />} />
         <Route path="not-found" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="not-found" replace />} />
       </Route>

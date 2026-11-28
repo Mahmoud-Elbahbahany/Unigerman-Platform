@@ -49,6 +49,18 @@ export const Header: React.FC = () => {
               >
                 {t('nav.catalog')}
               </Link>
+              <Link
+                to={`/${lang}/partnerships`}
+                className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                {t('nav.partnerships')}
+              </Link>
+              <Link
+                to={`/${lang}/services`}
+                className="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors hidden md:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                {t('nav.services')}
+              </Link>
 
               {/* Student Auth Triggers */}
               {isAuthenticated ? (

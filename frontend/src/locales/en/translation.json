@@ -9,7 +9,9 @@
     "profile": "Profile",
     "login": "Log In",
     "register": "Register",
-    "logout": "Log Out"
+    "logout": "Log Out",
+    "partnerships": "Partnerships",
+    "services": "Corporate Sectors"
   },
   "catalog": {
     "title": "Study in Germany - Educational Services",
@@ -203,5 +205,126 @@
     "billing_address_min_10": "Billing address must be at least 10 characters.",
     "terms_required": "You must affirmatively agree to the terms and refund policy to proceed.",
     "cart_empty_checkout": "Cart cannot be empty for checkout."
+  },
+  "partnerships": {
+    "title": "Academic Partnerships",
+    "universities": "Universities",
+    "schools": "Schools",
+    "blueprint": [
+      {
+        "order": 1,
+        "title": "Institutional Feasibility and Strategic Alignment",
+        "summary": "Confirm demand, campus capacity, and board mandate for a German Faculty.",
+        "milestone": "Signed feasibility decision by the board.",
+        "deliverables": "Demand study, capacity note, and alignment minute.",
+        "planningWindow": "Guidance: one academic planning season",
+        "expanded": false
+      },
+      {
+        "order": 2,
+        "title": "Curriculum Compatibility and Dual-Degree Framework",
+        "summary": "Map Egyptian programs to the German partner curriculum and dual award.",
+        "milestone": "Agreed dual-degree framework.",
+        "deliverables": "Course map and credit recognition rules.",
+        "planningWindow": "Guidance: one curriculum cycle",
+        "expanded": false
+      },
+      {
+        "order": 3,
+        "title": "Ministry and Supreme Council Licensing",
+        "summary": "Prepare the licensing file for the Ministry of Higher Education and the Supreme Council of Universities.",
+        "milestone": "Regulatory file accepted for review.",
+        "deliverables": "License dossier and response log.",
+        "planningWindow": "Guidance: follows the regulator calendar",
+        "expanded": false
+      },
+      {
+        "order": 4,
+        "title": "German Academic Partner Twinning",
+        "summary": "Formalize twinning with MCI and other German partner universities.",
+        "milestone": "Partner twinning term sheet.",
+        "deliverables": "Partner roles and academic calendar alignment.",
+        "planningWindow": "Guidance: negotiated with the German partner",
+        "expanded": false
+      },
+      {
+        "order": 5,
+        "title": "Faculty Training, Exchange, and German Accreditation",
+        "summary": "Train faculty and complete the German accreditation review.",
+        "milestone": "Accreditation review opened.",
+        "deliverables": "Training plan and accreditation evidence pack.",
+        "planningWindow": "Guidance: one faculty development cycle",
+        "expanded": false
+      },
+      {
+        "order": 6,
+        "title": "Student Intake and Language Foundation",
+        "summary": "Set intake rules, A1–B2 language foundation, and Studienkolleg equivalency.",
+        "milestone": "First intake rules published.",
+        "deliverables": "Language pathway and equivalency criteria.",
+        "planningWindow": "Guidance: before the first intake",
+        "expanded": false
+      },
+      {
+        "order": 7,
+        "title": "Turnkey Academic Delivery and Quality Auditing",
+        "summary": "Run teaching operations with scheduled quality audits.",
+        "milestone": "First quality audit completed.",
+        "deliverables": "Delivery handbook and audit report.",
+        "planningWindow": "Guidance: the first operating year",
+        "expanded": false
+      },
+      {
+        "order": 8,
+        "title": "Dual Degree Issuance and Alumni Pathways",
+        "summary": "Issue the dual degree and support alumni routes into the German labor market.",
+        "milestone": "Memorandum ready for signature.",
+        "deliverables": "Award rules and alumni pathway note.",
+        "planningWindow": "Guidance: after the first graduating cohort is planned",
+        "expanded": false
+      }
+    ],
+    "school": {
+      "language": "German language integration for IGCSE, American, and Thanaweya Amma schools.",
+      "training": "Teacher training for German language delivery.",
+      "pipeline": "A direct pathway from school into the university German Faculty."
+    },
+    "inquiry": {
+      "institution": "Institution",
+      "role": "Your role",
+      "intent": "What do you want to discuss?",
+      "submit": "Send institutional inquiry",
+      "pending": "Sending…",
+      "received": "Inquiry received. This does not sign a memorandum.",
+      "retry": "The inquiry could not be sent. Your entries are kept. Try again.",
+      "errors": {
+        "institutionRequired": "Enter the institution name.",
+        "roleRequired": "Enter your role.",
+        "intentRequired": "Describe the partnership you want, in at least a short paragraph."
+      }
+    }
+  },
+  "services": {
+    "title": "Other sectors",
+    "sectors": [
+      {
+        "id": "cars",
+        "fragment": "#cars",
+        "heading": "Car Trading and Rental",
+        "summary": "Commercial fleet leasing and luxury rentals."
+      },
+      {
+        "id": "agriculture",
+        "fragment": "#agriculture",
+        "heading": "Agricultural Investment",
+        "summary": "Sustainable desert land reclamation and investment in Egypt."
+      },
+      {
+        "id": "events",
+        "fragment": "#events",
+        "heading": "Exhibition Management",
+        "summary": "International educational fairs and exhibitions."
+      }
+    ]
   }
 }

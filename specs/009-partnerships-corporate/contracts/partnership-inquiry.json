@@ -1,0 +1,23 @@
+{
+  "name": "partnership-inquiry",
+  "owner": "later shared lead path",
+  "thisFeature": "Collects and submits the payload. Does not store it.",
+  "method": "POST",
+  "path": "/api/v1/leads/",
+  "contentType": "application/json",
+  "body": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["kind", "institution", "role", "audience", "intent", "locale"],
+    "properties": {
+      "kind": { "const": "institutional-partnership" },
+      "institution": { "type": "string", "minLength": 1 },
+      "role": { "type": "string", "minLength": 1 },
+      "audience": { "enum": ["schools", "universities"] },
+      "intent": { "type": "string", "minLength": 1 },
+      "locale": { "enum": ["en", "ar"] }
+    }
+  },
+  "accepted": { "status": 201, "visitorMessage": "Inquiry received. A memorandum is not signed by this action." },
+  "rejected": { "status": [0, 404, 409, 422, 500, 503], "visitorMessage": "Plain retry. Entered values stay on the form." }
+}
