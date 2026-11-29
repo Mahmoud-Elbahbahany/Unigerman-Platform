@@ -54,6 +54,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
       <button
         type="button"
         onClick={() => decrement(product.id)}
+        disabled={quantity <= 1}
         className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-100 shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer"
         aria-label={`${t('cart.decreaseQuantity')} - ${title}`}
       >

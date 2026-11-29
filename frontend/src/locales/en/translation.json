@@ -1,9 +1,9 @@
 {
   "nav": {
     "home": "Home",
-    "catalog": "Services & Programs",
-    "about": "About UniGerman",
-    "contact": "Contact Us",
+    "catalog": "Courses & Catalog",
+    "about": "About Us",
+    "contact": "Contact",
     "languageSwitch": "العربية",
     "cart": "Shopping Cart",
     "profile": "Profile",
@@ -11,7 +11,73 @@
     "register": "Register",
     "logout": "Log Out",
     "partnerships": "Partnerships",
-    "services": "Corporate Sectors"
+    "services": "Services"
+  },
+  "hero": {
+    "vocabDe": "Die Zukunft",
+    "cefr": "A1 A2 B1 B2",
+    "eyebrow": "German Language & Academic Pathways • Cairo, Egypt",
+    "headline": "Learn German. Unlock Your Future.",
+    "paragraph": "Explore expert-led courses, develop your language skills, and take your next step toward international opportunities.",
+    "metricTracks": "CEFR Certified Tracks",
+    "metricCurriculum": "Goethe/telc Curriculum",
+    "metricCohort": "Interactive Cohort Size",
+    "vocabCategory": "Key Vocabulary • A2",
+    "vocabEn": "The Future",
+    "explore": "Explore Courses",
+    "discover": "Discover Your Level",
+    "hoursA1": "60 hrs",
+    "hoursA2": "80 hrs",
+    "hoursB1": "120 hrs",
+    "hoursB2": "160 hrs",
+    "milestoneA1": "First conversations",
+    "milestoneA2": "Everyday study tasks",
+    "milestoneB1": "University preparation",
+    "milestoneB2": "Academic writing"
+  },
+  "placement": {
+    "q1": "Can you introduce yourself in German?",
+    "q2": "Can you describe study plans in full sentences?",
+    "yes": "Yes",
+    "notYet": "Not yet",
+    "result": "Recommended level. Start with a matching course.",
+    "close": "Close"
+  },
+  "home": {
+    "trust1": "Expert German Instructors",
+    "trust1Body": "Certified native and bilingual educators with proven Goethe and telc records.",
+    "trust2": "Structured CEFR Tracks",
+    "trust2Body": "Clear milestones from A1 to C1 with regular diagnostic evaluations.",
+    "trust3": "Direct University Pathways",
+    "trust3Body": "Language preparation linked with German university admissions and VPD.",
+    "trust4": "Comprehensive Student Care",
+    "trust4Body": "From language mastery to housing, blocked accounts, and visa guidance.",
+    "journey": "Your path",
+    "j1": "Linguistic start",
+    "j2": "Academic evaluation",
+    "j3": "Visa and blocked account",
+    "j4": "Arrival and double degree",
+    "m1": "5+ years",
+    "m2": "1000+ students",
+    "m3": "10+ partners",
+    "m4": "4 sectors",
+    "about": "About UniGerman",
+    "services": "Services",
+    "study": "Study in Germany",
+    "courses": "Featured courses",
+    "loading": "Loading courses…",
+    "retry": "Could not load courses. Retry",
+    "empty": "No courses yet. Browse the catalog.",
+    "how": "How it works",
+    "h1": "Counseling",
+    "h2": "Course",
+    "h3": "Documents",
+    "h4": "Enrollment",
+    "stories": "Stories",
+    "storiesBody": "Students continue to universities in Germany.",
+    "faq": "Questions",
+    "faqBody": "Studienkolleg, visa timing, blocked accounts, and level requirements.",
+    "cta": "Talk to UniGerman"
   },
   "catalog": {
     "title": "Study in Germany - Educational Services",
@@ -21,7 +87,13 @@
     "emptyCategoryDesc": "There are currently no active services under this category. Please explore our other offerings.",
     "resetFilter": "Show All Services",
     "priceSuffix": "EGP",
-    "viewDetails": "View Details"
+    "viewDetails": "View Details",
+    "roadmapTitle": "Academic roadmap",
+    "roadmapFallback": "Counseling, language study, application file, then enrollment.",
+    "prereqTitle": "Prerequisites",
+    "prereqFallback": "A valid passport and the level named on this course.",
+    "includedTitle": "What is included",
+    "includedFallback": "Advisor follow-up and the documents listed for this service."
   },
   "cart": {
     "title": "Shopping Cart",
@@ -146,6 +218,14 @@
   },
   "profile": {
     "title": "Student Profile",
+    "milestones": {
+      "label": "Study milestones",
+      "application": "Application file",
+      "language": "German proficiency",
+      "blockedAccount": "Blocked account",
+      "visa": "Student visa",
+      "housing": "Accommodation"
+    },
     "personalInfo": "Account Information",
     "email": "Email",
     "phone": "Phone Number",
@@ -287,7 +367,9 @@
     "school": {
       "language": "German language integration for IGCSE, American, and Thanaweya Amma schools.",
       "training": "Teacher training for German language delivery.",
-      "pipeline": "A direct pathway from school into the university German Faculty."
+      "pipeline": "A direct pathway from school into the university German Faculty.",
+      "counseling": "Counseling for families choosing a German track.",
+      "assessment": "Placement checks before the school cohort starts."
     },
     "inquiry": {
       "institution": "Institution",
@@ -307,6 +389,18 @@
   "services": {
     "title": "Other sectors",
     "sectors": [
+      {
+        "id": "study",
+        "fragment": "#study",
+        "heading": "Study in Germany",
+        "summary": "Language, Studienkolleg, and university admission support."
+      },
+      {
+        "id": "business",
+        "fragment": "#business",
+        "heading": "Business and institutions",
+        "summary": "Training and partnership programs for organizations."
+      },
       {
         "id": "cars",
         "fragment": "#cars",

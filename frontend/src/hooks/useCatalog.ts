@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getCategories, getProducts } from '../api/catalog';
 import { catalogKeys } from '../api/queryKeys';
 
-export function useCatalog(initialCategoryId?: string | null) {
+export function useCatalog(initialCategoryId?: string | null, searchText = '') {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     initialCategoryId || null
   );
@@ -15,8 +15,17 @@ export function useCatalog(initialCategoryId?: string | null) {
   });
 
   const productsQuery = useQuery({
-    queryKey: catalogKeys.products({ page_size: 100 }),
-    queryFn: () => getProducts({ page_size: 100 }),
+    queryKey: catalogKeys.products({ page_size: 20 }),
+    queryFn: async () => {
+      const first = await getProducts({ page_size: 20, page: 1 });
+      const results = [...first.results];
+      const pageCount = Math.ceil(first.count / 20);
+      for (let page = 2; page <= pageCount; page += 1) {
+        const next = await getProducts({ page_size: 20, page });
+        results.push(...next.results);
+      }
+      return { ...first, results };
+    },
     staleTime: 5 * 60 * 1000,
   });
 
@@ -25,11 +34,14 @@ export function useCatalog(initialCategoryId?: string | null) {
 
   // Instant in-memory client-side single-select filtering (< 20ms)
   const filteredProducts = useMemo(() => {
-    if (!selectedCategoryId) {
-      return allProducts;
-    }
-    return allProducts.filter((product) => product.categoryId === selectedCategoryId);
-  }, [allProducts, selectedCategoryId]);
+    const needle = searchText.trim().toLowerCase();
+    return allProducts.filter((product) => {
+      const inCategory = !selectedCategoryId || product.categoryId === selectedCategoryId;
+      const haystack = `${product.titleEn} ${product.titleAr}`.toLowerCase();
+      const matchesSearch = needle.length === 0 || haystack.includes(needle);
+      return inCategory && matchesSearch;
+    });
+  }, [allProducts, selectedCategoryId, searchText]);
 
   const toggleCategory = (categoryId: string) => {
     setSelectedCategoryId((current) => (current === categoryId ? null : categoryId));

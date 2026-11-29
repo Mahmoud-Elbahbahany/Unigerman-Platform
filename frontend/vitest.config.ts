@@ -18,6 +18,7 @@ export default defineConfig({
       'tests/*.{test,spec}.{ts,tsx}',
       'tests/unit/**/*.{test,spec}.{ts,tsx}',
       'tests/components/**/*.{test,spec}.{ts,tsx}',
+      'tests/pages/**/*.{test,spec}.{ts,tsx}',
     ],
     exclude: ['tests/e2e/**', 'node_modules/**'],
   },

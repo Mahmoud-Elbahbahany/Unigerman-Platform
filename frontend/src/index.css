@@ -7,17 +7,34 @@
 @import '@fontsource/almarai/400.css';
 @import '@fontsource/almarai/700.css';
 
+@import './styles/tokens.css';
+@import './styles/animations.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    color-scheme: light;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--color-primary);
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   
   html[dir="rtl"] {
-    font-family: 'Almarai', 'Cairo', system-ui, sans-serif;
+    font-family: var(--font-arabic);
   }
 
   html[dir="rtl"] h1,

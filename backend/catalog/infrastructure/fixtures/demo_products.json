@@ -1,0 +1,284 @@
+{
+  "products": [
+    {
+      "slug": "german-language-a1-b2",
+      "category_id": "german-language",
+      "title_en": "German Language Intensive Track (A1 – B2)",
+      "title_ar": "German Language Intensive Track (A1 – B2)",
+      "description_en": "Interactive, CEFR-aligned German courses preparing students for Goethe-Zertifikat and TestDaF exams.\nMastering the German language is the single most essential foundation for studying, working, and thriving in Germany. Our structured intensive program takes learners from complete beginner (A1) to upper-intermediate (B2) with Goethe-certified instructors, communicative methodology, small cohorts, and weekly examination simulations.\nInteractive live instruction (240+ academic hours) with Goethe-certified native/bilingual instructors\nSmall cohorts (maximum 10 students) for intensive speaking practice and feedback\nFull digital library: Cornelsen & Hueber textbooks, audio labs, and grammar drills\nGoethe-Zertifikat and telc B1/B2 exam strategy workshops and timed mock tests\nAccredited Certificate of Course Completion recognized for visa and university applications",
+      "description_ar": "Interactive, CEFR-aligned German courses preparing students for Goethe-Zertifikat and TestDaF exams.\nMastering the German language is the single most essential foundation for studying, working, and thriving in Germany. Our structured intensive program takes learners from complete beginner (A1) to upper-intermediate (B2) with Goethe-certified instructors, communicative methodology, small cohorts, and weekly examination simulations.",
+      "price_egp": "18500.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-proficiency-assessment",
+      "category_id": "german-language",
+      "title_en": "German Proficiency Assessment & Placement",
+      "title_ar": "German Proficiency Assessment & Placement",
+      "description_en": "Comprehensive 1-on-1 diagnostic exam assessing CEFR level across grammar, reading comprehension, writing, and oral fluency.\nAccurately determine your German language proficiency according to the Common European Framework of Reference for Languages (CEFR). Includes a written grammar test, listening comprehension exercise, short essay evaluation, and a 15-minute live speaking interview with a German language pedagogue.\nDetailed CEFR score report across Reading, Writing, Listening, and Speaking\n15-minute live speaking assessment with an experienced instructor\nPersonalized study plan and study-hour projection to reach your university target\nOfficial UniGerman Diagnostic Assessment Certificate",
+      "description_ar": "Comprehensive 1-on-1 diagnostic exam assessing CEFR level across grammar, reading comprehension, writing, and oral fluency.\nAccurately determine your German language proficiency according to the Common European Framework of Reference for Languages (CEFR). Includes a written grammar test, listening comprehension exercise, short essay evaluation, and a 15-minute live speaking interview with a German language pedagogue.",
+      "price_egp": "650.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-language-support-program",
+      "category_id": "german-language",
+      "title_en": "Complete Language Support Program (A1 to C1)",
+      "title_ar": "Complete Language Support Program (A1 to C1)",
+      "description_en": "All-inclusive premium tutoring and mentoring from A1 beginner through C1 fluency with official exam drills.\nThe most comprehensive German linguistic training in Egypt. Guides you through all CEFR modules (A1, A2, B1, B2, and C1) with unlimited speaking clubs, 1-on-1 tutoring office hours, and guaranteed exam preparation for TestDaF, DSH, and Goethe-Zertifikat C1.\nOver 500 hours of live instruction covering A1, A2, B1, B2, and C1\n1-on-1 weekly private tutoring slots for pronunciation and essay review\nUnlimited access to German conversation clubs and cultural workshops\nExam registration fee voucher and official test booking assistance\nFree repeat guarantee for any module if exam threshold is not met",
+      "description_ar": "All-inclusive premium tutoring and mentoring from A1 beginner through C1 fluency with official exam drills.\nThe most comprehensive German linguistic training in Egypt. Guides you through all CEFR modules (A1, A2, B1, B2, and C1) with unlimited speaking clubs, 1-on-1 tutoring office hours, and guaranteed exam preparation for TestDaF, DSH, and Goethe-Zertifikat C1.",
+      "price_egp": "32800.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-interview-training",
+      "category_id": "german-language",
+      "title_en": "German Interview Training (Embassy & University)",
+      "title_ar": "German Interview Training (Embassy & University)",
+      "description_en": "Intensive mock sessions preparing students for university oral admissions and German Embassy visa interviews in German.\nFace your German Embassy Cairo interview or German university oral exam with absolute confidence. Our coaches conduct real-time simulations addressing academic motives, financial standing, study plans, and career aspirations in articulate German.\nTwo 60-minute 1-on-1 mock interview sessions with seasoned German examiners\nCurated questionnaire of 50+ actual German Embassy Cairo interview questions\nAudio recording with line-by-line grammar, vocabulary, and phonetic corrections\nConfidence and body language coaching tailored for German institutional culture",
+      "description_ar": "Intensive mock sessions preparing students for university oral admissions and German Embassy visa interviews in German.\nFace your German Embassy Cairo interview or German university oral exam with absolute confidence. Our coaches conduct real-time simulations addressing academic motives, financial standing, study plans, and career aspirations in articulate German.",
+      "price_egp": "2350.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-learning-roadmap",
+      "category_id": "german-language",
+      "title_en": "Personalized German Learning Roadmap",
+      "title_ar": "Personalized German Learning Roadmap",
+      "description_en": "Structured timeline matching target intake dates with language course requirements and self-study modules.\nPlanning to study in Germany without a clear language timeline is the number one cause of deferred admissions. Our senior advisors analyze your current level, weekly availability, and target intake semester to build a day-by-day learning roadmap.\nComprehensive profile audit and intake timeline calculation\nCustomized weekly study calendar with textbook recommendations\nMilestone test schedule for Goethe / telc registration dates in Cairo\nBi-weekly progress check-ins with an assigned academic mentor",
+      "description_ar": "Structured timeline matching target intake dates with language course requirements and self-study modules.\nPlanning to study in Germany without a clear language timeline is the number one cause of deferred admissions. Our senior advisors analyze your current level, weekly availability, and target intake semester to build a day-by-day learning roadmap.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "accommodation-guarantee-package",
+      "category_id": "accommodation",
+      "title_en": "Accommodation Guarantee Package",
+      "title_ar": "Accommodation Guarantee Package",
+      "description_en": "Comprehensive concierge securing verified student housing and residential registration (Anmeldung) in Germany.\nSecuring legal, registered housing in major German university cities (Munich, Berlin, Hamburg, Cologne, Aachen, Frankfurt) is notoriously competitive and fraught with rental scams. UniGerman Egypt connects you with verified student accommodations, private housing partners, and guarantees the landlord confirmation (Wohnungsgeberbestätigung) necessary for city registration (Anmeldung) and your residence permit.\nDedicated housing search across verified partner networks and Studentenwerk registries\nLease agreement legal and financial review before signing\nOfficial Wohnungsgeberbestätigung for municipal registration (Anmeldung)\nDirect landlord liaison and German tenancy terms explanation\nPre-departure move-in orientation and utility setup guidance\nDeposit protection and scam verification",
+      "description_ar": "Comprehensive concierge securing verified student housing and residential registration (Anmeldung) in Germany.\nSecuring legal, registered housing in major German university cities (Munich, Berlin, Hamburg, Cologne, Aachen, Frankfurt) is notoriously competitive and fraught with rental scams. UniGerman Egypt connects you with verified student accommodations, private housing partners, and guarantees the landlord confirmation (Wohnungsgeberbestätigung) necessary for city registration (Anmeldung) and your residence permit.",
+      "price_egp": "25500.00",
+      "is_active": true
+    },
+    {
+      "slug": "lease-agreement-review",
+      "category_id": "accommodation",
+      "title_en": "German Lease Agreement Legal Review",
+      "title_ar": "German Lease Agreement Legal Review",
+      "description_en": "Legal check of German rental contracts (Mietvertrag), deposit terms (Kaution), and landlord confirmation legality.\nBefore transferring deposit funds to a German landlord, protect yourself from fraudulent contracts and illegal tenancy clauses. Our team reviews your rental agreement (Mietvertrag) against German rental law (BGB), verifying rental caps, utility calculations (Nebenkosten), and registration eligibility.\nDetailed legal and clause-by-clause audit of the German Mietvertrag\nVerification of landlord identity and property registry credentials\nInspection of utility prepayment terms (Warmmiete vs Kaltmiete)\nWritten safety clearance report in English or Arabic",
+      "description_ar": "Legal check of German rental contracts (Mietvertrag), deposit terms (Kaution), and landlord confirmation legality.\nBefore transferring deposit funds to a German landlord, protect yourself from fraudulent contracts and illegal tenancy clauses. Our team reviews your rental agreement (Mietvertrag) against German rental law (BGB), verifying rental caps, utility calculations (Nebenkosten), and registration eligibility.",
+      "price_egp": "950.00",
+      "is_active": true
+    },
+    {
+      "slug": "premium-housing-search",
+      "category_id": "accommodation",
+      "title_en": "Premium Housing Search Service",
+      "title_ar": "Premium Housing Search Service",
+      "description_en": "Active city-wide apartment search, personalized landlord messaging in German, and inspection bookings.\nActive housing hunt across major real estate platforms (WG-Gesucht, Immobilienscout24, Immowelt, and private student dorms). We craft compelling German applicant profiles, send custom applications, follow up directly with landlords, and organize digital video viewings.\nTailored German applicant profile (SCHUFA prep, guarantor letter, introduction)\nSubmissions to over 30 verified apartment listings in your target city\nDirect telephone and email liaison with prospective landlords\nCoordination of virtual video viewings on your behalf",
+      "description_ar": "Active city-wide apartment search, personalized landlord messaging in German, and inspection bookings.\nActive housing hunt across major real estate platforms (WG-Gesucht, Immobilienscout24, Immowelt, and private student dorms). We craft compelling German applicant profiles, send custom applications, follow up directly with landlords, and organize digital video viewings.",
+      "price_egp": "11400.00",
+      "is_active": true
+    },
+    {
+      "slug": "zab-uniassist-verification",
+      "category_id": "university-services",
+      "title_en": "ZAB & Uni-Assist Verification Package",
+      "title_ar": "ZAB & Uni-Assist Verification Package",
+      "description_en": "Complete procedural management for Uni-Assist preliminary documentation (VPD) and ZAB Statement of Comparability.\nMost public German universities require international degree evaluations either through Uni-Assist (for Vorprüfungsdokumentation - VPD) or through the Central Office for Foreign Education (ZAB). Errors in document legalization, certified translations, or portal data entries cause missed deadlines. UniGerman Egypt handles the complete verification pipeline with flawless accuracy.\nAudit of Egyptian secondary and university certificates against Anabin database guidelines\nUni-Assist portal profile creation and digital document submission\nVPD application tracking and direct discrepancy resolution with Uni-Assist evaluators\nGuidance on required Egyptian Ministry and German Embassy apostille / legalization steps\nPayment coordination support for institutional Uni-Assist processing fees",
+      "description_ar": "Complete procedural management for Uni-Assist preliminary documentation (VPD) and ZAB Statement of Comparability.\nMost public German universities require international degree evaluations either through Uni-Assist (for Vorprüfungsdokumentation - VPD) or through the Central Office for Foreign Education (ZAB). Errors in document legalization, certified translations, or portal data entries cause missed deadlines. UniGerman Egypt handles the complete verification pipeline with flawless accuracy.",
+      "price_egp": "5900.00",
+      "is_active": true
+    },
+    {
+      "slug": "bachelor-degree-package",
+      "category_id": "university-services",
+      "title_en": "Bachelor’s Degree University Application Package",
+      "title_ar": "Bachelor’s Degree University Application Package",
+      "description_en": "Complete application management for undergraduate programs across accredited German universities.\nFrom selecting suitable Bachelor degree programs to securing your official letter of acceptance (Zulassungsbescheid). We handle up to 5 university applications, verifying admission quotas (NC vs zulassungsfrei), coordinating VPD evaluations, crafting tailored motivation letters, and tracking deadlines.\nProfile evaluation and selection of up to 5 accredited German university programs\nCustomized German-format academic CV and personalized statement of purpose\nCoordination of Uni-Assist and direct university admissions portals (Hochschulstart)\nHandling of conditional admission or Studienkolleg entrance exam (Aufnahmeprüfung) invitations\nGuidance through official matriculation (Immatrikulation)",
+      "description_ar": "Complete application management for undergraduate programs across accredited German universities.\nFrom selecting suitable Bachelor degree programs to securing your official letter of acceptance (Zulassungsbescheid). We handle up to 5 university applications, verifying admission quotas (NC vs zulassungsfrei), coordinating VPD evaluations, crafting tailored motivation letters, and tracking deadlines.",
+      "price_egp": "14600.00",
+      "is_active": true
+    },
+    {
+      "slug": "annual-study-plan",
+      "category_id": "university-services",
+      "title_en": "Annual Germany Study Plan (12-Month Roadmap)",
+      "title_ar": "Annual Germany Study Plan (12-Month Roadmap)",
+      "description_en": "Comprehensive 12-month roadmap for university selection, language milestones, document staging, and test deadlines.\nA 12-month structured milestone schedule that guarantees you never miss an application deadline. Designed for students beginning their preparation 1 to 2 years in advance.\n12-month detailed month-by-month checklist and critical milestone deadlines\nSelection and curation of 10 target university faculties in Germany\nECTS credit matching analysis for Bachelor to Master transitions\nQuarterly 1-on-1 progress reviews with our senior admissions director",
+      "description_ar": "Comprehensive 12-month roadmap for university selection, language milestones, document staging, and test deadlines.\nA 12-month structured milestone schedule that guarantees you never miss an application deadline. Designed for students beginning their preparation 1 to 2 years in advance.",
+      "price_egp": "10000.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-germany-study-plan",
+      "category_id": "university-services",
+      "title_en": "Complete Germany Study Plan",
+      "title_ar": "Complete Germany Study Plan",
+      "description_en": "Tailored degree program matching, admission strategy, and institutional vetting across German federal states.\nIn-depth university application mapping across Germany’s 16 federal states, evaluating program NC barriers, regional living costs, post-study work regulations, and departmental rankings.\nAnalysis of 8 compatible university programs with realistic acceptance probabilities\nDocumentation audit against Anabin accreditation standards\nPrerequisite gap analysis and remedial coursework recommendations\nStrategic timeline covering both Winter and Summer semester intakes",
+      "description_ar": "Tailored degree program matching, admission strategy, and institutional vetting across German federal states.\nIn-depth university application mapping across Germany’s 16 federal states, evaluating program NC barriers, regional living costs, post-study work regulations, and departmental rankings.",
+      "price_egp": "11900.00",
+      "is_active": true
+    },
+    {
+      "slug": "student-visa-application-package",
+      "category_id": "visa-services",
+      "title_en": "Student Visa Application Guidance Package",
+      "title_ar": "Student Visa Application Guidance Package",
+      "description_en": "End-to-end guidance for the German Embassy Cairo national student visa (Visum zu Studienzwecken).\nSecuring a national visa for study purposes requires complete compliance with German Embassy Cairo checklists. We prepare your complete dossier, organize financial proof (blocked account or sponsorship), arrange statutory incoming health insurance, and conduct realistic mock interview simulations.\nGerman Embassy Cairo appointment waitlist strategy and tracking\nComplete dossier file assembly and verification against the latest Embassy checklist\nAssistance opening an approved German blocked account (Sperrkonto via Expatrio/Fintiba)\nStatutory incoming health insurance arrangement (TK, Barmer, or Mawista)\nMotivation letter refinement tailored for German visa officers\n1-on-1 mock visa interview simulation with detailed debrief",
+      "description_ar": "End-to-end guidance for the German Embassy Cairo national student visa (Visum zu Studienzwecken).\nSecuring a national visa for study purposes requires complete compliance with German Embassy Cairo checklists. We prepare your complete dossier, organize financial proof (blocked account or sponsorship), arrange statutory incoming health insurance, and conduct realistic mock interview simulations.",
+      "price_egp": "11000.00",
+      "is_active": true
+    },
+    {
+      "slug": "embassy-interview-prep",
+      "category_id": "visa-services",
+      "title_en": "Embassy Interview Preparation Session",
+      "title_ar": "Embassy Interview Preparation Session",
+      "description_en": "Comprehensive simulation covering study plans, financial proof, motivation letters, and language readiness.\nSpecialized 1-on-1 coaching focusing specifically on the German Embassy Cairo student visa interview. We simulate the interview questions asked by visa officers, ensuring your answers clearly demonstrate academic intent, financial sustainability, and post-study career goals.\nComplete review of your visa application dossier and motivation statement\nTwo 60-minute mock interviews conducted under realistic embassy conditions\nHandling tricky questions (study gaps, field changes, financial origin of funds)\nOfficial checklist audit ensuring zero missing or improperly notarized papers",
+      "description_ar": "Comprehensive simulation covering study plans, financial proof, motivation letters, and language readiness.\nSpecialized 1-on-1 coaching focusing specifically on the German Embassy Cairo student visa interview. We simulate the interview questions asked by visa officers, ensuring your answers clearly demonstrate academic intent, financial sustainability, and post-study career goals.",
+      "price_egp": "3200.00",
+      "is_active": true
+    },
+    {
+      "slug": "visa-rejection-appeal",
+      "category_id": "visa-services",
+      "title_en": "Visa Rejection Appeal (Remonstration)",
+      "title_ar": "Visa Rejection Appeal (Remonstration)",
+      "description_en": "Legal analysis of rejection notices and formal remonstration letter drafting to the German Federal Foreign Office.\nIf your German student visa was rejected, German administrative law provides a 30-day window to submit a formal remonstration (Remonstrationsschreiben). Our specialized legal and academic advisors analyze the exact grounds for refusal (Zweifel an der Studienmotivation, financial doubts, or document discrepancies) and draft a comprehensive rebuttal.\nIn-depth legal review of the official rejection letter (Ablehnungsbescheid)\nEvidence compilation addressing each specific reason cited by the consular officer\nDrafting of a formal legal remonstration letter in German addressed to the Embassy\nFiling coordination and active tracking with the German Federal Foreign Office",
+      "description_ar": "Legal analysis of rejection notices and formal remonstration letter drafting to the German Federal Foreign Office.\nIf your German student visa was rejected, German administrative law provides a 30-day window to submit a formal remonstration (Remonstrationsschreiben). Our specialized legal and academic advisors analyze the exact grounds for refusal (Zweifel an der Studienmotivation, financial doubts, or document discrepancies) and draft a comprehensive rebuttal.",
+      "price_egp": "27400.00",
+      "is_active": true
+    },
+    {
+      "slug": "blocked-account-setup",
+      "category_id": "administrative-services",
+      "title_en": "Blocked Account & Health Insurance Setup",
+      "title_ar": "Blocked Account & Health Insurance Setup",
+      "description_en": "Opening a German Sperrkonto (Expatrio, Fintiba, Coracle) and enrolling in statutory health insurance (TK / Barmer).\nSetting up your German blocked account (Sperrkonto) holding the mandatory living funds (€11,904/year as required by federal law) and statutory health insurance (Gesetzliche Krankenversicherung) is essential for your visa. We guide you through provider comparison, digital identity verification, international bank transfers, and insurance activation.\nProvider evaluation between Expatrio, Fintiba, and Coracle to minimize fees\nIdentity verification support (Passport verification assistance for Egyptian citizens)\nInternational swift transfer guidance from Egyptian banks\nOfficial blocked account confirmation certificate (Sperrbestätigung) for the embassy\nEnrollment in Germany’s top public health insurance (Techniker Krankenkasse TK or Barmer)",
+      "description_ar": "Opening a German Sperrkonto (Expatrio, Fintiba, Coracle) and enrolling in statutory health insurance (TK / Barmer).\nSetting up your German blocked account (Sperrkonto) holding the mandatory living funds (€11,904/year as required by federal law) and statutory health insurance (Gesetzliche Krankenversicherung) is essential for your visa. We guide you through provider comparison, digital identity verification, international bank transfers, and insurance activation.",
+      "price_egp": "19200.00",
+      "is_active": true
+    },
+    {
+      "slug": "aps-documentation-prep",
+      "category_id": "administrative-services",
+      "title_en": "APS Documentation Preparation",
+      "title_ar": "APS Documentation Preparation",
+      "description_en": "Compiling, verifying, and certifying academic records for the German Academic Evaluation Centre (APS).\nEnsure your educational records satisfy the rigorous criteria of the Akademische Prüfstelle (APS). We verify diploma authenticity, notarization chains, certified translation stamps, and portal submissions.\nDocument audit of school and university transcripts\nVerification of Egyptian Ministry of Foreign Affairs notarizations\nTranslation check against German embassy sworn standards\nSubmission dossier compilation",
+      "description_ar": "Compiling, verifying, and certifying academic records for the German Academic Evaluation Centre (APS).\nEnsure your educational records satisfy the rigorous criteria of the Akademische Prüfstelle (APS). We verify diploma authenticity, notarization chains, certified translation stamps, and portal submissions.",
+      "price_egp": "3700.00",
+      "is_active": true
+    },
+    {
+      "slug": "academic-cv-creation",
+      "category_id": "document-services",
+      "title_en": "German Academic CV Creation (Europass Standard)",
+      "title_ar": "German Academic CV Creation (Europass Standard)",
+      "description_en": "Professional German-standard Tabellarischer Lebenslauf tailored specifically for German university admissions committees.\nA German academic CV (Tabellarischer Lebenslauf) adheres to strict formatting expectations, reverse chronological timelines without unexplainable gaps, and formal academic conventions. Our admissions experts convert your educational achievements, research, and extracurriculars into an impeccable CV that highlights your eligibility for competitive German university programs.\nComprehensive 1-on-1 academic profile interview\nDrafting of a structured, gapless German-format CV in English or German\nOptimized layout compliant with German higher education committee standards\nHighlighting relevant coursework, laboratory skills, and ECTS-equivalent credentials\nTwo rounds of revisions and final delivery in editable and print-ready PDF formats",
+      "description_ar": "Professional German-standard Tabellarischer Lebenslauf tailored specifically for German university admissions committees.\nA German academic CV (Tabellarischer Lebenslauf) adheres to strict formatting expectations, reverse chronological timelines without unexplainable gaps, and formal academic conventions. Our admissions experts convert your educational achievements, research, and extracurriculars into an impeccable CV that highlights your eligibility for competitive German university programs.",
+      "price_egp": "3700.00",
+      "is_active": true
+    },
+    {
+      "slug": "german-cv-creation",
+      "category_id": "document-services",
+      "title_en": "Standard German CV Creation",
+      "title_ar": "Standard German CV Creation",
+      "description_en": "Clean, professional German Lebenslauf formatting for internships, part-time jobs (Werkstudent), and student jobs in Germany.\nPrepare a professional German resume for working student positions (Werkstudent) or mini-jobs in Germany. Adheres strictly to DIN 5008 standards.\nTabellarischer Lebenslauf tailored for German employers\nGerman language formatting and vocabulary check\nIntegration of professional photo according to German standards\nDelivery in editable Word and polished PDF formats",
+      "description_ar": "Clean, professional German Lebenslauf formatting for internships, part-time jobs (Werkstudent), and student jobs in Germany.\nPrepare a professional German resume for working student positions (Werkstudent) or mini-jobs in Germany. Adheres strictly to DIN 5008 standards.",
+      "price_egp": "1350.00",
+      "is_active": true
+    },
+    {
+      "slug": "quick-online-consultation",
+      "category_id": "consultations",
+      "title_en": "Quick Online Consultation (20 Min)",
+      "title_ar": "Quick Online Consultation (20 Min)",
+      "description_en": "Rapid 15–20 minute video session for urgent questions regarding German university deadlines or visa requirements.\nHave a specific, urgent question about Uni-Assist deadlines, blocked accounts, or language requirements? Book a rapid 20-minute video session with an experienced UniGerman academic counselor for immediate clarity.\n20-minute 1-on-1 video call via Zoom or Google Meet\nTargeted answers to your specific bureaucratic or academic questions\nFollow-up summary email with relevant application links and resources",
+      "description_ar": "Rapid 15–20 minute video session for urgent questions regarding German university deadlines or visa requirements.\nHave a specific, urgent question about Uni-Assist deadlines, blocked accounts, or language requirements? Book a rapid 20-minute video session with an experienced UniGerman academic counselor for immediate clarity.",
+      "price_egp": "450.00",
+      "is_active": true
+    },
+    {
+      "slug": "study-in-germany-consultation",
+      "category_id": "consultations",
+      "title_en": "Study in Germany Master Strategy Session (45 Min)",
+      "title_ar": "Study in Germany Master Strategy Session (45 Min)",
+      "description_en": "In-depth personalized advisory session mapping your academic options, university shortlists, and budget planning.\nUnderstand the landscape of over 400 higher education institutions in Germany. We analyze your GPA, high school or university credits, budget, and future career aims to craft a realistic, high-probability application roadmap.\nThorough academic credential evaluation against German admission criteria\nCurated shortlist of up to 5 public and private degree programs matching your profile\nBudget projection covering tuition, living expenses, blocked account, and insurance\nPersonalized application timeline and milestone schedule",
+      "description_ar": "In-depth personalized advisory session mapping your academic options, university shortlists, and budget planning.\nUnderstand the landscape of over 400 higher education institutions in Germany. We analyze your GPA, high school or university credits, budget, and future career aims to craft a realistic, high-probability application roadmap.",
+      "price_egp": "950.00",
+      "is_active": true
+    },
+    {
+      "slug": "parent-consultation-session",
+      "category_id": "consultations",
+      "title_en": "Parent Consultation Session",
+      "title_ar": "Parent Consultation Session",
+      "description_en": "Dedicated session for parents addressing student safety, cost of living, blocked accounts, and health insurance.\nSending a son or daughter to study abroad in Germany is a significant family decision. This 90-minute consultation is held in Arabic or English at our Cairo offices or online, addressing living safety, monthly expenditures, bank transfers, medical coverage, and residency laws.\n90-minute private consultation with UniGerman executive directors\nDetailed financial breakdown: blocked account, rent, groceries, and insurance\nSafety and student welfare overview across different German cities\nFamily visit visa requirements and procedure guide",
+      "description_ar": "Dedicated session for parents addressing student safety, cost of living, blocked accounts, and health insurance.\nSending a son or daughter to study abroad in Germany is a significant family decision. This 90-minute consultation is held in Arabic or English at our Cairo offices or online, addressing living safety, monthly expenditures, bank transfers, medical coverage, and residency laws.",
+      "price_egp": "2400.00",
+      "is_active": true
+    },
+    {
+      "slug": "job-search-germany",
+      "category_id": "career-services",
+      "title_en": "Job Search Consultation Germany",
+      "title_ar": "Job Search Consultation Germany",
+      "description_en": "Strategic guidance on navigating the German job market, skilled immigration laws (Fachkräfteeinwanderungsgesetz), and salary benchmarks.\nTargeted career guidance for graduates and professionals. Learn how to target companies across Germany, understand the Opportunity Card (Chancenkarte), convert student visas into EU Blue Cards, and negotiate German employment contracts.\nAudit of professional credentials against German labor market shortages (Mangelberufe)\nJob platform orientation (LinkedIn, Xing, StepStone, Indeed Deutschland)\nExplanation of Chancenkarte (Opportunity Card) and EU Blue Card requirements\nSalary expectation analysis per German region and industry sector",
+      "description_ar": "Strategic guidance on navigating the German job market, skilled immigration laws (Fachkräfteeinwanderungsgesetz), and salary benchmarks.\nTargeted career guidance for graduates and professionals. Learn how to target companies across Germany, understand the Opportunity Card (Chancenkarte), convert student visas into EU Blue Cards, and negotiate German employment contracts.",
+      "price_egp": "5500.00",
+      "is_active": true
+    },
+    {
+      "slug": "internship-search-germany",
+      "category_id": "career-services",
+      "title_en": "Internship Search Service Germany (Praktikum)",
+      "title_ar": "Internship Search Service Germany (Praktikum)",
+      "description_en": "Guidance and portal applications for mandatory internships (Pflichtpraktikum) and voluntary placements in German corporations.\nFinding an accredited internship in Germany is a mandatory graduation requirement for many German degree programs. We assist enrolled students in securing placements with German companies, drafting application portfolios, and securing Federal Employment Agency (ZAV) approvals.\nInternship application dossier drafting in German\nTargeted submissions to 20+ verified German corporate partners\nInterview coaching tailored to German corporate etiquette\nAssistance with ZAV work authorization paperwork",
+      "description_ar": "Guidance and portal applications for mandatory internships (Pflichtpraktikum) and voluntary placements in German corporations.\nFinding an accredited internship in Germany is a mandatory graduation requirement for many German degree programs. We assist enrolled students in securing placements with German companies, drafting application portfolios, and securing Federal Employment Agency (ZAV) approvals.",
+      "price_egp": "20100.00",
+      "is_active": true
+    },
+    {
+      "slug": "germany-arrival-support",
+      "category_id": "premium-services",
+      "title_en": "Germany Arrival Support Package",
+      "title_ar": "Germany Arrival Support Package",
+      "description_en": "Airport reception, local German SIM card, public transit semester ticket orientation, and municipal city registration.\nLanding in Germany for the first time can be overwhelming. UniGerman’s local representatives meet you at the airport, hand over your activated German SIM card, accompany you to your student housing, and guide you through municipal registration (Anmeldung) and German bank account activation.\nAirport pickup and private escort to your student apartment\nPre-activated German high-speed mobile SIM card with data allowance\nLocal public transit pass orientation and navigation training\nAccompaniment to the city Bürgeramt for official address registration (Anmeldung)\nGerman current account (Girokonto) activation and student health insurance card setup",
+      "description_ar": "Airport reception, local German SIM card, public transit semester ticket orientation, and municipal city registration.\nLanding in Germany for the first time can be overwhelming. UniGerman’s local representatives meet you at the airport, hand over your activated German SIM card, accompany you to your student housing, and guide you through municipal registration (Anmeldung) and German bank account activation.",
+      "price_egp": "18200.00",
+      "is_active": true
+    },
+    {
+      "slug": "turnkey-relocation-package",
+      "category_id": "vip-services",
+      "title_en": "Turnkey Relocation Package (VIP)",
+      "title_ar": "Turnkey Relocation Package (VIP)",
+      "description_en": "Top-tier concierge service managing every aspect of the transition: admissions, visa, housing, arrival, and first-year mentoring.\nThe ultimate white-glove educational service in Egypt. Completely turnkey handling of university admission, German language tutoring, visa filing, guaranteed housing, airport reception, and full one-year academic mentoring in Germany. You focus on your studies; we handle every bureaucratic and logistical detail.\nComplete Bachelor or Master degree admissions management across 5 universities\nFull German Language course bundle (A1 to B2) with Goethe exam vouchers\nGuaranteed student accommodation placement with Anmeldung confirmation\nFull visa preparation and Cairo embassy appointment assistance\nAirport reception and private chauffeur transfer to accommodation\nOne full year of dedicated academic tutoring and personal advisory in Germany\nDirect 24/7 VIP hotline with UniGerman executive leadership",
+      "description_ar": "Top-tier concierge service managing every aspect of the transition: admissions, visa, housing, arrival, and first-year mentoring.\nThe ultimate white-glove educational service in Egypt. Completely turnkey handling of university admission, German language tutoring, visa filing, guaranteed housing, airport reception, and full one-year academic mentoring in Germany. You focus on your studies; we handle every bureaucratic and logistical detail.",
+      "price_egp": "45500.00",
+      "is_active": true
+    },
+    {
+      "slug": "vip-family-package",
+      "category_id": "vip-services",
+      "title_en": "VIP Family Relocation Package",
+      "title_ar": "VIP Family Relocation Package",
+      "description_en": "Accompanying family members’ visitor visas, luxury apartment relocation, and concierge settlement in Germany.\nDesigned for families who wish to accompany their son or daughter to Germany during their first academic year. Handles multiple Schengen visas, family apartment search, temporary car rental arrangements, and local orientation.\nSchengen visa filing and dossier preparation for up to 3 family members\nFamily-sized apartment search and vetted lease agreements in Germany\nAirport luxury reception and transfer for the entire family\nLocal German orientation, banking, and medical registry setup",
+      "description_ar": "Accompanying family members’ visitor visas, luxury apartment relocation, and concierge settlement in Germany.\nDesigned for families who wish to accompany their son or daughter to Germany during their first academic year. Handles multiple Schengen visas, family apartment search, temporary car rental arrangements, and local orientation.",
+      "price_egp": "43700.00",
+      "is_active": true
+    },
+    {
+      "slug": "complete-departure-package",
+      "category_id": "travel-services",
+      "title_en": "Complete Student Departure Package",
+      "title_ar": "Complete Student Departure Package",
+      "description_en": "Pre-flight orientation, luggage regulation checklists, foreign exchange transfer guidance, and arrival itinerary.\nEnsure seamless transition from Cairo International Airport to your campus doorstep. Covers flight booking strategy, student luggage allowances, cash import limits at German customs (€10,000 threshold), and pre-departure cultural orientation.\nComprehensive pre-departure orientation session in Cairo\nCustoms and baggage checklist compliant with German Federal Police (Bundespolizei)\nForeign currency exchange and credit card guidance for Egypt-Germany transfers\nEmergency 24/7 hotline during flight transit",
+      "description_ar": "Pre-flight orientation, luggage regulation checklists, foreign exchange transfer guidance, and arrival itinerary.\nEnsure seamless transition from Cairo International Airport to your campus doorstep. Covers flight booking strategy, student luggage allowances, cash import limits at German customs (€10,000 threshold), and pre-departure cultural orientation.",
+      "price_egp": "6400.00",
+      "is_active": true
+    }
+  ]
+}

@@ -74,16 +74,16 @@ describe('CartStore Singleton & Mutations (FR-001, FR-005, FR-006, FR-008)', () 
     expect(cartStore.getItemQuantity(sampleProduct.id)).toBe(4);
   });
 
-  it('removes item and creates a 5-second undo buffer when decrementing from 1 (FR-008)', () => {
+  it('keeps the line when decrementing from 1 (stepper floor)', () => {
     cartStore.addItem(sampleProduct);
     expect(cartStore.getSnapshot().items).toHaveLength(1);
 
-    cartStore.decrement(sampleProduct.id); // quantity goes from 1 -> 0 -> removes item
+    cartStore.decrement(sampleProduct.id);
     const snapshot = cartStore.getSnapshot();
 
-    expect(snapshot.items).toHaveLength(0);
-    expect(snapshot.undoItem).not.toBeNull();
-    expect(snapshot.undoItem?.item.productId).toBe(sampleProduct.id);
+    expect(snapshot.items).toHaveLength(1);
+    expect(cartStore.getItemQuantity(sampleProduct.id)).toBe(1);
+    expect(snapshot.undoItem).toBeNull();
 
     // Fast-forward 5001ms
     vi.advanceTimersByTime(5001);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
@@ -66,13 +66,7 @@ export const ProfilePage: React.FC = () => {
 
   // Guard: if not authenticated, redirect or display placeholder
   if (!user) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <UserIcon className="w-12 h-12 text-gray-300 mx-auto" />
-        <h1 className="text-xl font-bold text-gray-800">Authentication Required</h1>
-        <p className="text-sm text-gray-500">Please log in to access your student profile.</p>
-      </div>
-    );
+    return <Navigate to={`/${lang}/login?returnTo=${encodeURIComponent(`/${lang}/profile`)}`} replace />;
   }
 
   const handlePhoneSubmit = async (e: React.FormEvent) => {
@@ -184,8 +178,21 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
+  const milestones = [
+    t('profile.milestones.application'),
+    t('profile.milestones.language'),
+    t('profile.milestones.blockedAccount'),
+    t('profile.milestones.visa'),
+    t('profile.milestones.housing'),
+  ];
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <ol className="mb-8 grid gap-3 sm:grid-cols-5" aria-label={t('profile.milestones.label')}>
+        {milestones.map((label) => (
+          <li key={label} className="rounded-card border border-brand-border bg-white p-3 text-sm">{label}</li>
+        ))}
+      </ol>
       {/* Profile Header */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-xs mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">

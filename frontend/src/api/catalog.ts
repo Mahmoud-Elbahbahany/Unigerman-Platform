@@ -14,15 +14,19 @@ export async function getCategories(): Promise<Category[]> {
 
 /**
  * Fetches active products with optional category filtering and custom page size.
- * Defaults to page_size=100 to allow in-memory single-batch client preloading.
+ * Page size stays at 20 (Constitution Principle II). Callers walk `page` until the list is exhausted.
  */
 export async function getProducts(params?: {
   category?: string;
   page_size?: number;
+  page?: number;
 }): Promise<PaginatedResponse<Product>> {
   const queryParams = new URLSearchParams();
-  const pageSize = params?.page_size ?? 100;
+  const pageSize = params?.page_size ?? 20;
   queryParams.set('page_size', pageSize.toString());
+  if (params?.page) {
+    queryParams.set('page', String(params.page));
+  }
 
   if (params?.category) {
     queryParams.set('category', params.category);

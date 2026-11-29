@@ -135,7 +135,8 @@ export const CartDrawer: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => decrement(item.productId)}
-                          className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md text-gray-600 hover:bg-white hover:text-gray-900 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-500 cursor-pointer"
+                          disabled={item.quantity <= 1}
+                          className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md text-gray-600 hover:bg-white hover:text-gray-900 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           aria-label={`${t('cart.decreaseQuantity')} - ${title}`}
                         >
                           <Minus className="w-3.5 h-3.5" aria-hidden="true" />

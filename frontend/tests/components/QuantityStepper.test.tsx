@@ -70,8 +70,8 @@ describe('QuantityStepper Component (US2: FR-005, FR-006, SC-005)', () => {
     const decButton = screen.getByRole('button', { name: /decrease quantity/i });
     fireEvent.click(decButton);
 
-    // Should revert back to Enroll Now
-    expect(screen.getByRole('button', { name: /enroll now/i })).toBeInTheDocument();
-    expect(cartStore.getSnapshot().undoItem).not.toBeNull();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(decButton).toBeDisabled();
+    expect(cartStore.getItemQuantity(sampleProduct.id)).toBe(1);
   });
 });

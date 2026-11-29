@@ -196,6 +196,14 @@ export const ProductDetailPage: React.FC = () => {
               <div className="prose prose-sm text-gray-700 leading-relaxed max-w-none whitespace-pre-line">
                 {description}
               </div>
+              <section className="mt-6 space-y-3">
+                <h2 className="text-lg font-semibold">{t('catalog.roadmapTitle')}</h2>
+                <p>{t('catalog.roadmapFallback')}</p>
+                <h2 className="text-lg font-semibold">{t('catalog.prereqTitle')}</h2>
+                <p>{t('catalog.prereqFallback')}</p>
+                <h2 className="text-lg font-semibold">{t('catalog.includedTitle')}</h2>
+                <p>{t('catalog.includedFallback')}</p>
+              </section>
             </div>
           </div>
         </div>

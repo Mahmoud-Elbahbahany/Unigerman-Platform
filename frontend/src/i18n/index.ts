@@ -22,11 +22,14 @@ export function updateDocumentDirection(lang: SupportedLanguage): void {
   document.documentElement.lang = lang;
 }
 
+const bootLanguage: SupportedLanguage =
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/ar') ? 'ar' : defaultLanguage;
+
 i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: defaultLanguage,
+    lng: bootLanguage,
     fallbackLng: defaultLanguage,
     interpolation: {
       escapeValue: false, // React already safes from XSS

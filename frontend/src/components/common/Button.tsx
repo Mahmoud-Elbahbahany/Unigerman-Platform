@@ -17,13 +17,13 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none min-h-[44px] min-w-[44px]';
+  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-button transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none min-h-[44px] min-w-[44px] btn-press';
 
   const variants = {
-    primary: 'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-sm',
-    secondary: 'bg-secondary-500 text-gray-900 hover:bg-secondary-600 active:bg-secondary-700 font-semibold shadow-sm',
-    outline: 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:bg-gray-100',
-    ghost: 'text-gray-700 hover:bg-gray-100 active:bg-gray-200',
+    primary: 'bg-brand-primary text-white hover:bg-brand-deep shadow-sm',
+    secondary: 'bg-white text-brand-primary border border-brand-border hover:bg-brand-purple-soft/60',
+    outline: 'bg-transparent text-brand-primary border-2 border-brand-primary hover:bg-brand-primary hover:text-white',
+    ghost: 'bg-transparent text-brand-primary hover:bg-brand-purple-soft/80',
   };
 
   const sizes = {

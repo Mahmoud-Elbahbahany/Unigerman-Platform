@@ -60,6 +60,6 @@ describe('ProductCard component', () => {
     );
 
     const link = screen.getByRole('link', { name: /View Details/i });
-    expect(link).toHaveAttribute('href', '/en/products/studienkolleg-t-kurs-prep');
+    expect(link).toHaveAttribute('href', '/en/courses/studienkolleg-t-kurs-prep');
   });
 });

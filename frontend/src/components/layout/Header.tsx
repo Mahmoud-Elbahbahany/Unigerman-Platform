@@ -1,126 +1,170 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { GraduationCap, LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { ArrowRight, Globe, LogOut, Menu, ShoppingBag, User } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
-import { LanguageSwitcher } from './LanguageSwitcher';
-import { CartBadge } from '../cart/CartBadge';
-import { CartDrawer } from '../cart/CartDrawer';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../store/cartStore';
+import { CartDrawer } from '../cart/CartDrawer';
 import { LoginModal } from '../auth/LoginModal';
 import { RegisterModal } from '../auth/RegisterModal';
 import { ForgotPasswordModal } from '../auth/ForgotPasswordModal';
 import { VerificationBanner } from '../auth/VerificationBanner';
+import { MobileMenu } from './MobileMenu';
 
 export const Header: React.FC = () => {
   const { t } = useTranslation();
-  const { lang } = useLanguage();
-  const { isAuthenticated, openLogin, openRegister, logout } = useAuth();
+  const { lang, switchLanguage } = useLanguage();
+  const { pathname } = useLocation();
+  const onHome = pathname === `/${lang}` || pathname === `/${lang}/`;
+  const { isAuthenticated, user, openLogin, logout } = useAuth();
+  const { totalItems, openDrawer } = useCart();
+  const [scrolled, setScrolled] = React.useState(false);
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const light = onHome && !scrolled;
+
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const links = [
+    { to: `/${lang}`, label: t('nav.home'), end: true },
+    { to: `/${lang}/about`, label: t('nav.about'), end: false },
+    { to: `/${lang}/courses`, label: t('nav.catalog'), end: false },
+    { to: `/${lang}/services`, label: t('nav.services'), end: false },
+    { to: `/${lang}/partnerships`, label: t('nav.partnerships'), end: false },
+    { to: `/${lang}/contact`, label: t('nav.contact'), end: false },
+  ];
+
+  const chip = light
+    ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+    : 'border-brand-border bg-brand-page text-brand-primary hover:bg-brand-purple-soft/60';
 
   return (
     <>
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 min-h-[64px]">
-            {/* Logo & Brand Title */}
-            <Link
-              to={`/${lang}`}
-              className="flex items-center gap-2.5 text-primary-600 hover:text-primary-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg p-1 min-h-[44px]"
-              aria-label="UniGerman Platform Home"
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+          light
+            ? 'border-b border-transparent bg-transparent py-4 sm:py-6'
+            : 'border-b border-brand-border/80 bg-white/95 py-3 shadow-card backdrop-blur-md'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            to={`/${lang}`}
+            className="group flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+            aria-label="UniGerman Egypt Home"
+          >
+            <span className={`rounded-xl border p-1 shadow-sm ${light ? 'border-white/40 bg-white/90' : 'border-brand-border/60 bg-white'}`}>
+              <img src="/images/logo.jpg" alt="" width={44} height={44} className="h-10 w-10 object-cover sm:h-11 sm:w-11" />
+            </span>
+            <span className="flex flex-col">
+              <span className={`text-lg font-extrabold leading-none tracking-tight sm:text-xl ${light ? 'text-white' : 'text-brand-primary'}`}>
+                UniGerman
+              </span>
+              <span className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider sm:text-xs ${light ? 'text-brand-accent-soft/85' : 'text-brand-muted'}`}>
+                Egypt • مصر
+              </span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
+            {links.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `relative rounded-lg px-3 py-2 text-sm font-semibold ${
+                    light
+                      ? isActive
+                        ? 'bg-white/15 text-white'
+                        : 'text-white/85 hover:bg-white/10 hover:text-white'
+                      : isActive
+                        ? 'bg-brand-purple-soft/80 font-bold text-brand-primary'
+                        : 'text-brand-text/80 hover:bg-brand-purple-soft/40 hover:text-brand-primary'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            <button
+              type="button"
+              onClick={() => switchLanguage(lang === 'en' ? 'ar' : 'en')}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold ${chip}`}
+              aria-label={lang === 'en' ? 'Switch language to العربية' : 'Switch language to English'}
             >
-              <div className="w-10 h-10 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-xs shrink-0">
-                <GraduationCap className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-lg leading-tight tracking-tight text-gray-900">
-                  UniGerman
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'العربية' : 'English'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={openDrawer}
+              className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border p-2.5 ${chip}`}
+              aria-label={t('cart.title')}
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {totalItems > 0 && (
+                <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[10px] font-black text-white">
+                  {totalItems > 99 ? '99+' : totalItems}
                 </span>
-                <span className="text-[11px] text-gray-500 font-medium">
-                  {lang === 'ar' ? 'منصة الدراسة بألمانيا' : 'Study in Germany'}
-                </span>
-              </div>
-            </Link>
-
-            {/* Navigation & Controls */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Link
-                to={`/${lang}`}
-                className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-              >
-                {t('nav.catalog')}
-              </Link>
-              <Link
-                to={`/${lang}/partnerships`}
-                className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-              >
-                {t('nav.partnerships')}
-              </Link>
-              <Link
-                to={`/${lang}/contact`}
-                className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-              >
-                {t('nav.contact')}
-              </Link>
-              <Link
-                to={`/${lang}/services`}
-                className="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors hidden md:inline-flex items-center min-h-[44px] px-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-              >
-                {t('nav.services')}
-              </Link>
-
-              {/* Student Auth Triggers */}
-              {isAuthenticated ? (
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <Link
-                    to={`/${lang}/profile`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-primary-600 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-300 transition-colors min-h-[44px]"
-                  >
-                    <UserIcon className="w-4 h-4 text-primary-600" />
-                    <span className="hidden md:inline">{t('auth.profile')}</span>
-                  </Link>
-                  <button
-                    onClick={() => logout()}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg transition-colors min-h-[44px]"
-                    aria-label={t('auth.logout')}
-                    title={t('auth.logout')}
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span className="hidden lg:inline">{t('auth.logout')}</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <button
-                    onClick={openLogin}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-primary-600 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors min-h-[44px]"
-                  >
-                    <LogIn className="w-4 h-4 text-gray-500" />
-                    <span>{t('auth.login')}</span>
-                  </button>
-                  <button
-                    onClick={openRegister}
-                    className="hidden sm:inline-flex items-center text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 px-3.5 py-1.5 rounded-lg transition-colors shadow-xs min-h-[44px]"
-                  >
-                    {t('auth.register')}
-                  </button>
-                </div>
               )}
+            </button>
+            {isAuthenticated ? (
+              <div className={`flex items-center gap-2 border-s ps-2 ${light ? 'border-white/20' : 'border-brand-border'}`}>
+                <Link
+                  to={`/${lang}/profile`}
+                  className={`inline-flex min-h-[44px] max-w-[160px] items-center gap-2 rounded-lg px-3 text-xs font-semibold ${light ? 'bg-white/15 text-white' : 'bg-brand-purple-soft text-brand-primary'}`}
+                >
+                  <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{user?.email || t('nav.profile')}</span>
+                </Link>
+                <button type="button" onClick={() => logout()} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg" aria-label={t('auth.logout')}>
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={openLogin} className={`min-h-[44px] px-3 text-sm font-semibold ${light ? 'text-white' : 'text-brand-primary'}`}>
+                {t('auth.login')}
+              </button>
+            )}
+            <Link
+              to={`/${lang}/courses`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-button bg-brand-gradient px-4 text-sm font-bold text-white shadow-sm"
+            >
+              {t('hero.explore')}
+              <ArrowRight className="h-4 w-4 rtl-flip" aria-hidden="true" />
+            </Link>
+          </div>
 
-              <CartBadge />
-              <LanguageSwitcher />
-            </div>
+          <div className="flex items-center gap-2 lg:hidden">
+            <button type="button" onClick={openDrawer} className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border ${chip}`} aria-label={t('cart.title')}>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl ${light ? 'bg-white/15 text-white' : 'bg-brand-purple-soft text-brand-primary'}`}
+              aria-expanded={menuOpen}
+              aria-label={t('nav.menu', 'Menu')}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
         </div>
+        <MobileMenu lang={lang} open={menuOpen} onClose={() => setMenuOpen(false)} />
       </header>
-
-      {/* Unverified Email Warning Banner */}
       <VerificationBanner />
-
-      {/* Global Auth Modals */}
       <LoginModal />
       <RegisterModal />
       <ForgotPasswordModal />
-
       <CartDrawer />
     </>
   );

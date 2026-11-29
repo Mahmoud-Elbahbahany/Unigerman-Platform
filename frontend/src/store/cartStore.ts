@@ -161,7 +161,7 @@ class CartStore {
 
   public decrement(productId: string): void {
     const item = this.state.items.find((i) => i.productId === productId);
-    if (item) {
+    if (item && item.quantity > 1) {
       this.updateQuantity(productId, item.quantity - 1);
     }
   }

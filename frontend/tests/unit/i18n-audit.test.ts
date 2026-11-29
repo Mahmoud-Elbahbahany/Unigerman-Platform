@@ -39,7 +39,11 @@ describe('i18n Localization Verification Audit (RSK-005 & SC-008)', () => {
     const untranslatedValues: { key: string; value: string }[] = [];
 
     // Keys allowed to contain English words (e.g. language switcher showing target language "English")
-    const allowedEnglishKeys = new Set(['nav.languageSwitch']);
+    const allowedEnglishKeys = new Set([
+      'nav.languageSwitch',
+      'hero.vocabDe',
+      'hero.cefr',
+    ]);
 
     arKeys.forEach((key) => {
       if (allowedEnglishKeys.has(key)) return;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCatalog } from '../hooks/useCatalog';
 import { CategoryPills } from '../components/catalog/CategoryPills';
@@ -8,6 +9,8 @@ import { SkeletonCard } from '../components/common/SkeletonCard';
 
 export const CatalogPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get('search') ?? '';
   const {
     categories,
     filteredProducts,
@@ -18,7 +21,7 @@ export const CatalogPage: React.FC = () => {
     error,
     refetch,
     setSelectedCategoryId,
-  } = useCatalog();
+  } = useCatalog(null, search);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -31,6 +34,25 @@ export const CatalogPage: React.FC = () => {
           {t('catalog.subtitle')}
         </p>
       </section>
+
+      <form role="search" onSubmit={(event) => event.preventDefault()}>
+        <label htmlFor="catalog-search" className="block text-sm font-medium text-brand-text">
+          {t('catalog.title')}
+        </label>
+        <input
+          id="catalog-search"
+          type="search"
+          value={search}
+          onChange={(event) => {
+            const next = event.target.value;
+            const params = new URLSearchParams(searchParams);
+            if (next) params.set('search', next);
+            else params.delete('search');
+            setSearchParams(params, { replace: true });
+          }}
+          className="mt-1 w-full min-h-[44px] rounded-input border border-brand-border px-3"
+        />
+      </form>
 
       {/* Category Pills Bar */}
       <section aria-label="Filters">

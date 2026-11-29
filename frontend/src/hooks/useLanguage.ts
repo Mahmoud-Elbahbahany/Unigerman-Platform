@@ -13,12 +13,13 @@ export function useLanguage() {
   const currentLang: SupportedLanguage = lang === 'ar' ? 'ar' : 'en';
   const direction: TextDirection = currentLang === 'ar' ? 'rtl' : 'ltr';
 
+  if (i18n.language !== currentLang) {
+    void i18n.changeLanguage(currentLang);
+  }
+
   useEffect(() => {
-    if (i18n.language !== currentLang) {
-      i18n.changeLanguage(currentLang);
-    }
     updateDocumentDirection(currentLang);
-  }, [currentLang, i18n]);
+  }, [currentLang]);
 
   const switchLanguage = (newLang: SupportedLanguage) => {
     if (newLang === currentLang) return;

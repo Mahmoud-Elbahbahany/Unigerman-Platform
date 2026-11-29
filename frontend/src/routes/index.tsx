@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate, Outlet, useParams, useSearchParams } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CatalogPage } from '../pages/CatalogPage';
@@ -12,6 +12,12 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { PartnershipsPage } from '../pages/PartnershipsPage';
 import { ServicesPage } from '../pages/ServicesPage';
 import { ContactPage } from '../pages/contact/ContactPage';
+import { HomePage } from '../pages/HomePage';
+import { AboutPage } from '../pages/AboutPage';
+import { LoginPage } from '../pages/auth/LoginPage';
+import { RegisterPage } from '../pages/auth/RegisterPage';
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
+import { ScrollToTop } from '../components/layout/ScrollToTop';
 import { RefundPage } from '../pages/legal/RefundPage';
 import { PrivacyPage } from '../pages/legal/PrivacyPage';
 import { TermsPage } from '../pages/legal/TermsPage';
@@ -25,16 +31,19 @@ const LanguageLayout: React.FC = () => {
 
   // If lang is not 'en' or 'ar', redirect to English equivalent
   if (lang !== 'en' && lang !== 'ar') {
-    return <Navigate to="/en/not-found" replace />;
+    return <Navigate to="/en" replace />;
   }
 
   // Hook ensures i18n instance and DOM document direction are synchronized
   useLanguage();
+  const { pathname } = useLocation();
+  const onHome = pathname === `/${lang}` || pathname === `/${lang}/`;
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-sans">
+    <div className="flex flex-col min-h-screen bg-brand-page text-brand-text font-sans">
+      <ScrollToTop />
       <Header />
-      <main className="flex-1 w-full">
+      <main className={`flex-1 w-full ${onHome ? '' : 'pt-24'}`}>
         <Outlet />
       </main>
       <Footer />
@@ -74,9 +83,17 @@ export const AppRoutes: React.FC = () => {
 
       {/* Language-prefixed subtree */}
       <Route path="/:lang" element={<LanguageLayout />}>
-        <Route index element={<CatalogPage />} />
+        <Route index element={<HomePage />} />
+        <Route path="courses" element={<CatalogPage />} />
+        <Route path="courses/:slug" element={<ProductDetailPage />} />
+        <Route path="products" element={<CatalogPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="create-order" element={<CheckoutPage />} />
+        <Route path="checkout" element={<CheckoutPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />

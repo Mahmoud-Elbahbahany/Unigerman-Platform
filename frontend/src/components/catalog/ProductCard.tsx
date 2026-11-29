@@ -5,6 +5,7 @@ import { Product, Category } from '../../types/catalog';
 import { useLanguage } from '../../hooks/useLanguage';
 import { formatEgpPrice } from '../../utils/currency';
 import { QuantityStepper } from '../cart/QuantityStepper';
+import { Card3D } from '../common/Card3D';
 import { ArrowRight, ArrowLeft, BookOpen } from 'lucide-react';
 
 interface ProductCardProps {
@@ -22,11 +23,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, category }) =
   const categoryName = category ? (lang === 'ar' ? category.nameAr : category.nameEn) : null;
   const formattedPrice = formatEgpPrice(product.priceEgp, lang);
 
-  const detailUrl = `/${lang}/products/${product.slug}`;
+  const detailUrl = `/${lang}/courses/${product.slug}`;
   const imageUrl = `/api/v1/products/${product.slug}/image/`;
 
   return (
-    <article className="group bg-white rounded-2xl border border-gray-200/80 hover:border-primary-300 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden">
+    <Card3D className="h-full">
+    <article className="group card-lift h-full bg-white rounded-card border border-brand-border shadow-card flex flex-col justify-between overflow-hidden">
       <div>
         {/* Card Media Header */}
         <div className="relative aspect-16/9 bg-gray-100 overflow-hidden">
@@ -110,5 +112,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, category }) =
         </div>
       </div>
     </article>
+    </Card3D>
   );
 };

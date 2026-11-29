@@ -12,7 +12,7 @@ export const PartnershipsPage: React.FC = () => {
   const [audience, setAudience] = useState<PartnershipAudience>(INITIAL_AUDIENCE);
   const [openStep, setOpenStep] = useState<number | null>(null);
   const steps = t('partnerships.blueprint', { returnObjects: true }) as BlueprintStep[];
-  const schools = t('partnerships.school', { returnObjects: true }) as { language: string; training: string; pipeline: string };
+  const schools = t('partnerships.school', { returnObjects: true }) as { language: string; training: string; pipeline: string; counseling: string; assessment: string };
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -53,6 +53,8 @@ export const PartnershipsPage: React.FC = () => {
           <p>{schools.language}</p>
           <p>{schools.training}</p>
           <p>{schools.pipeline}</p>
+          <p>{schools.counseling}</p>
+          <p>{schools.assessment}</p>
         </div>
       )}
       <div className="mt-8">

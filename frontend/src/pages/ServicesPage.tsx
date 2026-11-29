@@ -3,6 +3,14 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFragmentScroll } from '../features/services/useFragmentScroll';
 
+const SECTOR_IMAGES: Record<string, string> = {
+  study: '/images/language-learning.jpg',
+  business: '/images/campus-collaboration.jpg',
+  agriculture: '/images/cairo-advisory.jpg',
+  cars: '/images/student-advising.jpg',
+  events: '/images/graduation-success.jpg',
+};
+
 interface ServiceView {
   id: string;
   fragment: string;
@@ -23,7 +31,12 @@ export const ServicesPage: React.FC = () => {
         <section key={sector.id} id={sector.id} className="scroll-mt-20">
           <h2 className="text-xl font-semibold">{sector.heading}</h2>
           <p>{sector.summary}</p>
-          <div className="mt-3 w-full min-h-[240px] aspect-video sm:aspect-[16/9] bg-gray-200" role="img" aria-label={sector.heading} />
+          <img
+            className="mt-3 w-full aspect-video rounded-card object-cover"
+            src={SECTOR_IMAGES[sector.id] ?? '/images/hero-campus.jpg'}
+            alt={sector.heading}
+            loading="lazy"
+          />
         </section>
       ))}
       <nav className="flex flex-col gap-2">

@@ -1,0 +1,88 @@
+/* 3D, Motion & Visual Styling System — ported from the UniGerman demo */
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.perspective-1000 { perspective: 1000px; }
+.perspective-1200 { perspective: 1200px; }
+.preserve-3d { transform-style: preserve-3d; }
+.backface-hidden { backface-visibility: hidden; }
+
+.glass-surface {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.glass-dark {
+  background: rgba(24, 13, 45, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.glass-accent {
+  background: linear-gradient(135deg, rgba(232, 74, 91, 0.12) 0%, rgba(242, 138, 50, 0.08) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(232, 74, 91, 0.25);
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(0.5deg); }
+}
+
+@keyframes floatReverse {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(8px) rotate(-0.5deg); }
+}
+
+.animate-float { animation: floatGentle 5s ease-in-out infinite; }
+.animate-float-delayed { animation: floatReverse 6s ease-in-out infinite 1s; }
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.08); }
+}
+
+.animate-glow { animation: pulseGlow 4s ease-in-out infinite; }
+
+.animate-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: revealUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes revealUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-lift {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px -10px rgba(36, 19, 63, 0.16);
+  border-color: rgba(232, 74, 91, 0.35);
+}
+
+.btn-press {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-press:hover { transform: translateY(-2px); }
+.btn-press:active { transform: translateY(0); }
+
+.img-zoom { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.group:hover .img-zoom { transform: scale(1.06); }
+
+.rtl-flip { transform: scaleX(1); }
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
