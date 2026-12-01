@@ -8,6 +8,8 @@ from pathlib import Path
 
 import environ
 
+from config.secret_guard import INSECURE_DEFAULT_SECRET_KEY, reject_insecure_production_secret
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -19,12 +21,15 @@ if env_file.exists():
     environ.Env.read_env(str(env_file))
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env(
-    "DJANGO_SECRET_KEY", default="django-insecure-dev-fallback-key-3.15-unigerman-local-only"
-)
+SECRET_KEY = env("DJANGO_SECRET_KEY", default=INSECURE_DEFAULT_SECRET_KEY)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
+reject_insecure_production_secret(
+    debug=DEBUG,
+    secret_key=SECRET_KEY,
+    testing="pytest" in sys.modules,
+)
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",

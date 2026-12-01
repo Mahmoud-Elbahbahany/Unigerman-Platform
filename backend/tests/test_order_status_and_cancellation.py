@@ -153,6 +153,29 @@ def test_guest_can_get_order_with_valid_guest_token(client, guest_order):
 
 
 @pytest.mark.django_db
+def test_guest_token_in_query_string_is_rejected(client, guest_order):
+    token = GuestOrderTokenService().generate_token(
+        guest_order.order_number, guest_order.customer_email
+    )
+    response = client.get(f"/api/v1/orders/{guest_order.order_number}/?token={token}")
+    assert response.status_code == 400
+
+
+def test_logged_in_non_owner_with_valid_guest_token_can_view_order(
+    client, student_b, student_order
+):
+    token = GuestOrderTokenService().generate_token(
+        student_order.order_number, student_order.customer_email
+    )
+    client.force_login(student_b)
+    response = client.get(
+        f"/api/v1/orders/{student_order.order_number}/",
+        HTTP_X_GUEST_ORDER_TOKEN=token,
+    )
+    assert response.status_code == 200
+    assert response.json()["orderNumber"] == student_order.order_number
+
+
 def test_guest_rejected_with_invalid_guest_token(client, guest_order):
     response = client.get(
         f"/api/v1/orders/{guest_order.order_number}/",

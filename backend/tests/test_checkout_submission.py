@@ -183,6 +183,8 @@ def test_checkout_rejects_inactive_product(client, valid_checkout_payload, inact
         content_type="application/json",
     )
     assert response.status_code == 400
+    assert inactive_product.title_en not in response.json()["error"]
+    assert str(inactive_product.id) not in response.json()["error"]
 
 
 @pytest.mark.django_db

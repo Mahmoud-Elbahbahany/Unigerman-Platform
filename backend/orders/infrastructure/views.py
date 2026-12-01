@@ -37,6 +37,19 @@ from orders.infrastructure.serializers import (
 logger = logging.getLogger(__name__)
 
 
+def _guest_order_token(request):
+    """Read the guest token from the header only.
+
+    A token in the query string is rejected so it cannot leak through logs or Referer.
+    """
+    if request.query_params.get("token"):
+        return None, Response(
+            {"error": "Guest order token must be sent in the X-Guest-Order-Token header."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return request.headers.get("X-Guest-Order-Token"), None
+
+
 class CheckoutAnonRateThrottle(AnonRateThrottle):
     """Restricts unauthenticated checkout submissions to 5 requests/minute per IP
 
@@ -80,9 +93,14 @@ class CheckoutView(APIView):
                 user=request.user,
                 locale=validated_data.get("locale", "ar"),
             )
-        except (ValidationError, ProductNotAvailableError) as exc:
+        except ProductNotAvailableError:
             return Response(
-                {"error": str(exc)},
+                {"error": "One or more products are not available."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except ValidationError:
+            return Response(
+                {"error": "Validation failed."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except OrderNumberCollisionExhaustedError as exc:
@@ -112,9 +130,9 @@ class OrderDetailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, orderNumber: str, *args, **kwargs):
-        guest_token = request.headers.get("X-Guest-Order-Token") or request.query_params.get(
-            "token"
-        )
+        guest_token, rejected = _guest_order_token(request)
+        if rejected is not None:
+            return rejected
         query_service = OrderQueryService()
 
         try:
@@ -182,9 +200,9 @@ class OrderPaymentRetryView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request, orderNumber: str, *args, **kwargs):
-        guest_token = request.headers.get("X-Guest-Order-Token") or request.query_params.get(
-            "token"
-        )
+        guest_token, rejected = _guest_order_token(request)
+        if rejected is not None:
+            return rejected
         query_service = OrderQueryService()
 
         try:
@@ -261,24 +279,8 @@ class PaymobWebhookView(APIView):
             )
 
         payload = request.data
-        data = payload.get("obj", payload) if isinstance(payload, dict) else {}
 
-        # 2. Check 24-hour expiration (replay prevention)
-        from datetime import datetime, timedelta
-
-        created_at_str = data.get("created_at")
-        if created_at_str:
-            try:
-                parsed_time = datetime.fromisoformat(str(created_at_str).replace("Z", "+00:00"))
-                if datetime.now(UTC) - parsed_time > timedelta(hours=24):
-                    return Response(
-                        {"error": "Webhook payload expired (> 24 hours old)."},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-            except (ValueError, TypeError):
-                pass
-
-        # 3. Cryptographic signature check
+        # 2. Cryptographic signature check
         from orders.infrastructure.gateways.paymob import PaymobGateway
 
         gateway = PaymobGateway()
@@ -286,6 +288,32 @@ class PaymobWebhookView(APIView):
             return Response(
                 {"error": "Invalid HMAC signature."},
                 status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        data = payload.get("obj", payload) if isinstance(payload, dict) else {}
+
+        # 3. Require a parseable timestamp inside 24 hours (replay prevention)
+        from datetime import datetime, timedelta
+
+        created_at_str = data.get("created_at") if isinstance(data, dict) else None
+        if not created_at_str:
+            return Response(
+                {"error": "Webhook payload is missing created_at."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            parsed_time = datetime.fromisoformat(str(created_at_str).replace("Z", "+00:00"))
+            if parsed_time.tzinfo is None:
+                parsed_time = parsed_time.replace(tzinfo=UTC)
+        except (ValueError, TypeError):
+            return Response(
+                {"error": "Webhook payload created_at is not a valid timestamp."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if datetime.now(UTC) - parsed_time > timedelta(hours=24):
+            return Response(
+                {"error": "Webhook payload expired (> 24 hours old)."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         # 4. Process transaction idempotently

@@ -14,6 +14,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from authentication.infrastructure.admin_site import staff_admin_site
+from common.content_disposition import content_disposition
 from common.models import ApplicationErrorLog, DocumentVaultRecord
 
 
@@ -106,14 +107,13 @@ class DocumentVaultRecordAdmin(admin.ModelAdmin):
             raise Http404("Document payload is empty")
 
         stream = io.BytesIO(bytes(record.file_data))
-        filename = record.filename or f"document_{record.id}.bin"
+        safe_name = (record.filename or f"document_{record.id}.bin").replace("\\", "/").split("/")[-1]
         response = FileResponse(
             stream,
             as_attachment=True,
-            filename=filename,
             content_type=record.mime_type or "application/octet-stream",
         )
-        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        response["Content-Disposition"] = content_disposition("attachment", safe_name)
         response["Cache-Control"] = "private, no-store"
         return response
 

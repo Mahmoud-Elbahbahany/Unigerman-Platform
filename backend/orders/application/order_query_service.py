@@ -60,23 +60,21 @@ class OrderQueryService:
 
         is_authenticated = bool(user and user.is_authenticated)
 
-        # 1. Staff users always have administrative access
+        # Staff users always have administrative access.
         if is_authenticated and getattr(user, "is_staff", False):
             return order
 
-        # 2. Authenticated user owns the order
-        if is_authenticated and order.user is not None:
-            if order.user == user:
-                return order
-            # Authenticated user trying to access someone else's order -> 403 Forbidden
-            raise OrderAccessForbiddenError("You do not have permission to view this order.")
+        # The owning student can read the order without a guest token.
+        if is_authenticated and order.user is not None and order.user == user:
+            return order
 
-        # 3. Guest token access check (for anonymous orders or guest tokens provided)
+        # A valid guest token is its own credential, including when another account is logged in.
         if guest_token and self.token_service.verify_token(guest_token, order_number):
             return order
 
-        # 4. If order belongs to an authenticated user, but anonymous caller requested without token -> 401
-        # 5. If order is a guest order, but caller provided no/invalid guest token -> 401
+        if is_authenticated and order.user is not None:
+            raise OrderAccessForbiddenError("You do not have permission to view this order.")
+
         raise OrderAccessUnauthorizedError(
             "Authentication or valid guest order token is required to view this order."
         )

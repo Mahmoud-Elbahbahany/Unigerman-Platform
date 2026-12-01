@@ -142,6 +142,32 @@ def test_webhook_tampered_hmac_rejected_401(client, valid_webhook_obj):
 
 
 @pytest.mark.django_db
+def test_webhook_missing_created_at_rejected_400(client, valid_webhook_obj, settings):
+    valid_webhook_obj.pop("created_at", None)
+    secret = settings.PAYMOB_HMAC_SECRET
+    valid_sig = compute_paymob_hmac(valid_webhook_obj, secret)
+    response = client.post(
+        f"/api/v1/webhooks/paymob/?hmac={valid_sig}",
+        data={"obj": valid_webhook_obj},
+        content_type="application/json",
+    )
+    assert response.status_code == 400
+    assert "created_at" in response.json()["error"]
+
+
+def test_webhook_unparseable_created_at_rejected_400(client, valid_webhook_obj, settings):
+    valid_webhook_obj["created_at"] = "not-a-timestamp"
+    secret = settings.PAYMOB_HMAC_SECRET
+    valid_sig = compute_paymob_hmac(valid_webhook_obj, secret)
+    response = client.post(
+        f"/api/v1/webhooks/paymob/?hmac={valid_sig}",
+        data={"obj": valid_webhook_obj},
+        content_type="application/json",
+    )
+    assert response.status_code == 400
+    assert "created_at" in response.json()["error"]
+
+
 def test_webhook_expired_payload_rejected_400(client, valid_webhook_obj, settings):
     """Webhook callback with timestamp older than 24 hours must be rejected with HTTP 400."""
     expired_time = (datetime.now(UTC) - timedelta(hours=25)).isoformat()
