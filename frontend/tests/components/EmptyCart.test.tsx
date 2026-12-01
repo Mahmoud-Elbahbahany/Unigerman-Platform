@@ -30,7 +30,7 @@ describe('EmptyCartView Component & Clean Session Handling (US1: BRL-002, SC-001
 
     const browseLink = screen.getByRole('link', { name: /browse services/i });
     expect(browseLink).toBeInTheDocument();
-    expect(browseLink).toHaveAttribute('href', '/en');
+    expect(browseLink).toHaveAttribute('href', '/en/courses');
   });
 
   it('renders in Arabic with correct RTL link and strings', () => {
@@ -41,7 +41,7 @@ describe('EmptyCartView Component & Clean Session Handling (US1: BRL-002, SC-001
 
     const browseLink = screen.getByRole('link', { name: /تصفح الخدمات/i });
     expect(browseLink).toBeInTheDocument();
-    expect(browseLink).toHaveAttribute('href', '/ar');
+    expect(browseLink).toHaveAttribute('href', '/ar/courses');
   });
 
   it('provides a touch target meeting min-44px bounds for the CTA button', () => {

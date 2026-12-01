@@ -82,6 +82,8 @@
   "catalog": {
     "title": "Study in Germany - Educational Services",
     "subtitle": "Discover 100 standardized packages and consultations for German university admission and visa preparation.",
+    "searchLabel": "Search services",
+    "searchPlaceholder": "Search courses, visa packages, or consultations...",
     "allCategories": "All Services",
     "emptyCategoryTitle": "No services found in this category",
     "emptyCategoryDesc": "There are currently no active services under this category. Please explore our other offerings.",
@@ -184,6 +186,8 @@
     "backToCatalog": "Back to Services Catalog"
   },
   "footer": {
+    "platformHeading": "Platform",
+    "legalHeading": "Legal & Policies",
     "copyright": "© 2026 UniGerman Platform. All rights reserved.",
     "monetaryNotice": "All prices are fixed and listed in Egyptian Pounds (EGP)."
   },

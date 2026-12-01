@@ -33,7 +33,7 @@ export const EmptyCartView: React.FC<EmptyCartViewProps> = ({
       </p>
 
       <Link
-        to={`/${lang}`}
+        to={`/${lang}/courses`}
         onClick={onBrowseClick}
         className="inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl min-h-[44px] min-w-[44px] shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
       >

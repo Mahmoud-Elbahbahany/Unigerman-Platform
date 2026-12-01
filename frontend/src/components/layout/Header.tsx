@@ -71,14 +71,14 @@ export const Header: React.FC = () => {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
             {links.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `relative rounded-lg px-3 py-2 text-sm font-semibold ${
+                  `relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold xl:px-3 ${
                     light
                       ? isActive
                         ? 'bg-white/15 text-white'
@@ -145,8 +145,27 @@ export const Header: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={openDrawer} className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border ${chip}`} aria-label={t('cart.title')}>
+            <button
+              type="button"
+              onClick={() => switchLanguage(lang === 'en' ? 'ar' : 'en')}
+              className={`inline-flex min-h-[44px] items-center gap-1 rounded-lg border px-2.5 text-xs font-bold ${chip}`}
+              aria-label={lang === 'en' ? 'Switch language to العربية' : 'Switch language to English'}
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'العربية' : 'EN'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={openDrawer}
+              className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border ${chip}`}
+              aria-label={t('cart.title')}
+            >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {totalItems > 0 && (
+                <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[10px] font-black text-white">
+                  {totalItems > 99 ? '99+' : totalItems}
+                </span>
+              )}
             </button>
             <button
               type="button"

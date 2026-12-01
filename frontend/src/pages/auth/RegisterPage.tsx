@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { registerSchema } from '../../types/auth';
 
@@ -36,19 +37,59 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-3xl font-bold text-brand-primary">{t('auth.registerTitle')}</h1>
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
-        <label className="block">{t('auth.email')}
-          <input className="mt-1 w-full min-h-[44px] rounded-input border px-3" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <label className="block">{t('auth.password')}
-          <input className="mt-1 w-full min-h-[44px] rounded-input border px-3" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={pending} className="min-h-[44px] w-full rounded-button bg-brand-primary text-white">{pending ? t('states.loading') : t('auth.register')}</button>
-      </form>
-      <Link className="mt-4 inline-flex min-h-[44px] items-center" to={`/${lang}/login`}>{t('auth.login')}</Link>
+    <main className="flex min-h-[75vh] items-center justify-center bg-brand-page px-4 py-28">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-brand-border bg-white shadow-elevated">
+        <div className="bg-brand-deep p-7 text-center text-white">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-brand-accent-soft">
+            <UserPlus className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-black text-white">{t('auth.registerTitle')}</h1>
+          <p className="mt-1 text-xs text-brand-purple-soft/80">{t('auth.registerSubtitle')}</p>
+        </div>
+
+        <div className="p-7 text-start">
+          <form onSubmit={onSubmit} className="space-y-4">
+            <label className="block text-sm font-bold text-brand-primary">
+              {t('auth.email')}
+              <input
+                className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className="block text-sm font-bold text-brand-primary">
+              {t('auth.password')}
+              <input
+                className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {error && (
+              <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs font-semibold text-brand-error">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={pending}
+              className="min-h-[48px] w-full rounded-button bg-brand-gradient text-sm font-bold text-white shadow-card transition-opacity disabled:opacity-60"
+            >
+              {pending ? t('states.loading') : t('auth.register')}
+            </button>
+          </form>
+
+          <div className="mt-6 border-t border-brand-border pt-4 text-center">
+            <Link className="inline-flex min-h-[44px] items-center text-sm font-bold text-brand-primary hover:text-brand-accent" to={`/${lang}/login`}>
+              {t('auth.login')}
+            </Link>
+          </div>
+        </div>
+      </div>
     </main>
   );
 };

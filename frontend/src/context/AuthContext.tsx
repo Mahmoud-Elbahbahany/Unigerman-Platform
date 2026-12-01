@@ -65,6 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     },
     retry: false,
+    refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000,
   });
 
