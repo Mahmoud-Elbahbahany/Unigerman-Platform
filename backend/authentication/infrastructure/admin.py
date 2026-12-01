@@ -151,13 +151,36 @@ class UserDossierAdmin(admin.ModelAdmin):
         count = DocumentVaultRecord.objects.filter(user=obj).count()
         return f"{count} documents stored in encrypted PostgreSQL vault"
 
+    def get_readonly_fields(self, request, obj=None):
+        """Restrict privilege-escalation fields to superusers only (CRIT-02)."""
+        readonly = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            for field in (
+                "is_staff",
+                "is_superuser",
+                "is_totp_enabled",
+                "groups",
+                "user_permissions",
+            ):
+                if field not in readonly:
+                    readonly.append(field)
+        return tuple(readonly)
+
     def has_view_permission(self, request, obj=None):
         """Staff advisors and superusers have permission to inspect dossiers."""
         return request.user.is_active and (request.user.is_staff or request.user.is_superuser)
 
     def has_change_permission(self, request, obj=None):
-        """Staff advisors and superusers have permission to view/update student details."""
-        return request.user.is_active and (request.user.is_staff or request.user.is_superuser)
+        """Staff advisors may update student details, but cannot edit superuser accounts."""
+        if not (request.user.is_active and (request.user.is_staff or request.user.is_superuser)):
+            return False
+        return not (obj is not None and obj.is_superuser and not request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        """Non-superusers cannot delete superuser accounts."""
+        if not request.user.is_superuser and obj is not None and obj.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj=obj)
 
 
 @admin.register(AuditLogEntry)

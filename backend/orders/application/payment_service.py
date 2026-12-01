@@ -129,9 +129,9 @@ class PaymentService:
                     raw_payload=payload,
                 )
 
-                # Update Order Status
+                # Update Order Status (FAILED is strictly terminal per FR-013)
                 if parsed.is_success:
-                    if order.status in (Order.Status.PENDING_PAYMENT, Order.Status.FAILED):
+                    if order.status == Order.Status.PENDING_PAYMENT:
                         order.status = Order.Status.PAID
                         order.paid_at = parsed.timestamp or timezone.now()
                         order.save(update_fields=["status", "paid_at"])
@@ -140,27 +140,39 @@ class PaymentService:
                             order.order_number,
                             gateway_tx_id,
                         )
+                    elif order.status == Order.Status.FAILED:
+                        logger.error(
+                            "ANOMALY: Late PAID webhook received for terminal FAILED order %s (tx %s). Manual reconciliation required.",
+                            order.order_number,
+                            gateway_tx_id,
+                        )
+                        return {
+                            "status": "anomaly_terminal_failed",
+                            "order_number": order.order_number,
+                        }
+                    else:
+                        return {"status": "ignored_state", "order_number": order.order_number}
 
-                        # Enqueue asynchronous post-payment Celery tasks after commit (US4)
-                        order_num = order.order_number
+                    # Enqueue asynchronous post-payment Celery tasks after commit (US4)
+                    order_num = order.order_number
 
-                        def _dispatch_tasks():
-                            try:
-                                from orders.infrastructure.tasks import (
-                                    notify_staff_new_paid_order,
-                                    send_payment_receipt_email,
-                                )
+                    def _dispatch_tasks():
+                        try:
+                            from orders.infrastructure.tasks import (
+                                notify_staff_new_paid_order,
+                                send_payment_receipt_email,
+                            )
 
-                                send_payment_receipt_email.delay(order_num)
-                                notify_staff_new_paid_order.delay(order_num)
-                            except Exception as exc:
-                                logger.error(
-                                    "Failed to enqueue Celery receipt tasks for order %s: %s",
-                                    order_num,
-                                    exc,
-                                )
+                            send_payment_receipt_email.delay(order_num)
+                            notify_staff_new_paid_order.delay(order_num)
+                        except Exception as exc:
+                            logger.error(
+                                "Failed to enqueue Celery receipt tasks for order %s: %s",
+                                order_num,
+                                exc,
+                            )
 
-                        transaction.on_commit(_dispatch_tasks)
+                    transaction.on_commit(_dispatch_tasks)
                 else:
                     if order.status == Order.Status.PENDING_PAYMENT:
                         order.status = Order.Status.FAILED

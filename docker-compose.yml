@@ -65,7 +65,11 @@ services:
       dockerfile: Dockerfile
     container_name: unigerman_celery
     restart: unless-stopped
-    command: celery -A config worker --beat -l INFO --concurrency=2
+    command: celery -A config worker -l INFO --concurrency=2
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     env_file:
       - .env
     environment:
@@ -81,6 +85,29 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
+    networks:
+      - unigerman_net
+
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: unigerman_celery_beat
+    restart: unless-stopped
+    command: celery -A config beat -l INFO
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - unigerman_net
 
@@ -131,12 +158,20 @@ services:
   redis:
     image: redis:7-alpine
     container_name: unigerman_redis
+    user: redis
     restart: unless-stopped
-    command: redis-server --save 60 1 --loglevel warning
+    command: >
+      redis-server --save 60 1 --loglevel warning
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+      --maxmemory 256mb --maxmemory-policy allkeys-lru
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" ping || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5

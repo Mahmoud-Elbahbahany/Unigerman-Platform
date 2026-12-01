@@ -62,6 +62,9 @@ class DocumentVaultRecordAdmin(admin.ModelAdmin):
     # Defers loading the raw binary bytea data in admin forms to avoid memory bloat
     exclude = ("file_data",)
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("file_data").select_related("user")
+
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
@@ -107,7 +110,9 @@ class DocumentVaultRecordAdmin(admin.ModelAdmin):
             raise Http404("Document payload is empty")
 
         stream = io.BytesIO(bytes(record.file_data))
-        safe_name = (record.filename or f"document_{record.id}.bin").replace("\\", "/").split("/")[-1]
+        safe_name = (
+            (record.filename or f"document_{record.id}.bin").replace("\\", "/").split("/")[-1]
+        )
         response = FileResponse(
             stream,
             as_attachment=True,

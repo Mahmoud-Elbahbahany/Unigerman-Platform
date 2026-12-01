@@ -15,7 +15,7 @@ export const ToastContainer: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 start-6 z-50 flex items-center gap-3 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-xl max-w-sm border border-gray-700/60 transition-all animate-in fade-in slide-in-from-bottom-3 duration-200"
+      className="fixed bottom-6 start-6 z-50 flex items-center gap-3 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-xl max-w-sm border border-gray-700/60 transition-opacity duration-200"
     >
       <span className="text-sm font-medium">
         {t('cart.itemRemoved')}

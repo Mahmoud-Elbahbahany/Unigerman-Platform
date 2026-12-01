@@ -108,6 +108,11 @@ class ProductAdmin(admin.ModelAdmin):
         "created_at",
     )
 
+    list_select_related = ("category",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("image_data").select_related("category")
+
     def has_view_permission(self, request, obj=None):
         return request.user.is_active and (request.user.is_staff or request.user.is_superuser)
 

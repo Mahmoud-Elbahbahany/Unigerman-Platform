@@ -59,7 +59,7 @@ export const CartDrawer: React.FC = () => {
       <div
         data-testid="cart-drawer-backdrop"
         onClick={closeDrawer}
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-200"
         aria-hidden="true"
       />
 
@@ -68,7 +68,7 @@ export const CartDrawer: React.FC = () => {
         data-testid="cart-drawer-panel"
         className={`fixed inset-y-0 ${
           isRtl ? 'left-0' : 'right-0'
-        } ltr:right-0 rtl:left-0 w-full max-w-md bg-white shadow-2xl flex flex-col z-50 h-full overflow-hidden border-s border-gray-200 animate-in ${
+        } ltr:right-0 rtl:left-0 w-full max-w-md bg-white shadow-2xl flex flex-col z-50 h-full overflow-hidden border-s border-gray-200 transition-transform duration-200 ${
           isRtl ? 'slide-in-from-left' : 'slide-in-from-right'
         } duration-200`}
       >
@@ -184,7 +184,7 @@ export const CartDrawer: React.FC = () => {
             <Link
               to={`/${lang}/create-order`}
               onClick={closeDrawer}
-              className="w-full inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-xl min-h-[44px] shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+              className="w-full inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-xl min-h-[44px] shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
             >
               <span>{t('cart.proceedToCheckout')}</span>
               {isRtl ? (

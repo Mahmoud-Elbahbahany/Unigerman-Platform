@@ -137,63 +137,102 @@ export const ContactPage: React.FC = () => {
                   className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                 />
               </label>
-              {errors.name && <p className="text-sm font-medium text-brand-error">{errors.name.message}</p>}
+              {errors.name && (
+                <p role="alert" className="text-sm font-medium text-brand-error">
+                  {errors.name.message}
+                </p>
+              )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-bold text-brand-primary">
-                  {t('contactPage.form.email')}
-                  <input
-                    type="email"
-                    {...register('email')}
-                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                  />
-                </label>
+                <div>
+                  <label className="block text-sm font-bold text-brand-primary">
+                    {t('contactPage.form.email')}
+                    <input
+                      type="email"
+                      {...register('email')}
+                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                    />
+                  </label>
+                  {errors.email && (
+                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {errors.email.message}
+                    </p>
+                  )}
+                </div>
 
-                <label className="block text-sm font-bold text-brand-primary">
-                  {t('contactPage.form.phone')}
-                  <input
-                    {...register('phone')}
-                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                  />
-                </label>
+                <div>
+                  <label className="block text-sm font-bold text-brand-primary">
+                    {t('contactPage.form.phone')}
+                    <input
+                      {...register('phone')}
+                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                    />
+                  </label>
+                  {errors.phone && (
+                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {errors.phone.message}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-bold text-brand-primary">
-                  {t('contactPage.form.branch')}
-                  <select
-                    {...register('branchId')}
-                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                  >
-                    <option value="new-cairo">{t('contactPage.newCairo.name')}</option>
-                    <option value="maadi">{t('contactPage.maadi.name')}</option>
-                  </select>
-                </label>
+                <div>
+                  <label className="block text-sm font-bold text-brand-primary">
+                    {t('contactPage.form.branch')}
+                    <select
+                      {...register('branchId')}
+                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                    >
+                      <option value="new-cairo">{t('contactPage.newCairo.name')}</option>
+                      <option value="maadi">{t('contactPage.maadi.name')}</option>
+                    </select>
+                  </label>
+                  {errors.branchId && (
+                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {errors.branchId.message}
+                    </p>
+                  )}
+                </div>
 
-                <label className="block text-sm font-bold text-brand-primary">
-                  {t('contactPage.form.interest')}
-                  <select
-                    {...register('serviceInterest')}
-                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                  >
-                    {(categories.data || []).map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {lang === 'ar' ? category.nameAr : category.nameEn}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <div>
+                  <label className="block text-sm font-bold text-brand-primary">
+                    {t('contactPage.form.interest')}
+                    <select
+                      {...register('serviceInterest')}
+                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                    >
+                      {(categories.data || []).map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {lang === 'ar' ? category.nameAr : category.nameEn}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {errors.serviceInterest && (
+                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {errors.serviceInterest.message}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <label className="block text-sm font-bold text-brand-primary">
-                {t('contactPage.form.message')}
-                <textarea
-                  {...register('message')}
-                  className="mt-1.5 min-h-[130px] w-full rounded-input border border-brand-border bg-brand-page p-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                />
-              </label>
+              <div>
+                <label className="block text-sm font-bold text-brand-primary">
+                  {t('contactPage.form.message')}
+                  <textarea
+                    {...register('message')}
+                    className="mt-1.5 min-h-[130px] w-full rounded-input border border-brand-border bg-brand-page p-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                  />
+                </label>
+                {errors.message && (
+                  <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                    {errors.message.message}
+                  </p>
+                )}
+              </div>
 
-              <label className="absolute left-[-9999px] h-px w-px overflow-hidden">
+              <label aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
                 {t('contactPage.form.website')}
                 <input {...register('companyWebsite')} tabIndex={-1} autoComplete="off" />
               </label>

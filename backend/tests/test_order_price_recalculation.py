@@ -148,7 +148,7 @@ def test_checkout_aborts_on_inactive_catalog_item(client, catalog_products):
     )
 
     assert response.status_code == 400
-    assert "inactive" in response.json().get("error", "").lower()
+    assert "not available" in response.json().get("error", "").lower()
     assert Order.objects.count() == 0
 
 
@@ -177,5 +177,5 @@ def test_checkout_aborts_on_nonexistent_product_uuid(client):
     )
 
     assert response.status_code == 400
-    assert "not found" in response.json().get("error", "").lower()
+    assert "not available" in response.json().get("error", "").lower()
     assert Order.objects.count() == 0

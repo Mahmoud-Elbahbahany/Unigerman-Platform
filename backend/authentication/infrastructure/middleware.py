@@ -108,14 +108,9 @@ class StaffIPDefenseMiddleware:
                     logger.error("Invalid CIDR network in STAFF_IP_ALLOWLIST: %s", clean_entry)
 
     def _get_client_ip(self, request: HttpRequest) -> str:
-        # Prefer X-Real-IP set by trusted Nginx reverse proxy
-        x_real_ip = request.META.get("HTTP_X_REAL_IP")
-        if x_real_ip:
-            return x_real_ip.strip()
-        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-        if x_forwarded_for:
-            return x_forwarded_for.split(",")[0].strip()
-        return request.META.get("REMOTE_ADDR", "").strip()
+        from common.ip import get_client_ip
+
+        return get_client_ip(request)
 
     def _is_ip_allowed(self, ip_str: str) -> bool:
         if not ip_str:

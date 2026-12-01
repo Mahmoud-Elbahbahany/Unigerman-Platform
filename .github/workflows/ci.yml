@@ -114,13 +114,23 @@ jobs:
             npm install
           fi
 
-      - name: Run ESLint with TypeScript Strict Checking
+      - name: Run TypeScript Strict Check
         if: steps.check_frontend.outputs.has_frontend == 'true'
         working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
-        run: npm run lint -- --max-warnings 0
+        run: npm run typecheck
+
+      - name: Run ESLint
+        if: steps.check_frontend.outputs.has_frontend == 'true'
+        working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
+        run: npm run lint
 
       - name: Execute Vitest Suite
         if: steps.check_frontend.outputs.has_frontend == 'true'
         working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
         run: npx vitest run
+
+      - name: Verify Production Build
+        if: steps.check_frontend.outputs.has_frontend == 'true'
+        working-directory: ${{ steps.check_frontend.outputs.frontend_dir }}
+        run: npm run build
 

@@ -75,6 +75,14 @@ class RegisterStudentUseCase:
         if len(password_raw) < 12:
             raise InvalidCredentialsError("Password must be at least 12 characters long.")
 
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        try:
+            validate_password(password_raw)
+        except DjangoValidationError as exc:
+            raise InvalidCredentialsError(" ".join(exc.messages)) from exc
+
         if self.user_repo.email_exists(email_clean):
             raise EmailAlreadyRegisteredError(f"Email '{email_clean}' is already registered.")
 
@@ -121,7 +129,7 @@ class LoginStudentUseCase:
             raise AccountLockedError(retry_after_seconds=retry_after)
 
         user = authenticate(email=email_clean, password=password_raw)
-        if not user or not user.is_active:
+        if not user or not user.is_active or user.is_staff or user.is_superuser:
             self.rate_limiter.record_failure(email_clean)
             if client_ip:
                 self.rate_limiter.record_failure(client_ip)

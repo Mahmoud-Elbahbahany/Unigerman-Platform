@@ -189,12 +189,18 @@ def reconcile_pending_orders() -> dict[str, int]:
     )
 
     reconciled_count = 0
-    from orders.infrastructure.gateways.paymob import PaymobGateway
+    from orders.infrastructure.gateways.factory import PaymentGatewayFactory
 
-    gateway = PaymobGateway()
+    gateway = PaymentGatewayFactory.get_gateway()
 
     for order in candidates:
         if not order.payment_intention_id:
+            # Expire orphaned orders with no Paymob intention past the 30-min TTL (EGM M-09)
+            Order.objects.filter(
+                pk=order.pk,
+                status=Order.Status.PENDING_PAYMENT,
+                payment_intention_id__isnull=True,
+            ).update(status=Order.Status.EXPIRED)
             continue
 
         try:

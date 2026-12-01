@@ -2,12 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../../store/cartStore';
 import { useLanguage } from '../../hooks/useLanguage';
-import { Trash2, Plus, Minus, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Trash2, Plus, Minus } from 'lucide-react';
 import { formatEgpPrice, computeLineTotalEgp } from '../../utils/currency';
 
 export const CheckoutSummary: React.FC = () => {
   const { t } = useTranslation();
-  const { lang, isRtl } = useLanguage();
+  const { lang } = useLanguage();
   const { items, increment, decrement, removeItem, subtotalEgp, totalEgp } = useCart();
 
   if (items.length === 0) {
@@ -15,7 +15,7 @@ export const CheckoutSummary: React.FC = () => {
   }
 
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-xs">
+    <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
       <h2 className="text-lg font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">
         {t('checkout.orderSummary')}
       </h2>
@@ -53,8 +53,9 @@ export const CheckoutSummary: React.FC = () => {
                 <div className="inline-flex items-center border border-gray-200 rounded-lg bg-gray-50/60 p-0.5">
                   <button
                     type="button"
+                    disabled={item.quantity <= 1}
                     onClick={() => decrement(item.productId)}
-                    className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md text-gray-600 hover:bg-white hover:text-gray-900 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-500 cursor-pointer"
+                    className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md text-gray-600 hover:bg-white hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-500 cursor-pointer"
                     aria-label={`${t('cart.decreaseQuantity')} - ${title}`}
                   >
                     <Minus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -95,23 +96,6 @@ export const CheckoutSummary: React.FC = () => {
           <span className="text-primary-700" data-testid="cart-total">{formatEgpPrice(totalEgp, lang)}</span>
         </div>
       </div>
-
-      {/* Submission CTA */}
-      <button
-        type="button"
-        disabled
-        className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary-600 text-white font-semibold py-3 px-6 rounded-xl min-h-[44px] shadow-xs opacity-80 cursor-not-allowed"
-      >
-        <span>{t('checkout.submitOrder')}</span>
-        {isRtl ? (
-          <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-        ) : (
-          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-        )}
-      </button>
-      <p className="text-[11px] text-gray-400 text-center mt-2">
-        {lang === 'ar' ? 'بوابة الدفع الإلكتروني سيتم تفعيلها في الخطوة القادمة' : 'Payment gateway integration active in next step'}
-      </p>
     </div>
   );
 };

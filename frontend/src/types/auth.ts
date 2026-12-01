@@ -54,6 +54,7 @@ export const registerSchema = z.object({
     .string()
     .min(12, 'validation.password_min_12')
     .max(128, 'validation.password_too_long'),
+  phone: z.string().max(30).optional(),
 });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;

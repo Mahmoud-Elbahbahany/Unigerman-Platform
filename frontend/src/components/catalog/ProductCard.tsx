@@ -31,12 +31,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, category }) =
     <article className="group card-lift h-full bg-white rounded-card border border-brand-border shadow-card flex flex-col justify-between overflow-hidden">
       <div>
         {/* Card Media Header */}
-        <div className="relative aspect-16/9 bg-gray-100 overflow-hidden">
+        <div className="relative aspect-video bg-gray-100 overflow-hidden">
           {product.hasImage && !imageError ? (
             <img
               src={imageUrl}
               alt={title}
-              className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
+              className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
               loading="lazy"
               onError={() => setImageError(true)}
             />
@@ -51,7 +51,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, category }) =
 
           {categoryName && (
             <div className="absolute top-3 start-3">
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-xs text-primary-800 shadow-2xs">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-primary-800 shadow-sm">
                 {categoryName}
               </span>
             </div>

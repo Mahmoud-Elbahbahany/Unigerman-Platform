@@ -130,7 +130,7 @@ export const BillingStep: React.FC<BillingStepProps> = ({
           type="button"
           onClick={onSubmit}
           disabled={isSubmitting}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-medium rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-medium rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 cursor-pointer"
         >
           {isSubmitting ? (
             <>

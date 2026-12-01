@@ -22,7 +22,7 @@ export const RegisterModal: React.FC = () => {
     setApiError(null);
     setFormErrors({});
 
-    const result = registerSchema.safeParse({ email, password });
+    const result = registerSchema.safeParse({ email, password, phone: phone.trim() || undefined });
     if (!result.success) {
       const fieldErrors: { email?: string; password?: string } = {};
       for (const issue of result.error.issues) {
@@ -38,13 +38,15 @@ export const RegisterModal: React.FC = () => {
       await register({
         email: result.data.email,
         password: result.data.password,
+        ...(result.data.phone ? { phone: result.data.phone } : {}),
       });
       closeRegister();
-    } catch (err: any) {
-      if (err.status === 409) {
+    } catch (err: unknown) {
+      const apiErr = err as { status?: number; message?: string };
+      if (apiErr.status === 409) {
         setApiError(t('validation.email_already_exists'));
       } else {
-        setApiError(err.message || t('common.error'));
+        setApiError(apiErr.message || t('common.error'));
       }
     } finally {
       setIsSubmitting(false);
@@ -53,7 +55,7 @@ export const RegisterModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="register-modal-title"
@@ -157,7 +159,7 @@ export const RegisterModal: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[44px] mt-2"
+            className="w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[44px] mt-2"
           >
             {isSubmitting ? t('common.loading') : t('auth.register')}
           </button>

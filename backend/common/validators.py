@@ -55,18 +55,32 @@ def validate_document_bytes(file_bytes: bytes, filename: str = "") -> str:
             f"File size exceeds maximum limit of 5 MB ({file_size} bytes provided)."
         )
 
-    # Check for disallowed masquerading payload patterns
-    header_preview = file_bytes[:1024].lower()
+    mime_type = detect_mime_from_bytes(file_bytes)
+    if mime_type:
+        if mime_type in ("image/jpeg", "image/png"):
+            import io
+
+            try:
+                from PIL import Image, UnidentifiedImageError
+            except ImportError:
+                Image = None
+                UnidentifiedImageError = Exception
+
+            if Image is not None:
+                Image.MAX_IMAGE_PIXELS = 25_000_000
+                try:
+                    with Image.open(io.BytesIO(file_bytes)) as img:
+                        img.verify()
+                except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as exc:
+                    raise ValidationError("Invalid or corrupted image file.") from exc
+        return mime_type
+
+    # Reject disallowed masquerading formats at offset 0 (after stripping whitespace for text)
+    stripped_head = file_bytes[:1024].lstrip().lower()
     for pattern in DISALLOWED_PATTERNS:
-        if pattern.lower() in header_preview:
+        if stripped_head.startswith(pattern.lower()) or file_bytes.startswith(pattern):
             raise ValidationError(
                 "Disallowed file format detected (SVG, HTML, script, or executable)."
             )
 
-    mime_type = detect_mime_from_bytes(file_bytes)
-    if not mime_type:
-        raise ValidationError(
-            "Unsupported file format. Only JPEG, PNG, and PDF files are accepted."
-        )
-
-    return mime_type
+    raise ValidationError("Unsupported file format. Only JPEG, PNG, and PDF files are accepted.")

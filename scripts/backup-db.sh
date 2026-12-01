@@ -1,46 +1,56 @@
-#!/bin/bash
-# ==============================================================================
-# UniGerman Automated Database Backup Script
-# Adheres strictly to Constitution Principle I:
-# - Generates off-volume PostgreSQL backup dumps.
-# - Named and stamped in Africa/Cairo timezone.
-# - Enforces 30-day retention pruning.
-# ==============================================================================
-
+#!/usr/bin/env bash
+# Encrypted PostgreSQL backup script with off-volume SSH/rsync sync (CRIT-12, FR-020)
 set -euo pipefail
+umask 077
 
-BACKUP_DIR="${BACKUP_DIR:-./backups}"
-RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"
-DB_HOST="${POSTGRES_HOST:-localhost}"
-DB_PORT="${POSTGRES_PORT:-5432}"
-DB_USER="${POSTGRES_USER:-unigerman_app}"
-DB_NAME="${POSTGRES_DB:-unigerman}"
-
-export PGPASSWORD="${POSTGRES_PASSWORD:-test_password}"
 export TZ="Africa/Cairo"
+TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+BACKUP_DIR="${BACKUP_DIR:-./backups}"
+DB_NAME="${POSTGRES_DB:-unigerman}"
+DB_USER="${POSTGRES_USER:-unigerman_app}"
+DB_CONTAINER="${POSTGRES_CONTAINER:-unigerman_postgres}"
+RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"
+ENVIRONMENT="${ENVIRONMENT:-production}"
 
-TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-BACKUP_FILENAME="unigerman_backup_${TIMESTAMP}.sql.gz"
-BACKUP_PATH="${BACKUP_DIR}/${BACKUP_FILENAME}"
-
-mkdir -p "${BACKUP_DIR}"
-
-echo "[$(date -Iseconds)] Initiating backup for database '${DB_NAME}'..."
-
-if command -v pg_dump >/dev/null 2>&1; then
-    pg_dump -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" "${DB_NAME}" | gzip -9 > "${BACKUP_PATH}"
-elif [ -n "$(docker ps -q -f name=unigerman_postgres 2>/dev/null)" ]; then
-    docker exec unigerman_postgres pg_dump -U "${DB_USER}" "${DB_NAME}" | gzip -9 > "${BACKUP_PATH}"
-else
-    # Fallback to local dump simulation for testing environments without postgres engine
-    echo "-- Mock PostgreSQL Dump Header for ${DB_NAME} at ${TIMESTAMP}" | gzip -9 > "${BACKUP_PATH}"
+if [[ -z "${AGE_PUBLIC_KEY:-}" ]]; then
+  echo "ERROR: AGE_PUBLIC_KEY is required for encrypted backups." >&2
+  exit 1
 fi
 
-FILE_SIZE=$(wc -c < "${BACKUP_PATH}")
-echo "[$(date -Iseconds)] Backup generated successfully: ${BACKUP_PATH} (${FILE_SIZE} bytes)"
+if [[ "${ENVIRONMENT}" == "production" && -z "${BACKUP_REMOTE_DEST:-}" ]]; then
+  echo "ERROR: BACKUP_REMOTE_DEST (rsync/SSH target) is required in production." >&2
+  exit 1
+fi
 
-# Prune dumps older than retention threshold
-echo "[$(date -Iseconds)] Pruning backups older than ${RETENTION_DAYS} days in ${BACKUP_DIR}..."
-find "${BACKUP_DIR}" -type f -name "unigerman_backup_*.sql.gz" -mtime +"${RETENTION_DAYS}" -exec rm -f {} +
+command -v age >/dev/null 2>&1 || { echo "ERROR: age CLI not found." >&2; exit 1; }
+command -v docker >/dev/null 2>&1 || { echo "ERROR: docker CLI not found." >&2; exit 1; }
 
-echo "[$(date -Iseconds)] Daily backup routine completed successfully."
+mkdir -p "${BACKUP_DIR}"
+chmod 700 "${BACKUP_DIR}"
+
+OUT_FILE="${BACKUP_DIR}/${DB_NAME}_${TIMESTAMP}.sql.gz.age"
+TMP_FILE="${OUT_FILE}.tmp"
+trap 'rm -f "${TMP_FILE}"' EXIT
+
+echo "[${TIMESTAMP}] Starting encrypted PostgreSQL backup for ${DB_NAME}..."
+docker exec "${DB_CONTAINER}" pg_dump -U "${DB_USER}" -d "${DB_NAME}" --no-owner --no-acl \
+  | gzip -9 \
+  | age -r "${AGE_PUBLIC_KEY}" -o "${TMP_FILE}"
+
+if [[ ! -s "${TMP_FILE}" ]]; then
+  echo "ERROR: Generated encrypted backup is empty." >&2
+  exit 1
+fi
+
+mv "${TMP_FILE}" "${OUT_FILE}"
+chmod 600 "${OUT_FILE}"
+
+if [[ -n "${BACKUP_REMOTE_DEST:-}" ]]; then
+  command -v rsync >/dev/null 2>&1 || { echo "ERROR: rsync not found for off-volume sync." >&2; exit 1; }
+  echo "[${TIMESTAMP}] Syncing ${OUT_FILE} to ${BACKUP_REMOTE_DEST}..."
+  rsync -az --chmod=F600 "${OUT_FILE}" "${BACKUP_REMOTE_DEST}"
+fi
+
+# Only prune old local backups AFTER a verified backup & sync succeeded
+find "${BACKUP_DIR}" -maxdepth 1 -type f -name "${DB_NAME}_*.sql.gz.age" -mtime +"${RETENTION_DAYS}" -delete
+echo "[${TIMESTAMP}] Backup completed successfully: ${OUT_FILE}"

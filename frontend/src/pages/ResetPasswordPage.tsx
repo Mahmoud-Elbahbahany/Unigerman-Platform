@@ -140,7 +140,7 @@ export const ResetPasswordPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting || !token}
-              className="w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[44px] mt-2"
+              className="w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[44px] mt-2"
             >
               {isSubmitting ? t('common.loading') : t('auth.saveNewPassword')}
             </button>

@@ -50,7 +50,7 @@ export const TrustStrip: React.FC = () => {
             const Icon = item.icon;
             return (
               <Card3D key={item.title} className="h-full">
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-brand-border/70 bg-brand-page p-6 shadow-xs transition-colors hover:border-brand-accent/30 sm:p-7">
+                <div className="flex h-full flex-col justify-between rounded-3xl border border-brand-border/70 bg-brand-page p-6 shadow-sm transition-colors hover:border-brand-accent/30 sm:p-7">
                   <div>
                     <div className="mb-5 flex items-center justify-between">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-purple-soft font-bold text-brand-primary">

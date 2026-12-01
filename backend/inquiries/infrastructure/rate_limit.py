@@ -7,13 +7,9 @@ LIMIT = 3
 
 
 def client_address(request) -> str:
-    real_ip = request.META.get("HTTP_X_REAL_IP", "").split(",")[0].strip()
-    if real_ip:
-        return real_ip
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "unknown")
+    from common.ip import get_client_ip
+
+    return get_client_ip(request)
 
 
 def too_many(address: str) -> bool:

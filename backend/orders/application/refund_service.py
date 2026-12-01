@@ -45,12 +45,15 @@ class OrderRefundService:
         - Allowed only from Pending_Payment.
         - Paid orders cannot be cancelled (must be refunded).
         """
-        try:
-            OrderStateMachine.validate_transition(order.status, OrderStatus.CANCELLED)
-        except ValueError as e:
-            raise ValidationError(f"Cannot cancel order with status '{order.status}'. {e}") from e
-
         with transaction.atomic():
+            order = Order.objects.select_for_update().get(pk=order.pk)
+            try:
+                OrderStateMachine.validate_transition(order.status, OrderStatus.CANCELLED)
+            except ValueError as e:
+                raise ValidationError(
+                    f"Cannot cancel order with status '{order.status}'. {e}"
+                ) from e
+
             old_status = order.status
             order.status = "Cancelled"
             order.save(update_fields=["status"])
@@ -91,18 +94,21 @@ class OrderRefundService:
         - Only one OrderRefundRecord per order.
         - No external Paymob API calls are made (platform ledger adjustment only).
         """
-        try:
-            OrderStateMachine.validate_transition(order.status, OrderStatus.REFUNDED)
-        except ValueError as e:
-            raise ValidationError(f"Cannot refund order with status '{order.status}'. {e}") from e
-
         if not reason or len(reason.strip()) < 5:
             raise ValidationError("Mandatory refund reason must be at least 5 characters long.")
 
-        if hasattr(order, "refund_record") and order.refund_record:
-            raise ValidationError("Order has already been refunded.")
-
         with transaction.atomic():
+            order = Order.objects.select_for_update().get(pk=order.pk)
+            try:
+                OrderStateMachine.validate_transition(order.status, OrderStatus.REFUNDED)
+            except ValueError as e:
+                raise ValidationError(
+                    f"Cannot refund order with status '{order.status}'. {e}"
+                ) from e
+
+            if OrderRefundRecord.objects.filter(order=order).exists():
+                raise ValidationError("Order has already been refunded.")
+
             # Create refund ledger record
             refund_record = OrderRefundRecord.objects.create(
                 order=order,

@@ -138,7 +138,7 @@ export const PlacementModal: React.FC<Props> = ({ open, onClose }) => {
       }}
     >
       <div
-        className="fixed inset-0 bg-brand-deep/70 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-brand-deep/70 backdrop-blur-sm transition-opacity"
         onClick={close}
         aria-hidden="true"
       />
@@ -263,7 +263,7 @@ export const PlacementModal: React.FC<Props> = ({ open, onClose }) => {
                   </p>
                 </div>
 
-                <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-brand-border bg-white p-4 shadow-xs sm:flex-row sm:items-center">
+                <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-brand-border bg-white p-4 shadow-sm sm:flex-row sm:items-center">
                   <div>
                     <span className="text-[10px] font-bold uppercase text-brand-muted">
                       {isRtl ? 'المسار المقترح' : 'Recommended Track'}

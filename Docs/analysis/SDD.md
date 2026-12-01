@@ -536,3 +536,12 @@ volumes:
 | :---: | :---: | :--- | :--- |
 | **1.0** | 2026-11-23 | AI Lead Software Architect | Initial SDD draft. |
 | **2.0** | 2026-11-23 | AI Lead Software Architect | Architectural overhaul adhering to Product Tech Stack Specification: React 19.3 + Vite SPA (Tailwind CSS, TanStack Query), Django 6.1 DRF, PostgreSQL 16 with PgBouncer, Celery workers, Redis, NUMERIC(10, 2) money, bytea file uploads, and TOTP 2FA. |
+
+---
+
+## Remediation Convergence Addendum (2026-12-01 — `011-audit-remediation-convergence`)
+
+- **Backend Topology (7 Services)**: `celery_beat` is isolated into a dedicated 7th backend Docker Compose container alongside `nginx`, `django`, `celery_worker`, `pgbouncer` (`scram-sha-256`, `DISABLE_SERVER_SIDE_CURSORS: True`, `prepare_threshold: None`), `postgres`, and `redis` (`--requirepass`, `--maxmemory 256mb`).
+- **Governance (`Constitution v2.2.0`)**: Guest checkout & payment are permitted without an account using a tab-scoped `sessionStorage` `X-Guest-Order-Token` header and uniform `404` masking; accounts, document uploads, and post-purchase actions remain sign-in only.
+- **Dedicated Institutional Leads**: `POST /api/v1/leads/` backed by `InstitutionalLeadEntity` (`inquiries/domain/entities.py`), `SubmitInstitutionalLeadUseCase` (`inquiries/application/submit_lead.py`), and `InstitutionalLead` ORM model (`inquiries/migrations/0003_institutionallead.py`).
+- **Observability & DR**: Unified `ContextVar` correlation middleware (`request_id`, `client_ip`, `actor_id` in `common/middleware.py`), root JSON + DB error logging, and `age`-encrypted SSH/rsync DR backup/restore scripts.

@@ -22,7 +22,7 @@ export const Globe: React.FC<GlobeProps> = ({ className = '', size = 240 }) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let ctx: CanvasRenderingContext2D | null = null;
+    let ctx: CanvasRenderingContext2D | null;
     try {
       ctx = canvas.getContext('2d');
     } catch {
@@ -427,7 +427,7 @@ export const Globe: React.FC<GlobeProps> = ({ className = '', size = 240 }) => {
         aria-label="Interactive Academic Connection Globe (Cairo to German Universities)"
       />
       <div className="pointer-events-none absolute inset-x-0 -bottom-3 text-center">
-        <span className="inline-block rounded-full border border-white/15 bg-[#0E061A]/90 px-3 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white/90 shadow-xs backdrop-blur-md">
+        <span className="inline-block rounded-full border border-white/15 bg-[#0E061A]/90 px-3 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white/90 shadow-sm backdrop-blur-md">
           Cairo • Germany Academic Bridge
         </span>
       </div>

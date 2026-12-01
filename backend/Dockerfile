@@ -20,7 +20,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 COPY . /app/
-RUN chown -R appuser:appuser /app
+RUN DJANGO_DEBUG=True DJANGO_SECRET_KEY=build-only-collectstatic-key \
+    python manage.py collectstatic --noinput && \
+    chown -R appuser:appuser /app
 
 USER appuser
 

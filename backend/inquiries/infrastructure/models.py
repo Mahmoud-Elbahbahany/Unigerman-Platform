@@ -30,9 +30,40 @@ class Inquiry(models.Model):
         db_table = "inquiries"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["status", "-created_at"]),
-            models.Index(fields=["branch_id", "status", "-created_at"]),
+            models.Index(fields=["status", "-created_at"], name="inquiries_status_created_idx"),
+            models.Index(
+                fields=["branch_id", "status", "-created_at"],
+                name="inquiries_branch_status_idx",
+            ),
         ]
 
     def __str__(self) -> str:
         return f"{self.branch_id} {self.email}"
+
+
+class InstitutionalLead(models.Model):
+    """Institutional partnership lead submitted via POST /api/v1/leads/ (CRIT-07, FR-023)."""
+
+    class Locale(models.TextChoices):
+        EN = "en", "English"
+        AR = "ar", "Arabic"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(max_length=64, default="institutional-partnership")
+    institution = models.CharField(max_length=255)
+    role = models.CharField(max_length=150)
+    audience = models.CharField(max_length=150)
+    intent = models.TextField(max_length=2000)
+    locale = models.CharField(max_length=5, choices=Locale.choices, default=Locale.EN)
+    client_ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "institutional_leads"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["-created_at"], name="idx_inst_lead_created_at"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.institution} ({self.role})"

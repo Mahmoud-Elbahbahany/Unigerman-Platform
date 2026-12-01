@@ -77,7 +77,7 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           <div className="flex flex-col items-start text-start lg:col-span-6">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-accent/40 bg-brand-accent/20 px-3.5 py-1.5 text-xs font-bold tracking-wide text-brand-accent-soft backdrop-blur-xs">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-accent/40 bg-brand-accent/20 px-3.5 py-1.5 text-xs font-bold tracking-wide text-brand-accent-soft backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('hero.eyebrow')}</span>
             </p>
@@ -139,7 +139,7 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
               </Link>
               <button
                 type="button"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-button border border-white/25 bg-white/10 px-6 text-base font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-button border border-white/25 bg-white/10 px-6 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
                 onClick={() => setOpen(true)}
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
@@ -175,7 +175,7 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/30 to-transparent" />
 
-                <div className="absolute start-5 top-5 flex items-center gap-2 rounded-xl border border-white/20 bg-brand-deep/85 px-3 py-1.5 shadow-xs backdrop-blur-md">
+                <div className="absolute start-5 top-5 flex items-center gap-2 rounded-xl border border-white/20 bg-brand-deep/85 px-3 py-1.5 shadow-sm backdrop-blur-md">
                   <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
                   <span className="text-[11px] font-bold text-white">
                     {isRtl ? 'دفعات القاهرة والأونلاين مفتوحة للتسجيل' : 'Live Online & Cairo Cohorts Enrolling'}

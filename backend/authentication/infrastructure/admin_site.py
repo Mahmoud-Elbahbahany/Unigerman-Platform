@@ -42,7 +42,10 @@ class StaffOTPAdminSite(OTPAdminSite):
         self.totp_service = TOTPService(rate_limiter=self.rate_limiter)
 
     def has_permission(self, request: HttpRequest) -> bool:
-        """User must be active and staff, and verified with TOTP if configured."""
+        """User must be active and staff, and verified with TOTP if configured.
+
+        Unconfirmed staff are permitted ONLY on ``totp_setup`` and ``logout``.
+        """
         user = getattr(request, "user", None)
         if not user or not user.is_active or not (user.is_staff or user.is_superuser):
             return False
@@ -52,8 +55,29 @@ class StaffOTPAdminSite(OTPAdminSite):
         if has_confirmed_device:
             return request.user.is_verified()
 
-        # If no confirmed device, permission is temporarily granted to reach totp_setup
-        return True
+        # Unconfirmed staff may only access totp_setup or logout
+        resolver_match = getattr(request, "resolver_match", None)
+        return bool(resolver_match and resolver_match.url_name in {"totp_setup", "logout"})
+
+    def admin_view(self, view, cacheable=False):
+        """Redirect authenticated but unconfirmed staff to totp_setup on non-exempt views."""
+        inner = super().admin_view(view, cacheable=cacheable)
+
+        def wrapper(request, *args, **kwargs):
+            user = getattr(request, "user", None)
+            if (
+                user
+                and user.is_authenticated
+                and user.is_active
+                and (user.is_staff or user.is_superuser)
+                and not TOTPDevice.objects.filter(user=user, confirmed=True).exists()
+            ):
+                resolver_match = getattr(request, "resolver_match", None)
+                if not resolver_match or resolver_match.url_name not in {"totp_setup", "logout"}:
+                    return HttpResponseRedirect(reverse(f"{self.name}:totp_setup"))
+            return inner(request, *args, **kwargs)
+
+        return wrapper
 
     def get_urls(self):
         urls = super().get_urls()
@@ -63,13 +87,9 @@ class StaffOTPAdminSite(OTPAdminSite):
         return custom_urls + urls
 
     def _get_client_ip(self, request: HttpRequest) -> str:
-        x_real_ip = request.META.get("HTTP_X_REAL_IP")
-        if x_real_ip:
-            return x_real_ip.strip()
-        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-        if x_forwarded_for:
-            return x_forwarded_for.split(",")[0].strip()
-        return request.META.get("REMOTE_ADDR", "").strip()
+        from common.ip import get_client_ip
+
+        return get_client_ip(request)
 
     def _log_security_event(self, event: str, level: str, **kwargs):
         """Structured JSON logging omitting secrets, tokens, and passwords."""
@@ -161,7 +181,17 @@ class StaffOTPAdminSite(OTPAdminSite):
                         account=email,
                         client_ip=client_ip,
                     )
-                    redirect_to = request.GET.get("next", reverse(f"{self.name}:index"))
+                    from django.utils.http import url_has_allowed_host_and_scheme
+
+                    raw_next = request.GET.get("next", "")
+                    if raw_next and url_has_allowed_host_and_scheme(
+                        url=raw_next,
+                        allowed_hosts={request.get_host()},
+                        require_https=request.is_secure(),
+                    ):
+                        redirect_to = raw_next
+                    else:
+                        redirect_to = reverse(f"{self.name}:index")
                     return HttpResponseRedirect(redirect_to)
                 else:
                     # Failed TOTP token

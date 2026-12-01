@@ -191,8 +191,7 @@ def test_checkout_rejects_inactive_product(client, valid_checkout_payload, inact
 
 def test_checkout_keeps_known_validation_messages():
     assert (
-        checkout_error_message(ValidationError("Cart cannot be empty."))
-        == "Cart cannot be empty."
+        checkout_error_message(ValidationError("Cart cannot be empty.")) == "Cart cannot be empty."
     )
     assert checkout_error_message(ValidationError("Product 123 internal")) == "Validation failed."
 

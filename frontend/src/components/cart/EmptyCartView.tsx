@@ -18,9 +18,9 @@ export const EmptyCartView: React.FC<EmptyCartViewProps> = ({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center text-center p-8 sm:p-12 bg-white rounded-2xl border border-gray-100 shadow-xs max-w-md mx-auto ${className}`}
+      className={`flex flex-col items-center justify-center text-center p-8 sm:p-12 bg-white rounded-2xl border border-gray-100 shadow-sm max-w-md mx-auto ${className}`}
     >
-      <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mb-5 shadow-xs">
+      <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mb-5 shadow-sm">
         <ShoppingBag className="w-8 h-8" aria-hidden="true" />
       </div>
 
@@ -35,7 +35,7 @@ export const EmptyCartView: React.FC<EmptyCartViewProps> = ({
       <Link
         to={`/${lang}/courses`}
         onClick={onBrowseClick}
-        className="inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl min-h-[44px] min-w-[44px] shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl min-h-[44px] min-w-[44px] shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
       >
         <span>{t('cart.browseCatalog')}</span>
         {isRtl ? (

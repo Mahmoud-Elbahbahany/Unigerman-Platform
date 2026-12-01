@@ -4,6 +4,6 @@ export const FormField: React.FC<{ label: string; error?: string; children: Reac
   <label className="block space-y-1 text-sm">
     <span className="font-medium">{label}</span>
     {children}
-    {error ? <span className="text-brand-danger">{error}</span> : null}
+    {error ? <span className="text-brand-error">{error}</span> : null}
   </label>
 );
