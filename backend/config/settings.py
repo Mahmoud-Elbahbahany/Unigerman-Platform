@@ -8,6 +8,12 @@ from pathlib import Path
 
 import environ
 
+from config.secret_guard import (
+    INSECURE_DEFAULT_SECRET_KEY,
+    reject_insecure_production_secret,
+    running_under_test_runner,
+)
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -18,18 +24,16 @@ env_file = BASE_DIR.parent / ".env"
 if env_file.exists():
     environ.Env.read_env(str(env_file))
 
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = env("DJANGO_SECRET_KEY", default=INSECURE_DEFAULT_SECRET_KEY)
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
-
-# SECURITY WARNING: keep the secret key used in production secret!
-_DEV_SECRET_FALLBACK = "django-insecure-dev-fallback-key-3.15-unigerman-local-only"
-SECRET_KEY = env("DJANGO_SECRET_KEY", default=_DEV_SECRET_FALLBACK)
-if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_SECRET_FALLBACK):
-    from django.core.exceptions import ImproperlyConfigured
-
-    raise ImproperlyConfigured(
-        "DJANGO_SECRET_KEY must be set to a strong value when DEBUG is False."
-    )
+reject_insecure_production_secret(
+    debug=DEBUG,
+    secret_key=SECRET_KEY,
+    testing=running_under_test_runner(sys.argv),
+)
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",

@@ -69,6 +69,7 @@ from authentication.infrastructure.serializers import (
     UserResponseSerializer,
     VerifyEmailRequestSerializer,
 )
+from common.content_disposition import content_disposition
 
 logger = logging.getLogger("authentication.views")
 
@@ -477,10 +478,8 @@ class DocumentDetailView(APIView):
             )
             response = HttpResponse(file_bytes, content_type=mime_type)
             disposition = request.query_params.get("disposition", "attachment")
-            if disposition == "inline":
-                response["Content-Disposition"] = f'inline; filename="{filename}"'
-            else:
-                response["Content-Disposition"] = f'attachment; filename="{filename}"'
+            kind = "inline" if disposition == "inline" else "attachment"
+            response["Content-Disposition"] = content_disposition(kind, filename)
             response["Cache-Control"] = "private, no-store"
             return response
         except DocumentAccessDeniedError as e:
@@ -510,12 +509,8 @@ class DocumentPreviewView(APIView):
             filename, mime_type, file_bytes = use_case.execute(
                 document_id=document_id, user_id=request.user.id
             )
-            import os
-            import re
-
-            safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(filename or "document"))
             response = HttpResponse(file_bytes, content_type=mime_type)
-            response["Content-Disposition"] = f'inline; filename="{safe_name}"'
+            response["Content-Disposition"] = content_disposition("inline", filename)
             response["Cache-Control"] = "private, no-store"
             response["X-Frame-Options"] = "SAMEORIGIN"
             response["X-Content-Type-Options"] = "nosniff"

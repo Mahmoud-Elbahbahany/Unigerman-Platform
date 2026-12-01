@@ -10,9 +10,11 @@ from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 
 from catalog.models import Category, Product
 from orders.infrastructure.models import Order
+from orders.infrastructure.views import checkout_error_message
 
 User = get_user_model()
 
@@ -183,6 +185,15 @@ def test_checkout_rejects_inactive_product(client, valid_checkout_payload, inact
         content_type="application/json",
     )
     assert response.status_code == 400
+    assert inactive_product.title_en not in response.json()["error"]
+    assert str(inactive_product.id) not in response.json()["error"]
+
+
+def test_checkout_keeps_known_validation_messages():
+    assert (
+        checkout_error_message(ValidationError("Cart cannot be empty.")) == "Cart cannot be empty."
+    )
+    assert checkout_error_message(ValidationError("Product 123 internal")) == "Validation failed."
 
 
 @pytest.mark.django_db
@@ -233,3 +244,7 @@ def test_order_payment_retry_endpoint(client, valid_checkout_payload):
     # 3. Retry without token fails 401
     unauth_resp = client.post(f"/api/v1/orders/{order_number}/pay/")
     assert unauth_resp.status_code == 401
+
+    # 4. A token in the query string is rejected
+    query_resp = client.post(f"/api/v1/orders/{order_number}/pay/?token={guest_token}")
+    assert query_resp.status_code == 400

@@ -14,9 +14,19 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from common.content_disposition import content_disposition
 from common.models import DocumentVaultRecord
 
 User = get_user_model()
+
+
+def test_content_disposition_keeps_arabic_names_and_blocks_newlines():
+    header = content_disposition("attachment", "جواز_سفر.pdf")
+    assert "\n" not in header
+    assert "filename*=UTF-8''" in header
+    assert "%D8%AC" in header
+    injected = content_disposition("attachment", 'evil"\r\nSet-Cookie: a=b.pdf')
+    assert "\r" not in injected and "\n" not in injected
 
 
 @pytest.fixture
@@ -216,6 +226,7 @@ class TestDocumentVault:
         assert response.status_code == status.HTTP_200_OK
         assert response.headers["Content-Type"] == "image/png"
         assert "attachment" in response.headers["Content-Disposition"]
+        assert "\n" not in response.headers["Content-Disposition"]
         assert response.headers["Cache-Control"] == "private, no-store"
         assert response.content == valid_png
 
@@ -286,3 +297,20 @@ class TestDocumentVault:
             api_client.delete(f"/api/v1/documents/{record.id}/").status_code
             == status.HTTP_404_NOT_FOUND
         )
+
+    def test_download_filename_cannot_inject_headers(self, api_client, verified_student):
+        api_client.force_login(verified_student)
+        record = DocumentVaultRecord.objects.create(
+            user_id=verified_student.id,
+            document_type="passport",
+            filename='scan"\r\nSet-Cookie: a=b.pdf',
+            mime_type="application/pdf",
+            file_size_bytes=8,
+            file_data=b"%PDF-1.4",
+        )
+        response = api_client.get(f"/api/v1/documents/{record.id}/")
+        header = response.headers["Content-Disposition"]
+        assert header.count("\n") == 0
+        assert "\r" not in header
+        assert "Set-Cookie" not in response.headers
+        assert "filename*=UTF-8''" in header or "scan" in header

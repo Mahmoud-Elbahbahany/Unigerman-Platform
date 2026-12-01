@@ -181,6 +181,25 @@ class TestDocumentVaultStreaming:
         streamed_content = b"".join(response.streaming_content)
         assert streamed_content == bytes(student_document.file_data)
 
+    def test_download_filename_cannot_inject_headers(self, staff_client, student_user):
+        sample = b"%PDF-1.4"
+        doc = DocumentVaultRecord.objects.create(
+            user=student_user,
+            student_id=str(student_user.id),
+            document_type="passport",
+            filename='scan"\r\nSet-Cookie: a=b.pdf',
+            mime_type="application/pdf",
+            file_size_bytes=len(sample),
+            file_data=sample,
+        )
+        download_url = f"{self.admin_prefix}common/documentvaultrecord/{doc.id}/download/"
+        response = staff_client.get(
+            download_url, HTTP_X_REAL_IP="127.0.0.1", REMOTE_ADDR="127.0.0.1"
+        )
+        header = response.headers["Content-Disposition"]
+        assert "\r" not in header and "\n" not in header
+        assert "Set-Cookie" not in response.headers
+
     def test_non_existent_document_returns_404(self, staff_client):
         """Requesting a non-existent document ID returns HTTP 404."""
         random_id = uuid.uuid4()
