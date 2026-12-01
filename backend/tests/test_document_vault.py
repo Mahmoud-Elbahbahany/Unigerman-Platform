@@ -14,9 +14,19 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from common.content_disposition import content_disposition
 from common.models import DocumentVaultRecord
 
 User = get_user_model()
+
+
+def test_content_disposition_keeps_arabic_names_and_blocks_newlines():
+    header = content_disposition("attachment", "جواز_سفر.pdf")
+    assert "\n" not in header
+    assert "filename*=UTF-8''" in header
+    assert "%D8%AC" in header
+    injected = content_disposition("attachment", 'evil"\r\nSet-Cookie: a=b.pdf')
+    assert "\r" not in injected and "\n" not in injected
 
 
 @pytest.fixture
@@ -303,3 +313,4 @@ class TestDocumentVault:
         assert header.count("\n") == 0
         assert "\r" not in header
         assert "Set-Cookie" not in response.headers
+        assert "filename*=UTF-8''" in header or "scan" in header

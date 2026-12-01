@@ -36,6 +36,23 @@ from orders.infrastructure.serializers import (
 
 logger = logging.getLogger(__name__)
 
+_SAFE_CHECKOUT_ERRORS = frozenset(
+    {
+        "You must affirmatively agree to the terms and refund policy.",
+        "Only Egypt is supported as billing country.",
+        "Cart cannot be empty.",
+        "Quantity must be between 1 and 10.",
+    }
+)
+
+
+def checkout_error_message(exc: ValidationError) -> str:
+    """Return a known checkout rule, or a generic message for anything else."""
+    for message in getattr(exc, "messages", []) or [str(exc)]:
+        if message in _SAFE_CHECKOUT_ERRORS:
+            return message
+    return "Validation failed."
+
 
 def _guest_order_token(request):
     """Read the guest token from the header only.
@@ -98,9 +115,9 @@ class CheckoutView(APIView):
                 {"error": "One or more products are not available."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        except ValidationError:
+        except ValidationError as exc:
             return Response(
-                {"error": "Validation failed."},
+                {"error": checkout_error_message(exc)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except OrderNumberCollisionExhaustedError as exc:
@@ -310,7 +327,13 @@ class PaymobWebhookView(APIView):
                 {"error": "Webhook payload created_at is not a valid timestamp."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if datetime.now(UTC) - parsed_time > timedelta(hours=24):
+        now = datetime.now(UTC)
+        if parsed_time - now > timedelta(minutes=5):
+            return Response(
+                {"error": "Webhook payload created_at is in the future."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if now - parsed_time > timedelta(hours=24):
             return Response(
                 {"error": "Webhook payload expired (> 24 hours old)."},
                 status=status.HTTP_400_BAD_REQUEST,

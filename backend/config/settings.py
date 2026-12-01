@@ -8,7 +8,11 @@ from pathlib import Path
 
 import environ
 
-from config.secret_guard import INSECURE_DEFAULT_SECRET_KEY, reject_insecure_production_secret
+from config.secret_guard import (
+    INSECURE_DEFAULT_SECRET_KEY,
+    reject_insecure_production_secret,
+    running_under_test_runner,
+)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,7 +32,7 @@ DEBUG = env.bool("DJANGO_DEBUG", default=False)
 reject_insecure_production_secret(
     debug=DEBUG,
     secret_key=SECRET_KEY,
-    testing="pytest" in sys.modules,
+    testing=running_under_test_runner(sys.argv),
 )
 
 ALLOWED_HOSTS = env.list(

@@ -168,6 +168,19 @@ def test_webhook_unparseable_created_at_rejected_400(client, valid_webhook_obj, 
     assert "created_at" in response.json()["error"]
 
 
+def test_webhook_future_created_at_rejected_400(client, valid_webhook_obj, settings):
+    valid_webhook_obj["created_at"] = (datetime.now(UTC) + timedelta(hours=2)).isoformat()
+    secret = settings.PAYMOB_HMAC_SECRET
+    valid_sig = compute_paymob_hmac(valid_webhook_obj, secret)
+    response = client.post(
+        f"/api/v1/webhooks/paymob/?hmac={valid_sig}",
+        data={"obj": valid_webhook_obj},
+        content_type="application/json",
+    )
+    assert response.status_code == 400
+    assert "future" in response.json()["error"].lower()
+
+
 def test_webhook_expired_payload_rejected_400(client, valid_webhook_obj, settings):
     """Webhook callback with timestamp older than 24 hours must be rejected with HTTP 400."""
     expired_time = (datetime.now(UTC) - timedelta(hours=25)).isoformat()
