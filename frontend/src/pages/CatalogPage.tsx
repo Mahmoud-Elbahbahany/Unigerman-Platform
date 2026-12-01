@@ -120,12 +120,18 @@ export const CatalogPage: React.FC = () => {
             error={error}
             onRetry={refetch}
             isEmpty={filteredProducts.length === 0}
-            onEmptyAction={() => setSelectedCategoryId(null)}
+            onEmptyAction={() => {
+              setSelectedCategoryId(null);
+              setSearchParams({});
+            }}
           >
             <ProductGrid
               products={filteredProducts}
               categories={categories}
-              onResetFilter={() => setSelectedCategoryId(null)}
+              onResetFilter={() => {
+                setSelectedCategoryId(null);
+                setSearchParams({});
+              }}
             />
           </AsyncStateBoundary>
         </section>

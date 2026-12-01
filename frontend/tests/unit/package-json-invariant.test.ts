@@ -8,7 +8,6 @@ const LOCKED = {
     '@fontsource/cairo',
     '@fontsource/inter',
     '@hookform/resolvers',
-    '@sentry/react',
     '@tanstack/react-query',
     'clsx',
     'framer-motion',

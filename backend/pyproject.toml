@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["core", "config", "common", "orders", "catalog", "authentication"]
+packages = ["config", "common", "orders", "catalog", "authentication", "inquiries"]
 
 [tool.ruff]
 line-length = 100
@@ -49,4 +49,4 @@ minversion = "8.0"
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 addopts = "--strict-markers --tb=short --reuse-db"
-testpaths = ["tests"]
+testpaths = ["tests", "inquiries/tests"]

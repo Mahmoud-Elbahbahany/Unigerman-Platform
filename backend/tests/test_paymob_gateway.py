@@ -67,7 +67,7 @@ def test_amount_conversion_egp_to_piasters(gateway):
     assert int(Decimal(str(order_penny.total_egp)) * 100) == 99
 
 
-@patch("orders.infrastructure.gateways.paymob.requests.post")
+@patch("orders.infrastructure.gateways.paymob.requests.Session.post")
 def test_create_intention_success(mock_post, gateway):
     """Verify successful intention API call produces expected checkout URL with clientSecret."""
     mock_response = MagicMock()

@@ -18,13 +18,18 @@ env_file = BASE_DIR.parent / ".env"
 if env_file.exists():
     environ.Env.read_env(str(env_file))
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env(
-    "DJANGO_SECRET_KEY", default="django-insecure-dev-fallback-key-3.15-unigerman-local-only"
-)
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
+
+# SECURITY WARNING: keep the secret key used in production secret!
+_DEV_SECRET_FALLBACK = "django-insecure-dev-fallback-key-3.15-unigerman-local-only"
+SECRET_KEY = env("DJANGO_SECRET_KEY", default=_DEV_SECRET_FALLBACK)
+if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_SECRET_FALLBACK):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set to a strong value when DEBUG is False."
+    )
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",
@@ -46,7 +51,6 @@ INSTALLED_APPS = [
     "django_otp.plugins.otp_totp",
     # Internal apps
     "common.apps.CommonConfig",
-    "core.apps.CoreConfig",
     "catalog.apps.CatalogConfig",
     "authentication.apps.AuthenticationConfig",
     "orders.apps.OrdersConfig",
@@ -114,8 +118,10 @@ DATABASES = {
         "HOST": DB_HOST,
         "PORT": DB_PORT,
         "CONN_MAX_AGE": 0,  # Transaction pooling in PgBouncer works best with 0 in Django
+        "DISABLE_SERVER_SIDE_CURSORS": True,
         "OPTIONS": {
             "connect_timeout": 5,
+            "prepare_threshold": None,
         },
     }
 }
@@ -149,25 +155,33 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Sessions Configuration (Database-backed per Principle I & III)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 SESSION_COOKIE_AGE = 1209600  # 14 days
 SESSION_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SAMESITE = env("SESSION_COOKIE_SAMESITE", default="Lax")
+SESSION_COOKIE_DOMAIN = env("SESSION_COOKIE_DOMAIN", default=None)
 
 # CSRF Configuration
 CSRF_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_HTTPONLY = False
-CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = env("CSRF_COOKIE_SAMESITE", default="Lax")
+CSRF_COOKIE_DOMAIN = env("CSRF_COOKIE_DOMAIN", default=None)
+_DEFAULT_ORIGINS = (
+    ["https://unigerman.education", "http://localhost:5173", "http://127.0.0.1:5173"]
+    if DEBUG or RUNNING_TESTS
+    else ["https://unigerman.education"]
+)
 CSRF_TRUSTED_ORIGINS = env.list(
     "CSRF_TRUSTED_ORIGINS",
-    default=["https://unigerman.education", "http://localhost:5173", "http://127.0.0.1:5173"],
+    default=_DEFAULT_ORIGINS,
 )
 
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",
-    default=["https://unigerman.education", "http://localhost:5173", "http://127.0.0.1:5173"],
+    default=_DEFAULT_ORIGINS,
 )
 CORS_ALLOW_CREDENTIALS = True
 
@@ -187,10 +201,16 @@ STAFF_IP_ALLOWLIST = env.list(
 )
 OTP_TOTP_THROTTLE_FACTOR = 0  # Rate limiting managed via StaffTOTPRateLimiter in Redis per FR-014.5
 
+TRUSTED_PROXY_IPS = env.list(
+    "TRUSTED_PROXY_IPS",
+    default=["127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+)
+
 # Django REST Framework Settings
 REST_FRAMEWORK = {
+    "NUM_PROXIES": 1,
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
+        "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
@@ -237,6 +257,10 @@ LOGGING = {
             "class": "common.logging.PostgreSQLLogHandler",
         },
     },
+    "root": {
+        "handlers": ["console", "db_errors"],
+        "level": "INFO",
+    },
     "loggers": {
         "django": {
             "handlers": ["console", "db_errors"],
@@ -269,6 +293,13 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="UniGerman <noreply@unigerman.com>")
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+BACKEND_URL = env("BACKEND_URL", default="http://localhost:8000").rstrip("/")
+if not DEBUG and (not BACKEND_URL or not BACKEND_URL.startswith("https://")):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "BACKEND_URL must be explicitly configured with an https:// URL when DEBUG is False."
+    )
 
 # Paymob Payment Gateway Configuration (Principle IV)
 PAYMOB_API_KEY = env("PAYMOB_API_KEY", default="")
@@ -288,5 +319,9 @@ CELERY_BEAT_SCHEDULE = {
     "reconcile-pending-orders-every-15-mins": {
         "task": "orders.reconcile_pending_orders",
         "schedule": 900.0,  # 15 minutes in seconds
+    },
+    "cleanup-expired-sessions-daily": {
+        "task": "authentication.infrastructure.tasks.cleanup_expired_sessions_task",
+        "schedule": 86400.0,  # Daily (24 hours)
     },
 }

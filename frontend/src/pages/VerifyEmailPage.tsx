@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Loader2, MailCheck } from 'lucide-react';
@@ -17,6 +17,8 @@ export const VerifyEmailPage: React.FC = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const submittedTokenRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!token) {
       setIsLoading(false);
@@ -24,19 +26,32 @@ export const VerifyEmailPage: React.FC = () => {
       return;
     }
 
+    if (submittedTokenRef.current === token) {
+      return;
+    }
+    submittedTokenRef.current = token;
+    let ignore = false;
+
     authApi
       .verifyEmail(token)
       .then(async () => {
+        if (ignore) return;
         setIsSuccess(true);
         await refreshUser();
       })
-      .catch((err: any) => {
-        setErrorMessage(err.message || 'Verification link is invalid or has expired.');
+      .catch((err: unknown) => {
+        if (ignore) return;
+        const msg = err instanceof Error ? err.message : 'Verification link is invalid or has expired.';
+        setErrorMessage(msg);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (!ignore) setIsLoading(false);
       });
-  }, [token]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [token, refreshUser]);
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">

@@ -27,7 +27,7 @@ export const ProfilePage: React.FC = () => {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const navigate = useNavigate();
-  const { user, refreshUser, logout } = useAuth();
+  const { user, isLoading, refreshUser, logout } = useAuth();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('account');
 
@@ -63,6 +63,15 @@ export const ProfilePage: React.FC = () => {
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Wait for auth hydration before redirecting on reload (CRIT-15)
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center p-8" role="status">
+        <p className="text-gray-600">{t('common.loading')}</p>
+      </div>
+    );
+  }
 
   // Guard: if not authenticated, redirect or display placeholder
   if (!user) {
@@ -194,9 +203,9 @@ export const ProfilePage: React.FC = () => {
         ))}
       </ol>
       {/* Profile Header */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-xs mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-primary-600 text-white flex items-center justify-center font-bold text-2xl shadow-xs shrink-0">
+          <div className="w-16 h-16 rounded-2xl bg-primary-600 text-white flex items-center justify-center font-bold text-2xl shadow-sm shrink-0">
             {user.email.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -258,7 +267,7 @@ export const ProfilePage: React.FC = () => {
 
       {/* Tab Panels */}
       {activeTab === 'account' && (
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-xs max-w-2xl space-y-6">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm max-w-2xl space-y-6">
           <h2 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3">
             {t('profile.personalInfo')}
           </h2>
@@ -317,7 +326,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSavingPhone}
-                className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 min-h-[44px] inline-flex items-center gap-2"
+                className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 min-h-[44px] inline-flex items-center gap-2"
               >
                 <Save className="w-4 h-4" />
                 {isSavingPhone ? t('common.loading') : t('profile.saveChanges')}
@@ -332,7 +341,7 @@ export const ProfilePage: React.FC = () => {
       {activeTab === 'security' && (
         <div className="space-y-8 max-w-2xl">
           {/* Change Password Card */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-4">
             <h2 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
               <KeyRound className="w-5 h-5 text-primary-600" />
               {t('profile.changePassword')}
@@ -399,7 +408,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isChangingPassword}
-                className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 min-h-[44px]"
+                className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 min-h-[44px]"
               >
                 {isChangingPassword ? t('common.loading') : t('profile.changePassword')}
               </button>
@@ -407,7 +416,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Change Email Card */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-4">
             <h2 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
               <Mail className="w-5 h-5 text-primary-600" />
               {t('profile.changeEmail')}
@@ -458,7 +467,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isRequestingEmail}
-                className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 min-h-[44px]"
+                className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 min-h-[44px]"
               >
                 {isRequestingEmail ? t('common.loading') : t('profile.changeEmail')}
               </button>
@@ -476,7 +485,7 @@ export const ProfilePage: React.FC = () => {
             </p>
             <button
               onClick={() => setIsDeleteModalOpen(true)}
-              className="py-2.5 px-5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl text-sm transition-colors shadow-xs min-h-[44px]"
+              className="py-2.5 px-5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm min-h-[44px]"
             >
               {t('profile.deleteAccount')}
             </button>
@@ -487,7 +496,7 @@ export const ProfilePage: React.FC = () => {
       {/* Account Deletion Confirmation Modal */}
       {isDeleteModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
@@ -535,7 +544,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isDeleting}
-                  className="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 min-h-[44px]"
+                  className="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 min-h-[44px]"
                 >
                   {isDeleting ? t('common.loading') : t('profile.confirmDelete')}
                 </button>

@@ -48,7 +48,7 @@ def sample_product(db, sample_category):
     )
 
 
-@pytest.mark.django_db
+@pytest.mark.django_db(transaction=True)
 class TestCatalogCacheAndSignals:
     def test_categories_cache_aside_and_signal_invalidation(self, api_client, sample_category):
         # 1. Cold cache request

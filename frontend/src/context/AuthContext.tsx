@@ -9,6 +9,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../services/authApi';
+import { clearCsrfToken } from '../api/client';
 import { LoginFormValues, RegisterFormValues, User } from '../types/auth';
 
 interface AuthContextType {
@@ -75,6 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return loggedInUser;
     },
     onSuccess: (data) => {
+      clearCsrfToken();
       queryClient.setQueryData(['currentUser'], data);
       setIsLoginOpen(false);
     },
@@ -96,6 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await authApi.logout();
     },
     onSuccess: () => {
+      clearCsrfToken();
       queryClient.setQueryData(['currentUser'], null);
       queryClient.invalidateQueries({ queryKey: ['documents'] });
     },

@@ -10,7 +10,7 @@ export const NotFoundPage: React.FC = () => {
 
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-6 text-gray-500 shadow-xs">
+      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-6 text-gray-500 shadow-sm">
         <FileQuestion className="w-8 h-8" aria-hidden="true" />
       </div>
       <h1 className="text-3xl font-bold text-gray-900 mb-2">

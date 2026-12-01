@@ -42,6 +42,8 @@ htmlcov/
 *.pem
 *.key
 *.crt
+docker/pgbouncer/userlist.txt
+celerybeat-schedule*
 
 # Database & Runtime Volumes
 postgres_data/

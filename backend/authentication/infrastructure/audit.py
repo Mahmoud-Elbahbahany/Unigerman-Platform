@@ -4,8 +4,8 @@ Records create, update, delete, and refund actions performed in Django Admin.
 Guarantees immutability and excludes read-only inspection operations.
 """
 
+import contextvars
 import logging
-import threading
 from typing import Any
 
 from django.db import transaction
@@ -16,22 +16,24 @@ from authentication.models import AuditLogEntry
 
 logger = logging.getLogger("unigerman.security")
 
-_thread_locals = threading.local()
+_current_request_var: contextvars.ContextVar[Any] = contextvars.ContextVar(
+    "unigerman_current_request", default=None
+)
 
 
 def set_current_request(request):
-    """Store the current HTTP request in thread-local storage."""
-    _thread_locals.request = request
+    """Store the current HTTP request in context-local storage."""
+    _current_request_var.set(request)
 
 
 def get_current_request():
-    """Retrieve the current HTTP request from thread-local storage."""
-    return getattr(_thread_locals, "request", None)
+    """Retrieve the current HTTP request from context-local storage."""
+    return _current_request_var.get()
 
 
 def clear_current_request():
-    """Clear the stored HTTP request from thread-local storage."""
-    _thread_locals.request = None
+    """Clear the stored HTTP request from context-local storage."""
+    _current_request_var.set(None)
 
 
 def get_client_ip_from_request(request) -> str:

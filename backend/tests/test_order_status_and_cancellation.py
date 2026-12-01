@@ -128,13 +128,13 @@ def test_student_owner_can_get_order_details(client, student_a, student_order):
 def test_stranger_student_forbidden_from_viewing_order(client, student_b, student_order):
     client.force_login(student_b)
     response = client.get(f"/api/v1/orders/{student_order.order_number}/")
-    assert response.status_code == 403
+    assert response.status_code == 404
 
 
 @pytest.mark.django_db
 def test_anonymous_caller_unauthorized_without_token(client, student_order):
     response = client.get(f"/api/v1/orders/{student_order.order_number}/")
-    assert response.status_code == 401
+    assert response.status_code == 404
 
 
 @pytest.mark.django_db
@@ -158,7 +158,7 @@ def test_guest_rejected_with_invalid_guest_token(client, guest_order):
         f"/api/v1/orders/{guest_order.order_number}/",
         HTTP_X_GUEST_ORDER_TOKEN="invalid.token.signature",
     )
-    assert response.status_code == 401
+    assert response.status_code == 404
 
 
 @pytest.mark.django_db

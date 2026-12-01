@@ -74,10 +74,9 @@ logger = logging.getLogger("authentication.views")
 
 
 def _get_client_ip(request) -> str:
-    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if x_forwarded_for:
-        return x_forwarded_for.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "")
+    from common.ip import get_client_ip
+
+    return get_client_ip(request)
 
 
 class CsrfCookieView(APIView):
@@ -289,9 +288,10 @@ class ProfileView(APIView):
         user_repo = DjangoUserRepository()
         use_case = UpdateProfileUseCase(user_repo=user_repo)
 
+        phone_value = serializer.validated_data.get("phone", request.user.phone)
         user_entity = use_case.execute(
             user_id=request.user.id,
-            phone=serializer.validated_data.get("phone", ""),
+            phone=phone_value,
         )
         user_orm = User.objects.get(id=user_entity.id)
         return Response(UserResponseSerializer(user_orm).data, status=status.HTTP_200_OK)
@@ -422,7 +422,12 @@ class DocumentListCreateView(APIView):
 
         file_obj = serializer.validated_data["file"]
         category = serializer.validated_data["category"]
-        file_bytes = file_obj.read()
+        if getattr(file_obj, "size", 0) > 5 * 1024 * 1024:
+            return Response(
+                {"error": "File size exceeds maximum limit of 5 MB."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        file_bytes = file_obj.read(5 * 1024 * 1024 + 1)
 
         user_repo = DjangoUserRepository()
         doc_repo = DjangoDocumentVaultRepository()
@@ -505,9 +510,16 @@ class DocumentPreviewView(APIView):
             filename, mime_type, file_bytes = use_case.execute(
                 document_id=document_id, user_id=request.user.id
             )
+            import os
+            import re
+
+            safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(filename or "document"))
             response = HttpResponse(file_bytes, content_type=mime_type)
-            response["Content-Disposition"] = f'inline; filename="{filename}"'
+            response["Content-Disposition"] = f'inline; filename="{safe_name}"'
             response["Cache-Control"] = "private, no-store"
+            response["X-Frame-Options"] = "SAMEORIGIN"
+            response["X-Content-Type-Options"] = "nosniff"
+            response["Content-Security-Policy"] = "sandbox; default-src 'none'"
             return response
         except DocumentAccessDeniedError as e:
             return Response({"error": str(e)}, status=status.HTTP_404_NOT_FOUND)

@@ -61,6 +61,9 @@ class DocumentVaultRecordAdmin(admin.ModelAdmin):
     # Defers loading the raw binary bytea data in admin forms to avoid memory bloat
     exclude = ("file_data",)
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("file_data").select_related("user")
+
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [

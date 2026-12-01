@@ -185,7 +185,7 @@ export const CinematicScrollJourney: React.FC = () => {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 max-w-3xl text-start sm:mb-16">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-accent/40 bg-brand-accent/20 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-brand-accent-soft backdrop-blur-xs">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-accent/40 bg-brand-accent/20 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-brand-accent-soft backdrop-blur-sm">
             <Radio className="h-3.5 w-3.5 animate-pulse text-brand-accent" aria-hidden="true" />
             <span>
               {isRtl

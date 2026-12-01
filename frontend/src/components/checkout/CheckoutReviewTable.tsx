@@ -16,7 +16,7 @@ export const CheckoutReviewTable: React.FC<CheckoutReviewTableProps> = ({ items 
   const subtotal = computeCartSubtotalEgp(items);
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="p-5 sm:p-6 border-b border-gray-100">
         <h3 className="text-lg font-bold text-gray-900">{t('checkout.orderSummary')}</h3>
       </div>

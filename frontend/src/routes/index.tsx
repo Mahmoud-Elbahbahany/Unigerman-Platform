@@ -1,42 +1,68 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
-import { CatalogPage } from '../pages/CatalogPage';
-import { ProductDetailPage } from '../pages/ProductDetailPage';
-import { CheckoutPage } from '../pages/CheckoutPage';
-import { ProfilePage } from '../pages/ProfilePage';
-import { ResetPasswordPage } from '../pages/ResetPasswordPage';
-import { VerifyEmailPage } from '../pages/VerifyEmailPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
-import { PartnershipsPage } from '../pages/PartnershipsPage';
-import { ServicesPage } from '../pages/ServicesPage';
-import { ContactPage } from '../pages/contact/ContactPage';
-import { HomePage } from '../pages/HomePage';
-import { AboutPage } from '../pages/AboutPage';
-import { LoginPage } from '../pages/auth/LoginPage';
-import { RegisterPage } from '../pages/auth/RegisterPage';
-import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { ScrollToTop } from '../components/layout/ScrollToTop';
-import { RefundPage } from '../pages/legal/RefundPage';
-import { PrivacyPage } from '../pages/legal/PrivacyPage';
-import { TermsPage } from '../pages/legal/TermsPage';
 import { useLanguage } from '../hooks/useLanguage';
+import { HomePage } from '../pages/HomePage';
+
+const CatalogPage = lazy(() => import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
+const ProductDetailPage = lazy(() =>
+  import('../pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const CheckoutPage = lazy(() => import('../pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const OrderStatusPage = lazy(() =>
+  import('../pages/OrderStatusPage').then((m) => ({ default: m.OrderStatusPage }))
+);
+const ProfilePage = lazy(() => import('../pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const ResetPasswordPage = lazy(() =>
+  import('../pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
+const VerifyEmailPage = lazy(() =>
+  import('../pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage }))
+);
+const ConfirmEmailChangePage = lazy(() =>
+  import('../pages/ConfirmEmailChangePage').then((m) => ({ default: m.ConfirmEmailChangePage }))
+);
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const PartnershipsPage = lazy(() =>
+  import('../pages/PartnershipsPage').then((m) => ({ default: m.PartnershipsPage }))
+);
+const ServicesPage = lazy(() => import('../pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const ContactPage = lazy(() =>
+  import('../pages/contact/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const AboutPage = lazy(() => import('../pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const LoginPage = lazy(() => import('../pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() =>
+  import('../pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('../pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const RefundPage = lazy(() => import('../pages/legal/RefundPage').then((m) => ({ default: m.RefundPage })));
+const PrivacyPage = lazy(() => import('../pages/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('../pages/legal/TermsPage').then((m) => ({ default: m.TermsPage })));
+
+const RouteFallback: React.FC = () => (
+  <div className="flex min-h-[40vh] items-center justify-center p-8" role="status" aria-live="polite">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
+  </div>
+);
 
 /**
  * Layout wrapper for language-prefixed routes (/:lang)
  */
 const LanguageLayout: React.FC = () => {
   const { lang } = useParams<{ lang?: string }>();
+  // Call hooks unconditionally before any early return (CRIT-13)
+  useLanguage();
+  const { pathname } = useLocation();
 
-  // If lang is not 'en' or 'ar', redirect to English equivalent
   if (lang !== 'en' && lang !== 'ar') {
     return <Navigate to="/en" replace />;
   }
 
-  // Hook ensures i18n instance and DOM document direction are synchronized
-  useLanguage();
-  const { pathname } = useLocation();
   const onHome = pathname === `/${lang}` || pathname === `/${lang}/`;
 
   return (
@@ -44,24 +70,20 @@ const LanguageLayout: React.FC = () => {
       <ScrollToTop />
       <Header />
       <main className={`flex-1 w-full ${onHome ? '' : 'pt-24'}`}>
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>
   );
 };
 
-/**
- * Helper component for legacy /products/:slug redirect
- */
 const LegacyProductRedirect: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   return <Navigate to={`/en/products/${slug || ''}`} replace />;
 };
 
-/**
- * Helper component to redirect un-prefixed email links while preserving query params
- */
 const RedirectWithSearch: React.FC<{ to: string }> = ({ to }) => {
   const [searchParams] = useSearchParams();
   const search = searchParams.toString();
@@ -71,12 +93,15 @@ const RedirectWithSearch: React.FC<{ to: string }> = ({ to }) => {
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
-      {/* Root redirect to default English locale per Clarification */}
       <Route path="/" element={<Navigate to="/en" replace />} />
 
       {/* Transactional email landing redirects preserving ?token=... */}
       <Route path="/verify-email" element={<RedirectWithSearch to="/en/verify-email" />} />
       <Route path="/reset-password" element={<RedirectWithSearch to="/en/reset-password" />} />
+      <Route
+        path="/confirm-email-change"
+        element={<RedirectWithSearch to="/en/confirm-email-change" />}
+      />
 
       {/* Legacy deep-link redirect without language prefix */}
       <Route path="/products/:slug" element={<LegacyProductRedirect />} />
@@ -94,9 +119,11 @@ export const AppRoutes: React.FC = () => {
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="create-order" element={<CheckoutPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="orders/:orderNumber" element={<OrderStatusPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="confirm-email-change" element={<ConfirmEmailChangePage />} />
         <Route path="partnerships" element={<PartnershipsPage />} />
         <Route path="services" element={<ServicesPage />} />
         <Route path="contact" element={<ContactPage />} />
@@ -107,7 +134,6 @@ export const AppRoutes: React.FC = () => {
         <Route path="*" element={<Navigate to="not-found" replace />} />
       </Route>
 
-      {/* Catch-all unknown paths redirect to default not-found */}
       <Route path="*" element={<Navigate to="/en/not-found" replace />} />
     </Routes>
   );

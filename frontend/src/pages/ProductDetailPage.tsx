@@ -47,7 +47,7 @@ export const ProductDetailPage: React.FC = () => {
       >
         <div className="mb-6 h-6 w-36 bg-gray-200 animate-pulse rounded-md" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-          <div className="aspect-16/9 md:aspect-4/3 w-full bg-gray-200 animate-pulse rounded-2xl" />
+          <div className="aspect-video md:aspect-[4/3] w-full bg-gray-200 animate-pulse rounded-2xl" />
           <div className="space-y-4">
             <div className="h-6 w-24 bg-gray-200 animate-pulse rounded-full" />
             <div className="h-10 w-3/4 bg-gray-200 animate-pulse rounded-md" />
@@ -116,10 +116,10 @@ export const ProductDetailPage: React.FC = () => {
       </nav>
 
       {/* Main Content Grid */}
-      <div className="bg-white rounded-3xl border border-gray-200/80 shadow-xs overflow-hidden p-6 sm:p-10">
+      <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden p-6 sm:p-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
           {/* Product Media Column */}
-          <div className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-gray-100 border border-gray-100 shadow-2xs">
+          <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-gray-100 border border-gray-100 shadow-sm">
             {product.hasImage && !imageError ? (
               <img
                 src={imageUrl}

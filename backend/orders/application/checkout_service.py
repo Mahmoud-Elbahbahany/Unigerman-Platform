@@ -46,7 +46,6 @@ class CheckoutService:
 
             self.payment_gateway = PaymobGateway()
 
-    @transaction.atomic
     def process_checkout(
         self,
         customer_first_name: str,
@@ -60,7 +59,7 @@ class CheckoutService:
         user: Any | None = None,
         locale: str = "ar",
     ) -> dict[str, Any]:
-        """Execute atomic checkout with server-side recalculated pricing."""
+        """Execute checkout committing Order/OrderItems before external Paymob HTTP call."""
         if not terms_agreed:
             raise ValidationError("You must affirmatively agree to the terms and refund policy.")
 
@@ -70,7 +69,10 @@ class CheckoutService:
         if not items_data:
             raise ValidationError("Cart cannot be empty.")
 
-        # Extract product UUIDs and requested quantities
+        if len(items_data) > 20:
+            raise ValidationError("A single order cannot contain more than 20 line items.")
+
+        # Extract product UUIDs and aggregate requested quantities
         requested_items: dict[uuid.UUID, int] = {}
         for item in items_data:
             p_id = item.get("productId") or item.get("product_id")
@@ -80,89 +82,101 @@ class CheckoutService:
             if qty < 1 or qty > 10:
                 raise ValidationError("Quantity must be between 1 and 10.")
             requested_items[p_id] = requested_items.get(p_id, 0) + qty
+            if requested_items[p_id] > 10:
+                raise ValidationError("Total quantity per product cannot exceed 10.")
 
-        # Load catalog products
-        product_ids = list(requested_items.keys())
-        products = {p.id: p for p in Product.objects.filter(id__in=product_ids)}
+        with transaction.atomic():
+            # Load catalog products
+            product_ids = list(requested_items.keys())
+            products = {p.id: p for p in Product.objects.filter(id__in=product_ids)}
 
-        # Validate existence and active status
-        for pid, _qty in requested_items.items():
-            product = products.get(pid)
-            if not product:
-                raise ProductNotAvailableError(f"Product {pid} was not found.")
-            if not product.is_active:
-                raise ProductNotAvailableError(
-                    f"Product '{product.title_en}' is currently inactive."
+            # Validate existence and active status
+            for pid, _qty in requested_items.items():
+                product = products.get(pid)
+                if not product:
+                    raise ProductNotAvailableError(f"Product {pid} was not found.")
+                if not product.is_active:
+                    raise ProductNotAvailableError(
+                        f"Product '{product.title_en}' is currently inactive."
+                    )
+
+            # Recalculate totals directly from PostgreSQL product.price_egp
+            calculated_order_items = []
+            total_egp = Decimal("0.00")
+
+            for pid, qty in requested_items.items():
+                product = products[pid]
+                unit_price = product.price_egp
+                line_total = unit_price * qty
+                total_egp += line_total
+                calculated_order_items.append(
+                    {
+                        "product": product,
+                        "quantity": qty,
+                        "unit_price_egp": unit_price,
+                        "line_total_egp": line_total,
+                    }
                 )
 
-        # Recalculate totals directly from PostgreSQL product.price_egp
-        calculated_order_items = []
-        total_egp = Decimal("0.00")
+            # Generate unique order number
+            order_number = self.order_number_gen.generate_unique_order_number()
 
-        for pid, qty in requested_items.items():
-            product = products[pid]
-            unit_price = product.price_egp
-            line_total = unit_price * qty
-            total_egp += line_total
-            calculated_order_items.append(
-                {
-                    "product": product,
-                    "quantity": qty,
-                    "unit_price_egp": unit_price,
-                    "line_total_egp": line_total,
-                }
+            # Determine user linking
+            authenticated_user = user if (user and user.is_authenticated) else None
+
+            # Create Order
+            billing_name = f"{customer_first_name.strip()} {customer_last_name.strip()}".strip()
+            order_locale = locale if locale in ("ar", "en") else "ar"
+            order = Order.objects.create(
+                order_number=order_number,
+                user=authenticated_user,
+                status=Order.Status.PENDING_PAYMENT,
+                total_egp=total_egp,
+                customer_first_name=customer_first_name.strip(),
+                customer_last_name=customer_last_name.strip(),
+                customer_email=customer_email.strip(),
+                customer_phone=customer_phone.strip(),
+                billing_name=billing_name,
+                billing_address=billing_address.strip(),
+                billing_country="Egypt",
+                terms_agreed=True,
+                locale=order_locale,
             )
 
-        # Generate unique order number
-        order_number = self.order_number_gen.generate_unique_order_number()
+            # Create OrderItems
+            for item_info in calculated_order_items:
+                OrderItem.objects.create(
+                    order=order,
+                    product=item_info["product"],
+                    quantity=item_info["quantity"],
+                    unit_price_egp=item_info["unit_price_egp"],
+                    line_total_egp=item_info["line_total_egp"],
+                )
 
-        # Determine user linking
-        authenticated_user = user if (user and user.is_authenticated) else None
+            # Issue guest token if guest order
+            guest_order_token = None
+            if authenticated_user is None:
+                guest_order_token = self.token_service.generate_token(
+                    order_number=order.order_number,
+                    email=order.customer_email,
+                )
 
-        # Create Order
-        billing_name = f"{customer_first_name.strip()} {customer_last_name.strip()}".strip()
-        order_locale = locale if locale in ("ar", "en") else "ar"
-        order = Order.objects.create(
-            order_number=order_number,
-            user=authenticated_user,
-            status=Order.Status.PENDING_PAYMENT,
-            total_egp=total_egp,
-            customer_first_name=customer_first_name.strip(),
-            customer_last_name=customer_last_name.strip(),
-            customer_email=customer_email.strip(),
-            customer_phone=customer_phone.strip(),
-            billing_name=billing_name,
-            billing_address=billing_address.strip(),
-            billing_country="Egypt",
-            terms_agreed=True,
-            locale=order_locale,
-        )
-
-        # Create OrderItems
-        for item_info in calculated_order_items:
-            OrderItem.objects.create(
-                order=order,
-                product=item_info["product"],
-                quantity=item_info["quantity"],
-                unit_price_egp=item_info["unit_price_egp"],
-                line_total_egp=item_info["line_total_egp"],
+        # Obtain Paymob Intention checkout URL OUTSIDE transaction.atomic() (CRIT-06, EGM M-09)
+        try:
+            payment_result = self.payment_gateway.create_intention(order)
+        except Exception:
+            Order.objects.filter(pk=order.pk, status=Order.Status.PENDING_PAYMENT).update(
+                status=Order.Status.FAILED
             )
+            raise
 
-        # Issue guest token if guest order
-        guest_order_token = None
-        if authenticated_user is None:
-            guest_order_token = self.token_service.generate_token(
-                order_number=order.order_number,
-                email=order.customer_email,
-            )
-
-        # Obtain Paymob Intention checkout URL
-        payment_result = self.payment_gateway.create_intention(order)
         if payment_result.intention_id:
+            Order.objects.filter(pk=order.pk).update(
+                payment_intention_id=payment_result.intention_id
+            )
             order.payment_intention_id = payment_result.intention_id
-            order.save(update_fields=["payment_intention_id"])
 
-        payment_url = payment_result.checkout_url or f"/orders/{order.order_number}/pay/"
+        payment_url = payment_result.checkout_url or ""
 
         return {
             "orderNumber": order.order_number,

@@ -6,10 +6,37 @@
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
+let cachedCsrfToken: string | null = null;
+
+export function clearCsrfToken(): void {
+  cachedCsrfToken = null;
+}
+
 export function getCsrfToken(): string | null {
-  if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(/(^|;)\s*csrftoken=([^;]+)/);
-  return match ? decodeURIComponent(match[2]) : null;
+  if (typeof document !== 'undefined') {
+    const match = document.cookie.match(/(^|;)\s*csrftoken=([^;]+)/);
+    if (match) return decodeURIComponent(match[2]);
+  }
+  return cachedCsrfToken;
+}
+
+async function fetchCsrfToken(): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/csrf/`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { csrfToken?: string };
+    if (typeof data.csrfToken === 'string' && data.csrfToken) {
+      cachedCsrfToken = data.csrfToken;
+      return cachedCsrfToken;
+    }
+  } catch {
+    // Ignore fallback fetch errors
+  }
+  return null;
 }
 
 export class ApiError extends Error {
@@ -26,7 +53,8 @@ export class ApiError extends Error {
 
 export async function apiClient<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  _csrfRetried = false
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
@@ -38,7 +66,7 @@ export async function apiClient<T>(
   const isStateChanging = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
 
   if (isStateChanging) {
-    const csrfToken = getCsrfToken();
+    const csrfToken = getCsrfToken() ?? (await fetchCsrfToken());
     if (csrfToken) {
       defaultHeaders['X-CSRFToken'] = csrfToken;
     }
@@ -60,6 +88,13 @@ export async function apiClient<T>(
   try {
     const response = await fetch(url, config);
 
+    // Single guarded 403 CSRF retry on state-changing requests (FR-030, M-10)
+    if (response.status === 403 && isStateChanging && !_csrfRetried) {
+      clearCsrfToken();
+      await fetchCsrfToken();
+      return apiClient<T>(endpoint, options, true);
+    }
+
     // Handle 204 No Content
     if (response.status === 204) {
       return {} as T;
@@ -75,10 +110,23 @@ export async function apiClient<T>(
       if (isJson) {
         errorData = await response.json();
         if (typeof errorData === 'object' && errorData !== null) {
-          if ('error' in errorData && typeof (errorData as { error: unknown }).error === 'string') {
-            errorMessage = (errorData as { error: string }).error;
-          } else if ('detail' in errorData && typeof (errorData as { detail: unknown }).detail === 'string') {
-            errorMessage = (errorData as { detail: string }).detail;
+          const rec = errorData as Record<string, unknown>;
+          if (typeof rec.error === 'string') {
+            errorMessage = rec.error;
+          } else if (typeof rec.detail === 'string') {
+            errorMessage = rec.detail;
+          } else if (typeof rec.message === 'string') {
+            errorMessage = rec.message;
+          } else if (typeof rec.fields === 'object' && rec.fields !== null) {
+            const firstField = Object.values(rec.fields as Record<string, unknown>).find(
+              (v) => Array.isArray(v) && typeof v[0] === 'string'
+            ) as string[] | undefined;
+            if (firstField?.[0]) errorMessage = firstField[0];
+          } else {
+            const firstDrf = Object.values(rec).find(
+              (v) => Array.isArray(v) && typeof v[0] === 'string'
+            ) as string[] | undefined;
+            if (firstDrf?.[0]) errorMessage = firstDrf[0];
           }
         }
       } else {

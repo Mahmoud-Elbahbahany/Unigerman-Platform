@@ -4,14 +4,17 @@ import { queryClient } from './api/queryKeys';
 import { AppRoutes } from './routes';
 import { ToastContainer } from './components/cart/ToastContainer';
 import { AuthProvider } from './context/AuthContext';
+import { ErrorBoundary } from './components/layout/ErrorBoundary';
 
 export const App: React.FC = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <AppRoutes />
-        <ToastContainer />
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <AppRoutes />
+          <ToastContainer />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 };

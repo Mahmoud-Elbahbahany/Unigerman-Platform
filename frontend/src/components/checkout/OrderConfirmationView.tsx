@@ -46,7 +46,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
   };
 
   return (
-    <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-xs p-6 sm:p-10 text-center">
+    <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-10 text-center">
       {/* Success Badge */}
       <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6">
         <CheckCircle className="w-8 h-8" aria-hidden="true" />
@@ -98,7 +98,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           type="button"
           onClick={handleProceedToPayment}
           disabled={isRedirecting}
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-60"
         >
           {isRedirecting ? (
             <>
@@ -137,7 +137,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
 
         <Link
           to="/"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-xl shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
         >
           <span>{t('cart.browseCatalog')}</span>
           <ArrowRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} aria-hidden="true" />

@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
     { to: href('/courses'), label: isRtl ? 'دورات اللغة الألمانية' : 'German Language Courses' },
     { to: href('/services#business'), label: isRtl ? 'الأعمال والمؤسسات' : 'Business & Institutions' },
     { to: href('/partnerships'), label: isRtl ? 'الشراكات الأكاديمية (MCI)' : 'Academic Partnerships (MCI)' },
-    { to: href('/services#exhibitions'), label: isRtl ? 'المعارض التعليمية' : 'Educational Exhibitions' },
+    { to: href('/services#events'), label: isRtl ? 'المعارض التعليمية' : 'Educational Exhibitions' },
   ];
 
   const legal = [
@@ -43,7 +43,7 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-14 md:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           <div className="space-y-5 lg:col-span-2">
             <Link to={href('')} className="group inline-flex items-center gap-3">
-              <span className="rounded-xl bg-white p-1.5 shadow-xs">
+              <span className="rounded-xl bg-white p-1.5 shadow-sm">
                 <img src="/images/logo.jpg" alt="" width={44} height={44} className="h-11 w-11 object-cover" />
               </span>
               <span>

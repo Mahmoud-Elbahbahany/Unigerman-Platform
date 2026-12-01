@@ -21,7 +21,7 @@ interface CheckoutWizardProps {
 }
 
 export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { items, clearCart } = useCart();
   const { user } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
@@ -138,6 +138,7 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => 
       billingAddress: values.billingAddress.trim(),
       billingCountry: 'Egypt',
       termsAgreed: true,
+      locale: i18n.language?.startsWith('ar') ? 'ar' : 'en',
       items: items.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
@@ -147,6 +148,9 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => 
     setIsSubmitting(true);
     try {
       const response = await orderService.processCheckout(payload);
+      if (response.guestOrderToken && response.orderNumber) {
+        sessionStorage.setItem(`guest_order_token:${response.orderNumber}`, response.guestOrderToken);
+      }
       // Immediately clear client cart upon successful order creation (CMP-001, SC-001)
       clearCart();
       onSuccess(response);
@@ -172,7 +176,7 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => 
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 sm:p-8">
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8">
       {/* Step Indicator Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between max-w-sm mx-auto">
@@ -182,7 +186,7 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => 
               className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${
                 step > 1
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-primary-600 text-white shadow-xs'
+                  : 'bg-primary-600 text-white shadow-sm'
               }`}
             >
               {step > 1 ? <Check className="w-4 h-4" aria-hidden="true" /> : '1'}
@@ -208,7 +212,7 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => 
             <div
               className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${
                 step === 2
-                  ? 'bg-primary-600 text-white shadow-xs'
+                  ? 'bg-primary-600 text-white shadow-sm'
                   : 'bg-gray-100 text-gray-500'
               }`}
             >

@@ -31,7 +31,7 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-brand-page px-4 py-28">
+    <div className="flex min-h-[75vh] items-center justify-center bg-brand-page px-4 py-28">
       <div className="w-full max-w-md overflow-hidden rounded-3xl border border-brand-border bg-white shadow-elevated">
         <div className="bg-brand-deep p-7 text-center text-white">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-brand-accent-soft">
@@ -74,6 +74,6 @@ export const ForgotPasswordPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };

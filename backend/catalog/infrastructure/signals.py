@@ -2,6 +2,7 @@
 
 import logging
 
+from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
@@ -16,8 +17,10 @@ logger = logging.getLogger(__name__)
 @receiver(post_save, sender=Product)
 @receiver(post_delete, sender=Product)
 def purge_catalog_cache_on_change(sender, instance, **kwargs):
-    """Purge all catalog Redis cache keys when categories or products change."""
+    """Invalidate catalog cache only after the DB transaction commits (MED-05)."""
     logger.info(
-        "Catalog model change detected on %s (%s). Purging Redis cache.", sender.__name__, instance
+        "Catalog model change detected on %s (%s). Scheduling post-commit cache invalidation.",
+        sender.__name__,
+        instance,
     )
-    CatalogCacheService.invalidate_all()
+    transaction.on_commit(CatalogCacheService.invalidate_all)

@@ -112,9 +112,8 @@ class OrderDetailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, orderNumber: str, *args, **kwargs):
-        guest_token = request.headers.get("X-Guest-Order-Token") or request.query_params.get(
-            "token"
-        )
+        # Guest token accepted ONLY via header to prevent URL/access-log leakage (MED-03, FR-016)
+        guest_token = request.headers.get("X-Guest-Order-Token")
         query_service = OrderQueryService()
 
         try:
@@ -123,12 +122,9 @@ class OrderDetailView(APIView):
                 user=request.user,
                 guest_token=guest_token,
             )
-        except OrderNotFoundError as exc:
-            return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
-        except OrderAccessUnauthorizedError as exc:
-            return Response({"error": str(exc)}, status=status.HTTP_401_UNAUTHORIZED)
-        except OrderAccessForbiddenError as exc:
-            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+        except (OrderNotFoundError, OrderAccessUnauthorizedError, OrderAccessForbiddenError):
+            # Uniform 404 prevents order-number enumeration (FR-016, MED-03)
+            return Response({"error": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = OrderDetailSerializer(order)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -210,15 +206,15 @@ class OrderPaymentRetryView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        from orders.infrastructure.gateways.paymob import PaymobGateway
+        from orders.infrastructure.gateways.factory import PaymentGatewayFactory
 
-        gateway = PaymobGateway()
+        gateway = PaymentGatewayFactory.get_gateway()
         payment_result = gateway.create_intention(order)
         if payment_result.intention_id:
             order.payment_intention_id = payment_result.intention_id
             order.save(update_fields=["payment_intention_id"])
 
-        payment_url = payment_result.checkout_url or f"/orders/{order.order_number}/pay/"
+        payment_url = payment_result.checkout_url or ""
 
         return Response(
             {

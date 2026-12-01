@@ -6,6 +6,10 @@ from catalog.application.public_listings import list_active_products
 STATIC_PATHS = (
     "/en",
     "/ar",
+    "/en/courses",
+    "/ar/courses",
+    "/en/about",
+    "/ar/about",
     "/en/partnerships",
     "/ar/partnerships",
     "/en/contact",

@@ -165,7 +165,12 @@ class PostgreSQLLogHandler(logging.Handler):
                 ):
                     context_data[k] = v
 
-            sanitized_context = sanitize_dict(context_data)
+            sanitized_context = json.loads(json.dumps(sanitize_dict(context_data), default=str))
+
+            from django.db import connection
+
+            if connection.in_atomic_block and connection.needs_rollback:
+                raise RuntimeError("Deferring DB error log inside rolled-back atomic block")
 
             ApplicationErrorLog.objects.create(
                 level=record.levelname,

@@ -81,7 +81,7 @@ export const AboutPreview: React.FC<{ lang: string }> = ({ lang }) => {
               {checks.map((label) => (
                 <div
                   key={label}
-                  className="flex items-center gap-2.5 rounded-xl border border-brand-border/60 bg-white p-3 shadow-xs"
+                  className="flex items-center gap-2.5 rounded-xl border border-brand-border/60 bg-white p-3 shadow-sm"
                 >
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
                   <span className="text-xs font-bold text-brand-primary sm:text-sm">{label}</span>

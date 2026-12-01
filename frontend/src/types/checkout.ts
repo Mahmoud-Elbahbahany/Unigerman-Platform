@@ -22,6 +22,7 @@ export interface CheckoutRequest {
   billingAddress: string;
   billingCountry: 'Egypt';
   termsAgreed: true;
+  locale?: 'en' | 'ar';
   items: CheckoutRequestItem[];
 }
 

@@ -12,7 +12,9 @@ from catalog.models import Category, Product
 
 
 class Command(BaseCommand):
-    help = "Store the demo catalog courses, updating title, description, and price to the demo values."
+    help = (
+        "Store the demo catalog courses, updating title, description, and price to the demo values."
+    )
 
     def handle(self, *args, **options):
         fixture = Path(__file__).resolve().parents[2] / "fixtures" / "demo_products.json"
@@ -37,4 +39,6 @@ class Command(BaseCommand):
                 created += int(was_created)
                 updated += int(not was_created)
         CatalogCacheService.invalidate_all()
-        self.stdout.write(self.style.SUCCESS(f"Demo courses stored. created={created} updated={updated}"))
+        self.stdout.write(
+            self.style.SUCCESS(f"Demo courses stored. created={created} updated={updated}")
+        )

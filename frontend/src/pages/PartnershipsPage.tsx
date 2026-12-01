@@ -107,7 +107,7 @@ export const PartnershipsPage: React.FC = () => {
               return (
                 <li
                   key={step.order}
-                  className="overflow-hidden rounded-2xl border border-brand-border bg-white text-start shadow-xs"
+                  className="overflow-hidden rounded-2xl border border-brand-border bg-white text-start shadow-sm"
                 >
                   <button
                     type="button"
@@ -146,7 +146,7 @@ export const PartnershipsPage: React.FC = () => {
               (item) => (
                 <div
                   key={item}
-                  className="flex items-start gap-3 rounded-2xl border border-brand-border bg-white p-5 text-start shadow-xs"
+                  className="flex items-start gap-3 rounded-2xl border border-brand-border bg-white p-5 text-start shadow-sm"
                 >
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
                   <p className="text-sm font-medium text-brand-text">{item}</p>

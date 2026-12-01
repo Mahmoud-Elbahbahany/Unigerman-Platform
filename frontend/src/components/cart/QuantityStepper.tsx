@@ -34,7 +34,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
       <button
         type="button"
         onClick={() => addItem(product)}
-        className={`inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 min-h-[44px] cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 min-h-[44px] cursor-pointer ${
           variant === 'detail' ? 'px-8 py-3 text-base w-full sm:w-auto' : 'px-4 py-2 text-sm w-full'
         } ${className}`}
         aria-label={`${t('cart.enrollNow')} - ${title}`}
@@ -55,7 +55,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
         type="button"
         onClick={() => decrement(product.id)}
         disabled={quantity <= 1}
-        className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-100 shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer"
+        className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-100 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer"
         aria-label={`${t('cart.decreaseQuantity')} - ${title}`}
       >
         <Minus className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -73,7 +73,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
         type="button"
         disabled={quantity >= 10}
         onClick={() => increment(product.id)}
-        className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-100 shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer"
+        className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-100 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer"
         aria-label={`${t('cart.increaseQuantity')} - ${title}`}
       >
         <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />

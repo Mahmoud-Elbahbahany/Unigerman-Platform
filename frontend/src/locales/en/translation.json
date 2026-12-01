@@ -11,7 +11,9 @@
     "register": "Register",
     "logout": "Log Out",
     "partnerships": "Partnerships",
-    "services": "Services"
+    "services": "Services",
+    "menu": "Menu",
+    "courses": "Courses"
   },
   "hero": {
     "vocabDe": "Die Zukunft",
@@ -241,7 +243,8 @@
     "saveChanges": "Save Changes",
     "orderHistory": "Order History",
     "documentsTab": "Document Vault",
-    "securityTab": "Security Settings"
+    "securityTab": "Security Settings",
+    "emailUpdated": "Your email address has been updated."
   },
   "vault": {
     "title": "Document Vault",
@@ -288,7 +291,8 @@
     "billing_address_required": "Billing address is required.",
     "billing_address_min_10": "Billing address must be at least 10 characters.",
     "terms_required": "You must affirmatively agree to the terms and refund policy to proceed.",
-    "cart_empty_checkout": "Cart cannot be empty for checkout."
+    "cart_empty_checkout": "Cart cannot be empty for checkout.",
+    "email_already_exists": "An account with this email already exists."
   },
   "partnerships": {
     "title": "Academic Partnerships",
@@ -464,5 +468,17 @@
     "privacyBody": "Student personal information is processed to deliver study-in-Germany services. It may be shared with German universities, UniAssist, blocked-account banks (Sperrkonto), and the German Embassy only when that step of the service requires it, and not for unrelated marketing.",
     "termsTitle": "Terms of service",
     "termsBody": "Disputes are under Egyptian law and the courts of Cairo. UniGerman does not promise a German Embassy Cairo visa interview date."
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again.",
+    "cancel": "Cancel"
+  },
+  "inquiry": {
+    "errors": {
+      "institutionRequired": "Institution name is required.",
+      "roleRequired": "Role is required.",
+      "intentRequired": "Please describe your partnership inquiry."
+    }
   }
 }

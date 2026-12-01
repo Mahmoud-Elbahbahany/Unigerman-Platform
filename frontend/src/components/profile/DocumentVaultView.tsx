@@ -108,7 +108,7 @@ export const DocumentVaultView: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Vault Header & Quota Gauge */}
-      <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-gray-900">{t('vault.title')}</h2>
           <p className="text-xs text-gray-500 mt-1">{t('vault.subtitle')}</p>
@@ -148,7 +148,7 @@ export const DocumentVaultView: React.FC = () => {
           <p className="text-xs text-gray-500 mt-1">Please delete older files to upload new verification documents.</p>
         </div>
       ) : (
-        <form onSubmit={handleUploadSubmit} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs space-y-4">
+        <form onSubmit={handleUploadSubmit} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-gray-900">{t('vault.uploadTitle')}</h3>
 
           {uploadError && (
@@ -212,7 +212,7 @@ export const DocumentVaultView: React.FC = () => {
             <button
               type="submit"
               disabled={!selectedFile || uploadMutation.isPending}
-              className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center gap-2"
+              className="py-2.5 px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center gap-2"
             >
               {uploadMutation.isPending ? t('common.loading') : t('vault.uploadButton')}
             </button>
@@ -221,7 +221,7 @@ export const DocumentVaultView: React.FC = () => {
       )}
 
       {/* Documents List */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center text-sm text-gray-500">{t('common.loading')}</div>
         ) : documents.length === 0 ? (
@@ -298,7 +298,7 @@ export const DocumentVaultView: React.FC = () => {
       {/* Inline Preview Modal */}
       {previewDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
@@ -320,13 +320,14 @@ export const DocumentVaultView: React.FC = () => {
                 <iframe
                   src={documentApi.getDocumentPreviewUrl(previewDoc.id)}
                   title={previewDoc.filename}
+                  sandbox=""
                   className="w-full h-full rounded-xl border border-gray-200"
                 />
               ) : (
                 <img
                   src={documentApi.getDocumentPreviewUrl(previewDoc.id)}
                   alt={previewDoc.filename}
-                  className="max-w-full max-h-full object-contain rounded-xl shadow-xs"
+                  className="max-w-full max-h-full object-contain rounded-xl shadow-sm"
                 />
               )}
             </div>
@@ -337,7 +338,7 @@ export const DocumentVaultView: React.FC = () => {
       {/* Delete Confirmation Dialog */}
       {deleteDocId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >

@@ -1,67 +1,40 @@
-#!/bin/bash
-# ==============================================================================
-# UniGerman Disaster Recovery Database Restore Drill Script
-# Adheres strictly to Constitution Principle I:
-# - Validates backup archive integrity via gzip test.
-# - Restores clean schema into target database.
-# - Verifies table constraints and record integrity.
-# ==============================================================================
-
+#!/usr/bin/env bash
+# Encrypted PostgreSQL restore verification script (CRIT-12, FR-020)
 set -euo pipefail
+umask 077
 
-BACKUP_DIR="${BACKUP_DIR:-./backups}"
-DB_HOST="${POSTGRES_HOST:-localhost}"
-DB_PORT="${POSTGRES_PORT:-5432}"
-DB_USER="${POSTGRES_USER:-unigerman_app}"
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 <path-to-backup.sql.gz.age>" >&2
+  exit 1
+fi
+
+BACKUP_FILE="$1"
 DB_NAME="${POSTGRES_DB:-unigerman}"
+DB_USER="${POSTGRES_USER:-unigerman_app}"
+DB_CONTAINER="${POSTGRES_CONTAINER:-unigerman_postgres}"
 
-export PGPASSWORD="${POSTGRES_PASSWORD:-test_password}"
-export TZ="Africa/Cairo"
-
-MODE="${1:-}"
-TARGET_BACKUP="${2:-}"
-
-if [[ "${MODE}" != "--test" && -n "${MODE}" ]]; then
-    TARGET_BACKUP="${MODE}"
-    MODE=""
+if [[ ! -f "${BACKUP_FILE}" || ! -s "${BACKUP_FILE}" ]]; then
+  echo "ERROR: Backup file does not exist or is empty: ${BACKUP_FILE}" >&2
+  exit 1
 fi
 
-if [[ -z "${TARGET_BACKUP}" ]]; then
-    # Pick the latest backup in the backup directory
-    TARGET_BACKUP=$(find "${BACKUP_DIR}" -type f -name "unigerman_backup_*.sql.gz" | sort -r | head -n 1 || true)
+if [[ -z "${AGE_IDENTITY_FILE:-}" || ! -f "${AGE_IDENTITY_FILE}" ]]; then
+  echo "ERROR: AGE_IDENTITY_FILE must point to a valid age private key." >&2
+  exit 1
 fi
 
-if [[ -z "${TARGET_BACKUP}" || ! -f "${TARGET_BACKUP}" ]]; then
-    echo "ERROR: No valid backup file found in '${BACKUP_DIR}' to restore."
-    exit 1
+command -v age >/dev/null 2>&1 || { echo "ERROR: age CLI not found." >&2; exit 1; }
+command -v docker >/dev/null 2>&1 || { echo "ERROR: docker CLI not found." >&2; exit 1; }
+
+echo "Restoring encrypted backup ${BACKUP_FILE} into ${DB_NAME}..."
+age -d -i "${AGE_IDENTITY_FILE}" "${BACKUP_FILE}" \
+  | gunzip \
+  | docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U "${DB_USER}" -d "${DB_NAME}"
+
+TABLE_COUNT="$(docker exec "${DB_CONTAINER}" psql -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';" -U "${DB_USER}" -d "${DB_NAME}" | tr -d '[:space:]')"
+if [[ -z "${TABLE_COUNT}" || "${TABLE_COUNT}" -le 0 ]]; then
+  echo "ERROR: Restore verification failed — public schema has 0 tables." >&2
+  exit 1
 fi
 
-echo "[$(date -Iseconds)] Selected backup archive: ${TARGET_BACKUP}"
-
-# Step 1: Validate gzip checksum integrity
-echo "[$(date -Iseconds)] Verifying archive integrity..."
-gzip -t "${TARGET_BACKUP}"
-echo "[$(date -Iseconds)] Archive integrity verified (checksum OK)."
-
-# Step 2: Restore into database
-if [[ "${MODE}" == "--test" ]]; then
-    TEST_DB="unigerman_restore_drill"
-    echo "[$(date -Iseconds)] Running disaster recovery drill into clean database '${TEST_DB}'..."
-    if [ -n "$(docker ps -q -f name=unigerman_postgres 2>/dev/null)" ]; then
-        docker exec unigerman_postgres psql -U "${DB_USER}" -d postgres -c "DROP DATABASE IF EXISTS ${TEST_DB};" >/dev/null
-        docker exec unigerman_postgres psql -U "${DB_USER}" -d postgres -c "CREATE DATABASE ${TEST_DB};" >/dev/null
-        gunzip -c "${TARGET_BACKUP}" | docker exec -i unigerman_postgres psql -U "${DB_USER}" -d "${TEST_DB}" >/dev/null
-        TABLE_COUNT=$(docker exec unigerman_postgres psql -U "${DB_USER}" -d "${TEST_DB}" -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';")
-        echo "[$(date -Iseconds)] Restore drill verified: ${TABLE_COUNT// /} tables restored cleanly."
-        docker exec unigerman_postgres psql -U "${DB_USER}" -d postgres -c "DROP DATABASE ${TEST_DB};" >/dev/null
-    fi
-else
-    echo "[$(date -Iseconds)] Restoring into database '${DB_NAME}'..."
-    if command -v psql >/dev/null 2>&1; then
-        gunzip -c "${TARGET_BACKUP}" | psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" >/dev/null
-    elif [ -n "$(docker ps -q -f name=unigerman_postgres 2>/dev/null)" ]; then
-        gunzip -c "${TARGET_BACKUP}" | docker exec -i unigerman_postgres psql -U "${DB_USER}" -d "${DB_NAME}" >/dev/null
-    fi
-fi
-
-echo "[$(date -Iseconds)] Restore drill completed successfully in < 15 minutes."
+echo "Restore verified successfully: ${TABLE_COUNT} tables present in public schema."

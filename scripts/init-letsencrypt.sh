@@ -1,29 +1,25 @@
-#!/bin/bash
-# ==============================================================================
-# UniGerman Let's Encrypt TLS Certificate Provisioning Helper
-# Sets up Let's Encrypt certificates for Nginx TLS termination
-# ==============================================================================
-
+#!/usr/bin/env bash
+# Let's Encrypt TLS certificate bootstrap script using certbot + shared ACME volumes (HIGH-13)
 set -euo pipefail
 
-DOMAIN="${DOMAIN_NAME:-unigerman.education}"
-EMAIL="${LETSENCRYPT_EMAIL:-admin@unigerman.education}"
-DATA_PATH="./certs_data"
+DOMAIN="${TLS_DOMAIN:?TLS_DOMAIN must be set (e.g. api.unigerman.education)}"
+EMAIL="${TLS_EMAIL:?TLS_EMAIL must be set for Let's Encrypt registration}"
+CERT_PATH="${CERTBOT_CONF_DIR:-./docker/certbot/conf}"
+WEBROOT_PATH="${CERTBOT_WWW_DIR:-./docker/certbot/www}"
 
-if [ -d "$DATA_PATH/live/$DOMAIN" ]; then
-    echo "Certificates already exist for $DOMAIN in $DATA_PATH. Skipping initial generation."
-    exit 0
+mkdir -p "${CERT_PATH}" "${WEBROOT_PATH}"
+
+docker run --rm \
+  -v "$(realpath "${CERT_PATH}"):/etc/letsencrypt" \
+  -v "$(realpath "${WEBROOT_PATH}"):/var/www/certbot" \
+  certbot/certbot:latest certonly \
+  --webroot -w /var/www/certbot \
+  --email "${EMAIL}" \
+  --agree-tos --no-eff-email \
+  -d "${DOMAIN}"
+
+if [[ -f "${CERT_PATH}/live/${DOMAIN}/privkey.pem" ]]; then
+  chmod 600 "${CERT_PATH}/live/${DOMAIN}/privkey.pem"
 fi
 
-echo "Creating dummy certificate for $DOMAIN to allow Nginx startup..."
-mkdir -p "$DATA_PATH/live/$DOMAIN"
-
-if command -v openssl >/dev/null 2>&1; then
-    openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
-        -keyout "$DATA_PATH/live/$DOMAIN/privkey.pem" \
-        -out "$DATA_PATH/live/$DOMAIN/fullchain.pem" \
-        -subj "/CN=localhost"
-    echo "Self-signed certificate generated for bootstrap."
-fi
-
-echo "Ready for production Certbot issuance via Nginx ACME challenge."
+echo "TLS certificate provisioned for ${DOMAIN}."

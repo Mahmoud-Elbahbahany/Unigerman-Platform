@@ -21,7 +21,7 @@ export const CartBadge: React.FC = () => {
       {totalItems > 0 && (
         <span
           data-testid="cart-badge-count"
-          className="absolute -top-1 -end-1 bg-primary-600 text-white text-[11px] font-bold rounded-full h-5 min-w-[20px] px-1 inline-flex items-center justify-center shadow-xs ring-2 ring-white transform transition-transform duration-150 scale-100"
+          className="absolute -top-1 -end-1 bg-primary-600 text-white text-[11px] font-bold rounded-full h-5 min-w-[20px] px-1 inline-flex items-center justify-center shadow-sm ring-2 ring-white transform transition-transform duration-150 scale-100"
           aria-hidden="true"
         >
           {totalItems > 99 ? '99+' : totalItems}

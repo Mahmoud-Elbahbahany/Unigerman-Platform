@@ -61,7 +61,10 @@ class PaymobGateway(PaymentGateway):
                 methods = [int(self.integration_id)]
 
         frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:5173").rstrip("/")
-        redirection_url = f"{frontend_url}/en/orders/{order.order_number}/"
+        order_locale = getattr(order, "locale", "en") or "en"
+        if order_locale not in ("en", "ar"):
+            order_locale = "en"
+        redirection_url = f"{frontend_url}/{order_locale}/orders/{order.order_number}/"
         notification_url = f"{getattr(settings, 'BACKEND_URL', 'http://localhost:8000').rstrip('/')}/api/v1/webhooks/paymob/"
 
         billing_data = {
@@ -97,12 +100,16 @@ class PaymobGateway(PaymentGateway):
         url = f"{self.base_url}/v1/intention/"
 
         try:
-            response = requests.post(url, json=payload, headers=headers, timeout=10)
+            session = getattr(self, "_session", None)
+            if session is None:
+                session = requests.Session()
+                self._session = session
+            response = session.post(url, json=payload, headers=headers, timeout=(3, 7))
             if response.status_code in (200, 201):
                 data = response.json()
                 client_secret = data.get("client_secret", "")
                 public_key = self.public_key
-                checkout_url = f"https://accept.paymob.com/unifiedcheckout/?publicKey={public_key}&clientSecret={client_secret}"
+                checkout_url = f"{self.base_url}/unifiedcheckout/?publicKey={public_key}&clientSecret={client_secret}"
                 intention_id = str(data.get("id", ""))
                 return PaymentIntentionResult(
                     intention_id=intention_id,
@@ -112,7 +119,7 @@ class PaymobGateway(PaymentGateway):
                 )
             else:
                 logger.warning(
-                    "Paymob Intention API returned status %s: %s",
+                    "Paymob Intention API returned status %s: %.500s",
                     response.status_code,
                     response.text,
                 )
@@ -229,17 +236,44 @@ class PaymobGateway(PaymentGateway):
             raw_payload=payload,
         )
 
-    def query_transaction(self, transaction_id: str) -> dict[str, Any] | None:
-        """Query Paymob Transaction Inquiry API for reconciliation (TRK-002)."""
-        url = f"{self.base_url}/api/acceptance/transactions/{transaction_id}"
+    def query_transaction(self, intention_or_reference: str) -> dict[str, Any] | None:
+        """Query Paymob Intention / Transaction Inquiry API for reconciliation (CRIT-05).
+
+        Queries ``GET /v1/intention/{id}/`` with the secret-key Bearer token and
+        verifies EGP currency before returning the normalized transaction payload.
+        """
+        url = f"{self.base_url}/v1/intention/{intention_or_reference}/"
         headers = {
-            "Authorization": f"Bearer {self.secret_key}",
+            "Authorization": f"Token {self.secret_key}",
             "Content-Type": "application/json",
         }
         try:
-            response = requests.get(url, headers=headers, timeout=10)
+            session = getattr(self, "_session", None)
+            if session is None:
+                session = requests.Session()
+                self._session = session
+            response = session.get(url, headers=headers, timeout=(3, 7))
             if response.status_code == 200:
-                return response.json()
+                data = response.json()
+                if not isinstance(data, dict):
+                    return None
+                currency = str(
+                    data.get("intention_detail", {}).get("currency") or data.get("currency") or ""
+                ).upper()
+                if currency and currency != "EGP":
+                    logger.error(
+                        "Paymob reconciliation currency mismatch for %s: %s",
+                        intention_or_reference,
+                        currency,
+                    )
+                    return None
+                return data
+            logger.warning(
+                "Paymob intention inquiry returned %s for %s: %.500s",
+                response.status_code,
+                intention_or_reference,
+                response.text,
+            )
         except Exception as e:
-            logger.error("Paymob query_transaction error for tx %s: %s", transaction_id, e)
+            logger.error("Paymob query_transaction error for %s: %s", intention_or_reference, e)
         return None
