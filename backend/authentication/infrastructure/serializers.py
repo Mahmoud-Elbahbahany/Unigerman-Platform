@@ -19,6 +19,7 @@ class UserResponseSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "email",
+            "full_name",
             "phone",
             "is_email_verified",
             "is_staff",
@@ -30,6 +31,7 @@ class UserResponseSerializer(serializers.ModelSerializer):
 class RegisterRequestSerializer(serializers.Serializer):
     """Payload for student registration."""
 
+    full_name = serializers.CharField(min_length=2, max_length=150, trim_whitespace=True)
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(min_length=12, max_length=128, write_only=True)
     phone = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")

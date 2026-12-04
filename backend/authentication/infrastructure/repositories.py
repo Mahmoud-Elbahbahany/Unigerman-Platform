@@ -84,7 +84,9 @@ class DjangoUserRepository(UserRepositoryPort):
         normalized = email.strip().lower()
         return UserModel.objects.filter(email=normalized).exists()
 
-    def create_user(self, email: str, password_raw: str, phone: str = "") -> UserEntity:
+    def create_user(
+        self, email: str, password_raw: str, phone: str = "", full_name: str = ""
+    ) -> UserEntity:
         normalized = email.strip().lower()
         if self.email_exists(normalized):
             raise EmailAlreadyExistsError(f"Email '{normalized}' is already registered.")
@@ -93,6 +95,7 @@ class DjangoUserRepository(UserRepositoryPort):
             email=normalized,
             password=password_raw,
             phone=phone.strip(),
+            full_name=full_name.strip(),
             is_email_verified=False,
             is_totp_enabled=False,
         )
@@ -211,10 +214,22 @@ class DjangoTokenRepository(TokenRepositoryPort):
 class DjangoDocumentVaultRepository(DocumentVaultPort):
     """Repository adapter implementing DocumentVaultPort using PostgreSQL bytea."""
 
-    MAX_QUOTA = 10
+    MAX_QUOTA = 20
+    MAX_TOTAL_BYTES = 50 * 1024 * 1024
 
     def count_user_documents(self, user_id: UUID) -> int:
         return DocumentVaultRecord.objects.filter(user_id=user_id).count()
+
+    def get_user_storage_bytes(self, user_id: UUID) -> int:
+        from django.db.models import Sum
+
+        total = DocumentVaultRecord.objects.filter(user_id=user_id).aggregate(
+            total=Sum("file_size_bytes")
+        )["total"]
+        return int(total or 0)
+
+    def lock_student_for_upload(self, user_id: UUID) -> None:
+        UserModel.objects.select_for_update().get(id=user_id)
 
     def list_user_documents(self, user_id: UUID) -> list[DocumentMetadataEntity]:
         records = (
@@ -252,10 +267,24 @@ class DjangoDocumentVaultRepository(DocumentVaultPort):
         mime_type: str,
         file_bytes: bytes,
     ) -> DocumentMetadataEntity:
+        self.lock_student_for_upload(user_id)
+
         current_count = self.count_user_documents(user_id)
         if current_count >= self.MAX_QUOTA:
             raise DocumentQuotaExceededError(
-                f"Document vault quota reached ({self.MAX_QUOTA} documents maximum)."
+                current_count=current_count,
+                max_quota=self.MAX_QUOTA,
+                message=f"Document vault quota reached ({self.MAX_QUOTA} documents maximum).",
+                code="file_count_quota_exceeded",
+            )
+
+        current_bytes = self.get_user_storage_bytes(user_id)
+        if current_bytes + len(file_bytes) > self.MAX_TOTAL_BYTES:
+            raise DocumentQuotaExceededError(
+                current_count=current_count,
+                max_quota=self.MAX_QUOTA,
+                message="Document vault storage quota exceeded (50 MB maximum per student).",
+                code="storage_quota_exceeded",
             )
 
         cat_clean = category.strip().lower()

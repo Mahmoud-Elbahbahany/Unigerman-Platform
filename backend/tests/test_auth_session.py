@@ -46,6 +46,7 @@ class TestRegistration:
     @patch("authentication.infrastructure.tasks.send_verification_email_task.delay")
     def test_register_student_success(self, mock_email_task, api_client):
         payload = {
+            "full_name": "Test Student",
             "email": "student@example.com",
             "password": "SecurePassword123!",
             "phone": "+201234567890",
@@ -84,6 +85,7 @@ class TestRegistration:
     def test_register_duplicate_email_rejected_with_409(self, api_client):
         User.objects.create_user(email="duplicate@example.com", password="ValidPassword123!")
         payload = {
+            "full_name": "Duplicate Student",
             "email": "duplicate@example.com",
             "password": "AnotherValidPassword123!",
         }
@@ -165,7 +167,11 @@ class TestEmailVerification:
         # Register user
         reg_resp = api_client.post(
             "/api/v1/auth/register/",
-            {"email": "verify@example.com", "password": "Password12345!"},
+            {
+                "full_name": "Verify Student",
+                "email": "verify@example.com",
+                "password": "Password12345!",
+            },
             format="json",
         )
         assert reg_resp.status_code == status.HTTP_201_CREATED

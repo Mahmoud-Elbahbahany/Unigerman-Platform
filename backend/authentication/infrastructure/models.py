@@ -65,6 +65,12 @@ class User(AbstractBaseUser, PermissionsMixin):
         db_index=True,
         help_text="Student or staff primary login email.",
     )
+    full_name = models.CharField(
+        max_length=150,
+        blank=True,
+        default="",
+        help_text="Student full name (2-150 characters, required on registration).",
+    )
     phone = models.CharField(
         max_length=32,
         blank=True,

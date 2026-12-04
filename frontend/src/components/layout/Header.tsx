@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Globe, LogOut, Menu, ShoppingBag, User } from 'lucide-react';
+import { ArrowRight, Globe, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../store/cartStore';
@@ -56,7 +56,7 @@ export const Header: React.FC = () => {
           <Link
             to={`/${lang}`}
             className="group flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-            aria-label="UniGerman Egypt Home"
+            aria-label={lang === 'ar' ? 'الصفحة الرئيسية ليوني جيرمان مصر' : 'UniGerman Egypt Home'}
           >
             <span className={`rounded-xl border p-1 shadow-sm ${light ? 'border-white/40 bg-white/90' : 'border-brand-border/60 bg-white'}`}>
               <img src="/images/logo.jpg" alt="" width={44} height={44} className="h-10 w-10 object-cover sm:h-11 sm:w-11" />
@@ -99,7 +99,7 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => switchLanguage(lang === 'en' ? 'ar' : 'en')}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold ${chip}`}
-              aria-label={lang === 'en' ? 'Switch language to العربية' : 'Switch language to English'}
+              aria-label={lang === 'en' ? 'Switch language to العربية' : 'التبديل إلى اللغة الإنجليزية'}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{lang === 'en' ? 'العربية' : 'English'}</span>
@@ -149,7 +149,7 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => switchLanguage(lang === 'en' ? 'ar' : 'en')}
               className={`inline-flex min-h-[44px] items-center gap-1 rounded-lg border px-2.5 text-xs font-bold ${chip}`}
-              aria-label={lang === 'en' ? 'Switch language to العربية' : 'Switch language to English'}
+              aria-label={lang === 'en' ? 'Switch language to العربية' : 'التبديل إلى اللغة الإنجليزية'}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{lang === 'en' ? 'العربية' : 'EN'}</span>
@@ -171,10 +171,14 @@ export const Header: React.FC = () => {
               type="button"
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl ${light ? 'bg-white/15 text-white' : 'bg-brand-purple-soft text-brand-primary'}`}
               aria-expanded={menuOpen}
-              aria-label={t('nav.menu', 'Menu')}
+              aria-label={menuOpen ? (lang === 'ar' ? 'إغلاق القائمة' : 'Close menu') : t('nav.menu', 'Menu')}
               onClick={() => setMenuOpen((open) => !open)}
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              {menuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>

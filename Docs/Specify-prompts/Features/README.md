@@ -93,3 +93,15 @@ Run one prompt per `/speckit-specify` call, in order from Specify-01 through Spe
 3. Confirm `specs/00N-…/spec.md` matches the header directory in that file.
 4. Specify-01 has one open clarification (Sentry versus PostgreSQL error logs). Specify-05 has two (login lockout window, reset-link lifetime). Answer those, then continue. The other eight prompts list no clarifications.
 5. Continue with `/speckit-plan` and `/speckit-tasks` for that feature before starting the next prompt.
+
+---
+
+## Converge 1 Execution Order & Dependency Roadmap (Post-Specify-10)
+
+Following the 6-perspective Converge 1 audit (`2026-12-04`), execute the remaining remediation and new feature prompts in this exact order:
+
+| Order | Prompt File | Type | Why This Order |
+| :---: |---|---|---|
+| **1st** | [Audit/audit_report_remediation_converge_1.md](../Audit/audit_report_remediation_converge_1.md) | **Remediation Only** | Fixes P0 Document Vault gating/quotas, P1 form validation/accessibility, routing (`/catalog` → `/courses`), RTL/mobile overlaps, API/OpenAPI parity, and dead code. Must land first so new dashboards are built on a clean, accessible, spec-aligned foundation. |
+| **2nd** | [Specify-11-guest-boundary-and-role-dashboards.md](./Specify-11-guest-boundary-and-role-dashboards.md) | **New Feature** | Enforces the **Strict Guest Browse-Only** policy (redirecting all non-catalog/non-auth routes to `/:lang/login`) and implements the 3 authenticated role dashboards (Student, Staff Advisor + University CRM, Superuser Governance). |
+| **3rd** | [Specify-12-paymob-refunds-notifications-and-totp-recovery.md](./Specify-12-paymob-refunds-notifications-and-totp-recovery.md) | **New Feature** | Connects `OrderRefundService` to Paymob's refund API, adds automated bilingual refund/cancellation emails via Celery, and adds 8 single-use TOTP backup recovery codes for Staff/Superusers. |

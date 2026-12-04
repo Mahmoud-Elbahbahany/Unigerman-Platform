@@ -30,7 +30,10 @@ class ListDocumentsUseCase:
 
 
 class UploadDocumentUseCase:
-    """Enforces email verification, 5 MB file size limit, pure-Python magic bytes, and 10-document quota."""
+    """Enforces email verification, 5 MB file size limit, pure-Python magic bytes, and per-student quotas (20 files / 50 MB)."""
+
+    MAX_FILE_COUNT = 20
+    MAX_TOTAL_BYTES = 50 * 1024 * 1024
 
     def __init__(
         self,
@@ -56,10 +59,24 @@ class UploadDocumentUseCase:
                 "Email verification is required before uploading documents to vault."
             )
 
-        if self.doc_repo.count_user_documents(user_id) >= 10:
-            raise DocumentQuotaExceededError(10, 10)
+        current_count = self.doc_repo.count_user_documents(user_id)
+        if current_count >= self.MAX_FILE_COUNT:
+            raise DocumentQuotaExceededError(
+                current_count=current_count,
+                max_quota=self.MAX_FILE_COUNT,
+                code="file_count_quota_exceeded",
+            )
 
-        # Inspect binary magic bytes
+        current_bytes = self.doc_repo.get_user_storage_bytes(user_id)
+        if current_bytes + len(file_bytes) > self.MAX_TOTAL_BYTES:
+            raise DocumentQuotaExceededError(
+                current_count=current_count,
+                max_quota=self.MAX_FILE_COUNT,
+                message="Document vault storage quota exceeded (50 MB maximum per student).",
+                code="storage_quota_exceeded",
+            )
+
+        # Inspect binary magic bytes and 5 MB per-file limit
         validated_mime = validate_uploaded_document(file_bytes, filename=filename)
 
         return self.doc_repo.save_document(

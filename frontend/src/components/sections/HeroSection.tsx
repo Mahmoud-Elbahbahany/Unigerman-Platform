@@ -157,7 +157,9 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
                 <span className="text-[11px] font-semibold text-white/75 sm:text-xs">{t('hero.metricCurriculum')}</span>
               </div>
               <div>
-                <span className="block text-2xl font-black text-white sm:text-3xl">Max 10</span>
+                <span className="block text-2xl font-black text-white sm:text-3xl">
+                  {isRtl ? 'بحد أقصى 10' : 'Max 10'}
+                </span>
                 <span className="text-[11px] font-semibold text-white/75 sm:text-xs">{t('hero.metricCohort')}</span>
               </div>
             </div>
@@ -182,7 +184,7 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
                   </span>
                 </div>
 
-                <div className="absolute inset-x-5 bottom-5 text-start text-white">
+                <div className="absolute inset-x-5 bottom-5 text-start text-white md:pe-64">
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
                     <span className="inline-block rounded-md bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand-accent-soft backdrop-blur-md">
                       {isRtl ? 'أكاديمية اللغة الألمانية' : 'German Language Academy'}
@@ -200,7 +202,7 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
               </div>
 
               {/* Interactive Flippable Vocabulary Flashcard */}
-              <div className="absolute -end-2 -top-6 z-30 w-52 rounded-2xl border border-white/80 bg-white/95 p-4 text-start text-brand-primary shadow-elevated backdrop-blur-md sm:-end-6 sm:-top-8 sm:w-60">
+              <div className="relative z-30 mt-4 w-full rounded-2xl border border-white/80 bg-white/95 p-4 text-start text-brand-primary shadow-elevated backdrop-blur-md sm:absolute sm:-end-6 sm:-top-8 sm:mt-0 sm:w-60">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-accent">
                     {isRtl ? currentWord.categoryAr : currentWord.categoryEn}
@@ -223,13 +225,13 @@ export const HeroSection: React.FC<{ lang: string }> = ({ lang }) => {
                 >
                   {!flipped ? (
                     <div className="space-y-1.5">
-                      <span className="block text-xl font-black tracking-tight text-brand-primary sm:text-2xl">
+                      <span dir="ltr" className="block text-xl font-black tracking-tight text-brand-primary sm:text-2xl">
                         {currentWord.fullDe}
                       </span>
-                      <span className="block font-mono text-[11px] text-brand-muted">
+                      <span dir="ltr" className="block font-mono text-[11px] text-brand-muted">
                         {currentWord.phonetic}
                       </span>
-                      <p className="line-clamp-2 border-t border-brand-border/40 pt-1 text-xs italic text-brand-primary/80">
+                      <p dir="ltr" className="line-clamp-2 border-t border-brand-border/40 pt-1 text-xs italic text-brand-primary/80">
                         &ldquo;{currentWord.sentence}&rdquo;
                       </p>
                       <span className="flex items-center gap-1 pt-1 text-[10px] font-bold text-brand-accent">
