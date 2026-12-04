@@ -18,6 +18,10 @@ export function useLanguage() {
       void i18n.changeLanguage(currentLang);
     }
     updateDocumentDirection(currentLang);
+    document.title =
+      currentLang === 'ar'
+        ? 'يوني جيرمان مصر — دورات اللغة الألمانية والاستشارات الأكاديمية'
+        : 'UniGerman Egypt — German Language & Academic Advisory';
   }, [currentLang, i18n]);
 
   const switchLanguage = (newLang: SupportedLanguage) => {

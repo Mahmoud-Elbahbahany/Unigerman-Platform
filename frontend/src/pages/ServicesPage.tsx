@@ -89,19 +89,31 @@ export const ServicesPage: React.FC = () => {
                   {sector.summary}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    to={`/${lang}/courses`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-button bg-brand-gradient px-5 text-sm font-bold text-white shadow-sm"
-                  >
-                    <span>{t('hero.explore')}</span>
-                    <ArrowRight className="h-4 w-4 rtl-flip" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    to={`/${lang}/contact`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-button border border-brand-border bg-white px-5 text-sm font-bold text-brand-primary hover:border-brand-primary"
-                  >
-                    <span>{t('nav.contact')}</span>
-                  </Link>
+                  {sector.id === 'study' ? (
+                    <>
+                      <Link
+                        to={`/${lang}/courses`}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-button bg-brand-gradient px-5 text-sm font-bold text-white shadow-sm"
+                      >
+                        <span>{t('hero.explore')}</span>
+                        <ArrowRight className="h-4 w-4 rtl-flip" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        to={`/${lang}/contact?sector=${encodeURIComponent(sector.id)}`}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-button border border-brand-border bg-white px-5 text-sm font-bold text-brand-primary hover:border-brand-primary"
+                      >
+                        <span>{t('nav.contact')}</span>
+                      </Link>
+                    </>
+                  ) : (
+                    <Link
+                      to={`/${lang}/contact?sector=${encodeURIComponent(sector.id)}`}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-button bg-brand-gradient px-5 text-sm font-bold text-white shadow-sm"
+                    >
+                      <span>{isRtl ? 'استفسر عن هذا القطاع' : 'Inquire About This Sector'}</span>
+                      <ArrowRight className="h-4 w-4 rtl-flip" aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

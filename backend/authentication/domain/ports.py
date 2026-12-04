@@ -25,7 +25,9 @@ class UserRepositoryPort(ABC):
         """Check if email is already registered."""
 
     @abstractmethod
-    def create_user(self, email: str, password_raw: str, phone: str = "") -> UserEntity:
+    def create_user(
+        self, email: str, password_raw: str, phone: str = "", full_name: str = ""
+    ) -> UserEntity:
         """Create new student account with Argon2 hashing."""
 
     @abstractmethod
@@ -78,6 +80,14 @@ class DocumentVaultPort(ABC):
     @abstractmethod
     def count_user_documents(self, user_id: UUID) -> int:
         """Count active documents owned by user."""
+
+    def get_user_storage_bytes(self, user_id: UUID) -> int:
+        """Return total stored bytes across active documents owned by user."""
+        return 0
+
+    def lock_student_for_upload(self, user_id: UUID) -> None:
+        """Acquire a per-student serialization lock before quota check and insert."""
+        return None
 
     @abstractmethod
     def list_user_documents(self, user_id: UUID) -> list[DocumentMetadataEntity]:

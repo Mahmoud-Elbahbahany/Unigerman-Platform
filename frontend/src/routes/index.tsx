@@ -45,8 +45,14 @@ const PrivacyPage = lazy(() => import('../pages/legal/PrivacyPage').then((m) => 
 const TermsPage = lazy(() => import('../pages/legal/TermsPage').then((m) => ({ default: m.TermsPage })));
 
 const RouteFallback: React.FC = () => (
-  <div className="flex min-h-[40vh] items-center justify-center p-8" role="status" aria-live="polite">
-    <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
+  <div
+    className="flex min-h-[40vh] items-center justify-center p-8"
+    role="status"
+    aria-live="polite"
+    aria-label="Loading page"
+  >
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" aria-hidden="true" />
+    <span className="sr-only">Loading...</span>
   </div>
 );
 
@@ -111,6 +117,7 @@ export const AppRoutes: React.FC = () => {
         <Route index element={<HomePage />} />
         <Route path="courses" element={<CatalogPage />} />
         <Route path="courses/:slug" element={<ProductDetailPage />} />
+        <Route path="catalog" element={<Navigate to="../courses" replace />} />
         <Route path="products" element={<CatalogPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
         <Route path="about" element={<AboutPage />} />

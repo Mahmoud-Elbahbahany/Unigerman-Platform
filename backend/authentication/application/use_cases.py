@@ -67,10 +67,16 @@ class RegisterStudentUseCase:
         self.user_repo = user_repo
         self.token_repo = token_repo
 
-    def execute(self, email: str, password_raw: str, phone: str = "") -> tuple[UserEntity, str]:
+    def execute(
+        self, email: str, password_raw: str, phone: str = "", full_name: str = ""
+    ) -> tuple[UserEntity, str]:
         email_clean = email.strip().lower()
         if not re.match(r"^[^@]+@[^@]+\.[^@]+$", email_clean):
             raise InvalidCredentialsError("Invalid email address format.")
+
+        full_name_clean = full_name.strip()
+        if full_name_clean and not (2 <= len(full_name_clean) <= 150):
+            raise InvalidCredentialsError("Full name must be between 2 and 150 characters.")
 
         if len(password_raw) < 12:
             raise InvalidCredentialsError("Password must be at least 12 characters long.")
@@ -86,7 +92,12 @@ class RegisterStudentUseCase:
         if self.user_repo.email_exists(email_clean):
             raise EmailAlreadyRegisteredError(f"Email '{email_clean}' is already registered.")
 
-        user = self.user_repo.create_user(email=email_clean, password_raw=password_raw, phone=phone)
+        user = self.user_repo.create_user(
+            email=email_clean,
+            password_raw=password_raw,
+            phone=phone,
+            full_name=full_name_clean,
+        )
 
         # Generate secure random token (24-hour expiration)
         raw_token = secrets.token_urlsafe(32)

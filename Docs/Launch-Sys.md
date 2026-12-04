@@ -3,11 +3,11 @@
 All commands run from the repository root:
 
 ```text
-/run/media/mahmoud-g-m/__Chaos__10011_12/EmpireOfChaos/Freelance Projects/unigerman-Platform
+/run/media/mahmoud-g-m/__Chaos__10011_1/EmpireOfChaos/Freelance Projects/unigerman-Platform
 ```
 
 ```bash
-cd "/run/media/mahmoud-g-m/__Chaos__10011_12/EmpireOfChaos/Freelance Projects/unigerman-Platform"
+cd "/run/media/mahmoud-g-m/__Chaos__10011_1/EmpireOfChaos/Freelance Projects/unigerman-Platform"
 ```
 
 Docker Compose reads `docker-compose.yml` and, when present, `docker-compose.override.yml`. The override mounts `./backend` into Django and Celery, sets `DJANGO_DEBUG=True`, and starts Gunicorn with `--reload`.
@@ -92,7 +92,7 @@ docker compose exec django python manage.py seed_catalog
 
 `seed_catalog` loads 11 categories and 100 products and is safe to run again.
 
-Optional staff user. The admin URL is `ADMIN_URL_PATH` in `.env` (template default `unigerman-secure-admin-portal/`):
+Optional staff user. The admin URL is `ADMIN_URL_PATH` in `.env` (default `secure-admin-portal/` in `backend/config/settings.py`):
 
 ```bash
 docker compose exec django python manage.py createsuperuser

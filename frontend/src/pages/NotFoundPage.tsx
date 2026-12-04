@@ -20,7 +20,7 @@ export const NotFoundPage: React.FC = () => {
         {t('states.serviceNotFoundDesc')}
       </p>
       <Link
-        to={`/${lang}`}
+        to={`/${lang}/courses`}
         className="inline-flex items-center justify-center px-5 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 active:bg-primary-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 min-h-[44px] shadow-sm"
       >
         {isRtl ? (

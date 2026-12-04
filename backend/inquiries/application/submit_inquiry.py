@@ -25,8 +25,9 @@ def submit(*, name, email, phone, branch_id, service_interest, message) -> Inqui
         errors["phone"] = ["Enter an Egyptian mobile number."]
     if branch_id not in BRANCHES:
         errors["branchId"] = ["Choose New Cairo or Maadi."]
+    service_interest = (service_interest or "").strip() or "general-inquiry"
     slugs = {item.id for item in list_published_categories()}
-    if service_interest not in slugs:
+    if service_interest != "general-inquiry" and service_interest not in slugs:
         errors["serviceInterest"] = ["Choose a published service."]
     try:
         message = validate_message(message)

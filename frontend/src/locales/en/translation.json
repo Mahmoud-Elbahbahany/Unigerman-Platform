@@ -273,6 +273,8 @@
   },
   "validation": {
     "email_required": "Email address is required.",
+    "full_name_invalid": "Please enter your full name (2 to 150 characters).",
+    "register_failed": "Could not create your account. Please check your details and try again.",
     "email_invalid": "Please enter a valid email address.",
     "email_too_long": "Email address must not exceed 254 characters.",
     "password_required": "Password is required.",

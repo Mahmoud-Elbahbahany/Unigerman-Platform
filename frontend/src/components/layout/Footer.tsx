@@ -65,7 +65,9 @@ export const Footer: React.FC = () => {
                   <span className="block font-bold text-white">
                     {isRtl ? 'فرع القاهرة الجديدة:' : 'New Cairo Branch:'}
                   </span>
-                  Block 53, Capital Mall, 2nd Floor, First District, New Cairo
+                  {isRtl
+                    ? 'بلوك 53، كابيتال مول، الدور الثاني، الحي الأول، القاهرة الجديدة'
+                    : 'Block 53, Capital Mall, 2nd Floor, First District, New Cairo'}
                 </span>
               </p>
               <p className="flex items-start gap-2.5">
@@ -74,7 +76,9 @@ export const Footer: React.FC = () => {
                   <span className="block font-bold text-white">
                     {isRtl ? 'مركز استشارات المعادي:' : 'Maadi Advisory Hub:'}
                   </span>
-                  4H/4 Salem Abdelsalam St, El Laselky District, Maadi, Cairo
+                  {isRtl
+                    ? '4ح/4 شارع سالم عبد السلام، حي اللاسلكي، المعادي، القاهرة'
+                    : '4H/4 Salem Abdelsalam St, El Laselky District, Maadi, Cairo'}
                 </span>
               </p>
               <p className="flex items-center gap-2.5">

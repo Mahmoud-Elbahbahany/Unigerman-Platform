@@ -119,7 +119,7 @@ export const PartnershipsPage: React.FC = () => {
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-purple-soft text-xs font-black text-brand-primary">
                         {step.order}
                       </span>
-                      <span className="text-base">{step.order}. {step.title}</span>
+                      <span className="text-base">{step.title}</span>
                     </span>
                     <ChevronDown
                       className={`h-5 w-5 shrink-0 text-brand-muted transition-transform ${open ? 'rotate-180' : ''}`}

@@ -20,7 +20,7 @@ This executive summary outlines the strategic findings of the system audit, key 
 ## 2. Key Business Objectives
 
 1. **E-Commerce Conversion Optimization:** Transform the current static checkout stub into an active e-commerce engine by integrating localized Egyptian payment gateways (Paymob / Fawry / Mobile Wallets / Cards), driving a **+35% increase** in online order completion within 6 months.
-2. **Platform & SEO Stabilization:** Fix critical SvelteKit SSR hydration race conditions on direct `/products/<slug>` links and deploy automated XML sitemaps to ensure 100% indexing of all 100 service landing pages across search engines.
+2. **Platform & SEO Stabilization:** Ensure reliable React 19 Vite SPA routing on direct `/products/<slug>` links and deploy automated XML sitemaps to ensure 100% indexing of all 100 service landing pages across search engines.
 3. **Cart & UX Friction Elimination:** Eliminate unexpected pre-populated cart items, introduce item removal and quantity controls directly on `/create-order`, and complete Arabic localization to eliminate English leakage.
 4. **Institutional Partnership Expansion:** Leverage the platform to secure at least **5 bilateral university MoUs** annually using the MCI German Faculty blueprint.
 
@@ -56,7 +56,7 @@ flowchart TD
 | :--- | :---: | :--- | :--- |
 | **1. German Embassy Visa Appointment Bottlenecks** | **Critical** | Embassy waitlist delays can exceed 6–9 months, creating student dissatisfaction and service refund disputes. | Implement early-warning booking advisories, integrate APS prep fast-tracking, and maintain clear refund exclusions once work is initiated under Law 181/2018. |
 | **2. Checkout Abandonment via Missing Payment Rails** | **High** | Prospective students unable to pay directly online abandon their carts at `/create-order`. | Integrate a certified Egyptian payment aggregator (Paymob) supporting Meeza, Visa/Mastercard, Fawry, and Mobile Wallets (Vodafone Cash, InstaPay). |
-| **3. SEO & Conversion Penalties from SSR Hydration Glitch** | **High** | Direct visits to product URLs show false "Product Not Found" errors, destroying paid ad traffic and Google rankings. | Refactor SvelteKit product routing to load data server-side via `+page.server.ts` before streaming HTML to the browser. |
+| **3. SEO & Routing Penalties from SPA Route Mismatches** | **High** | Direct visits to legacy or mismatched URLs (e.g., `/en/catalog`) show false "Service Not Found" errors, hurting paid ad traffic and Google rankings. | Redirect legacy/alias paths cleanly to `/en/courses` and serve cached XML sitemaps from Django (`catalog/infrastructure/sitemap_view.py`). |
 
 ---
 

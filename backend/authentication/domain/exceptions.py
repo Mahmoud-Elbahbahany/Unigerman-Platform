@@ -29,12 +29,20 @@ class EmailAlreadyRegisteredError(AuthenticationDomainError):
 
 
 class DocumentQuotaExceededError(AuthenticationDomainError):
-    """Raised when student attempts to upload more than 10 documents."""
+    """Raised when student exceeds Document Vault file count (20) or storage (50 MB) quota."""
 
-    def __init__(self, current_count: int = 10, max_quota: int = 10):
-        super().__init__(f"Document quota exceeded: {current_count}/{max_quota} documents stored.")
+    def __init__(
+        self,
+        current_count: int = 20,
+        max_quota: int = 20,
+        message: str | None = None,
+        code: str = "file_count_quota_exceeded",
+    ):
+        msg = message or f"Document quota exceeded: {current_count}/{max_quota} documents stored."
+        super().__init__(msg)
         self.current_count = current_count
         self.max_quota = max_quota
+        self.code = code
 
 
 class DocumentValidationError(AuthenticationDomainError):

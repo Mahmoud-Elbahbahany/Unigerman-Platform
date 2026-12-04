@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
@@ -18,6 +18,8 @@ const MAPS = {
 export const ContactPage: React.FC = () => {
   const { t } = useTranslation();
   const { lang, isRtl } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const sectorContext = searchParams.get('sector');
   const categories = useQuery({ queryKey: ['categories'], queryFn: getCategories });
   const {
     register,
@@ -26,9 +28,33 @@ export const ContactPage: React.FC = () => {
     setError,
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { branchId: 'maadi', companyWebsite: '' },
+    defaultValues: { branchId: 'maadi', serviceInterest: 'general-inquiry', companyWebsite: '' },
   });
   const [status, setStatus] = React.useState<'idle' | 'success' | 'error' | 'wait'>('idle');
+
+  const translateErr = (msg?: string) => {
+    if (!msg) return '';
+    const fallbackMap: Record<string, string> = isRtl
+      ? {
+          'validation.nameMin': 'يرجى إدخال الاسم (حرفان على الأقل).',
+          'validation.nameMax': 'يجب ألا يتجاوز الاسم 120 حرفاً.',
+          'validation.emailInvalid': 'يرجى إدخال بريد إلكتروني صحيح.',
+          'validation.egyptPhoneInvalid': 'يرجى إدخال رقم هاتف مصري صحيح (مثل 01012345678).',
+          'validation.serviceInterestRequired': 'يرجى اختيار الخدمة المطلوبة.',
+          'validation.messageMin': 'يرجى كتابة رسالة لا تقل عن 20 حرفاً.',
+          'validation.messageMax': 'يجب ألا تتجاوز الرسالة 2000 حرف.',
+        }
+      : {
+          'validation.nameMin': 'Please enter your name (at least 2 characters).',
+          'validation.nameMax': 'Name must be 120 characters or fewer.',
+          'validation.emailInvalid': 'Please enter a valid email address.',
+          'validation.egyptPhoneInvalid': 'Please enter a valid Egyptian mobile number (e.g., 01012345678).',
+          'validation.serviceInterestRequired': 'Please select a service interest.',
+          'validation.messageMin': 'Please enter a message of at least 20 characters.',
+          'validation.messageMax': 'Message must be 2000 characters or fewer.',
+        };
+    return t(msg, { defaultValue: fallbackMap[msg] ?? (isRtl ? 'قيمة غير صالحة.' : 'Please enter a valid value.') });
+  };
 
   async function onSubmit(values: ContactFormData) {
     setStatus('idle');
@@ -41,7 +67,7 @@ export const ContactPage: React.FC = () => {
         return;
       }
       setStatus('error');
-      setError('root', { message: 'send failed' });
+      setError('root', { message: t('contactPage.form.error') });
     }
   }
 
@@ -130,47 +156,63 @@ export const ContactPage: React.FC = () => {
               className="space-y-5 rounded-3xl border border-brand-border bg-white p-6 text-start shadow-card sm:p-8"
               noValidate
             >
-              <label className="block text-sm font-bold text-brand-primary">
-                {t('contactPage.form.name')}
+              {sectorContext && (
+                <div className="rounded-xl border border-brand-border bg-brand-page px-4 py-3 text-sm font-medium text-brand-primary">
+                  {isRtl ? `القطاع المختار: ${sectorContext}` : `Selected sector: ${sectorContext}`}
+                </div>
+              )}
+              <div>
+                <label htmlFor="contact-name" className="block text-sm font-bold text-brand-primary">
+                  {t('contactPage.form.name')}
+                </label>
                 <input
+                  id="contact-name"
                   {...register('name')}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
                   className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                 />
-              </label>
-              {errors.name && (
-                <p role="alert" className="text-sm font-medium text-brand-error">
-                  {errors.name.message}
-                </p>
-              )}
+                {errors.name && (
+                  <p id="contact-name-error" role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                    {translateErr(errors.name.message)}
+                  </p>
+                )}
+              </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-bold text-brand-primary">
+                  <label htmlFor="contact-email" className="block text-sm font-bold text-brand-primary">
                     {t('contactPage.form.email')}
-                    <input
-                      type="email"
-                      {...register('email')}
-                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                    />
                   </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    {...register('email')}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                  />
                   {errors.email && (
-                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
-                      {errors.email.message}
+                    <p id="contact-email-error" role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {translateErr(errors.email.message)}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-brand-primary">
+                  <label htmlFor="contact-phone" className="block text-sm font-bold text-brand-primary">
                     {t('contactPage.form.phone')}
-                    <input
-                      {...register('phone')}
-                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                    />
                   </label>
+                  <input
+                    id="contact-phone"
+                    {...register('phone')}
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
+                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                  />
                   {errors.phone && (
-                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
-                      {errors.phone.message}
+                    <p id="contact-phone-error" role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {translateErr(errors.phone.message)}
                     </p>
                   )}
                 </div>
@@ -178,56 +220,70 @@ export const ContactPage: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-bold text-brand-primary">
+                  <label htmlFor="contact-branch" className="block text-sm font-bold text-brand-primary">
                     {t('contactPage.form.branch')}
-                    <select
-                      {...register('branchId')}
-                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                    >
-                      <option value="new-cairo">{t('contactPage.newCairo.name')}</option>
-                      <option value="maadi">{t('contactPage.maadi.name')}</option>
-                    </select>
                   </label>
+                  <select
+                    id="contact-branch"
+                    {...register('branchId')}
+                    aria-invalid={Boolean(errors.branchId)}
+                    aria-describedby={errors.branchId ? 'contact-branch-error' : undefined}
+                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                  >
+                    <option value="new-cairo">{t('contactPage.newCairo.name')}</option>
+                    <option value="maadi">{t('contactPage.maadi.name')}</option>
+                  </select>
                   {errors.branchId && (
-                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
-                      {errors.branchId.message}
+                    <p id="contact-branch-error" role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {translateErr(errors.branchId.message)}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-brand-primary">
+                  <label htmlFor="contact-interest" className="block text-sm font-bold text-brand-primary">
                     {t('contactPage.form.interest')}
-                    <select
-                      {...register('serviceInterest')}
-                      className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                    >
-                      {(categories.data || []).map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {lang === 'ar' ? category.nameAr : category.nameEn}
-                        </option>
-                      ))}
-                    </select>
                   </label>
+                  <select
+                    id="contact-interest"
+                    {...register('serviceInterest')}
+                    aria-invalid={Boolean(errors.serviceInterest)}
+                    aria-describedby={errors.serviceInterest ? 'contact-interest-error' : undefined}
+                    className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                  >
+                    {(!categories.data || categories.data.length === 0) && (
+                      <option value="general-inquiry">
+                        {isRtl ? 'استفسار عام' : 'General Inquiry'}
+                      </option>
+                    )}
+                    {(categories.data || []).map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {lang === 'ar' ? category.nameAr : category.nameEn}
+                      </option>
+                    ))}
+                  </select>
                   {errors.serviceInterest && (
-                    <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
-                      {errors.serviceInterest.message}
+                    <p id="contact-interest-error" role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                      {translateErr(errors.serviceInterest.message)}
                     </p>
                   )}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-brand-primary">
+                <label htmlFor="contact-message" className="block text-sm font-bold text-brand-primary">
                   {t('contactPage.form.message')}
-                  <textarea
-                    {...register('message')}
-                    className="mt-1.5 min-h-[130px] w-full rounded-input border border-brand-border bg-brand-page p-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                  />
                 </label>
+                <textarea
+                  id="contact-message"
+                  {...register('message')}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                  className="mt-1.5 min-h-[130px] w-full rounded-input border border-brand-border bg-brand-page p-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                />
                 {errors.message && (
-                  <p role="alert" className="mt-1 text-sm font-medium text-brand-error">
-                    {errors.message.message}
+                  <p id="contact-message-error" role="alert" className="mt-1 text-sm font-medium text-brand-error">
+                    {translateErr(errors.message.message)}
                   </p>
                 )}
               </div>

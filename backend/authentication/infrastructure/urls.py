@@ -40,22 +40,10 @@ urlpatterns = [
     # Profile Lifecycle
     path("profile/", ProfileView.as_view(), name="profile"),
     path("profile/change-password/", ChangePasswordView.as_view(), name="profile-change-password"),
-    # Canonical contract endpoints (contracts/auth-api.json & T034)
+    # Canonical contract endpoints (Docs/analysis/openapi.yaml)
     path("profile/change-email/", RequestEmailChangeView.as_view(), name="profile-change-email"),
     path("profile/confirm-email/", ConfirmEmailChangeView.as_view(), name="profile-confirm-email"),
     path("profile/delete/", DeleteAccountView.as_view(), name="profile-delete"),
-    # Descriptive route aliases for backward compatibility
-    path(
-        "profile/request-email-change/",
-        RequestEmailChangeView.as_view(),
-        name="profile-request-email-change",
-    ),
-    path(
-        "profile/confirm-email-change/",
-        ConfirmEmailChangeView.as_view(),
-        name="profile-confirm-email-change",
-    ),
-    path("profile/delete-account/", DeleteAccountView.as_view(), name="profile-delete-account"),
     # Document Vault
     path("documents/", DocumentListCreateView.as_view(), name="document-list-create"),
     path("documents/<uuid:document_id>/", DocumentDetailView.as_view(), name="document-detail"),

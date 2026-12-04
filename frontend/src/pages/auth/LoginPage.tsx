@@ -13,15 +13,26 @@ export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    setFieldErrors({});
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
-      setError(t('auth.invalidCredentials'));
+      const nextErrors: { email?: string; password?: string } = {};
+      for (const issue of parsed.error.issues) {
+        if (issue.path[0] === 'email' && !nextErrors.email) {
+          nextErrors.email = t(issue.message);
+        }
+        if (issue.path[0] === 'password' && !nextErrors.password) {
+          nextErrors.password = t(issue.message);
+        }
+      }
+      setFieldErrors(nextErrors);
       return;
     }
     setPending(true);
@@ -55,27 +66,49 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="p-7 text-start">
-          <form onSubmit={onSubmit} className="space-y-4">
-            <label className="block text-sm font-bold text-brand-primary">
-              {t('auth.email')}
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+            <div>
+              <label htmlFor="login-email" className="block text-sm font-bold text-brand-primary">
+                {t('auth.email')}
+              </label>
               <input
+                id="login-email"
+                name="email"
                 className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                 type="email"
                 autoComplete="email"
                 value={email}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
                 onChange={(e) => setEmail(e.target.value)}
               />
-            </label>
-            <label className="block text-sm font-bold text-brand-primary">
-              {t('auth.password')}
+              {fieldErrors.email && (
+                <p id="login-email-error" role="alert" className="mt-1 text-xs font-semibold text-brand-error">
+                  {fieldErrors.email}
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="login-password" className="block text-sm font-bold text-brand-primary">
+                {t('auth.password')}
+              </label>
               <input
+                id="login-password"
+                name="password"
                 className="mt-1.5 min-h-[44px] w-full rounded-input border border-brand-border bg-brand-page px-3.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                 type="password"
                 autoComplete="current-password"
                 value={password}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                 onChange={(e) => setPassword(e.target.value)}
               />
-            </label>
+              {fieldErrors.password && (
+                <p id="login-password-error" role="alert" className="mt-1 text-xs font-semibold text-brand-error">
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
             {error && (
               <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs font-semibold text-brand-error">
                 {error}

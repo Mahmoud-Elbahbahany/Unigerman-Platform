@@ -94,9 +94,7 @@ class TestProfileLifecycle:
             "current_password": "OriginalPassword123!",
             "new_email": "brand_new_email@example.com",
         }
-        req_resp = api_client.post(
-            "/api/v1/profile/request-email-change/", req_payload, format="json"
-        )
+        req_resp = api_client.post("/api/v1/profile/change-email/", req_payload, format="json")
         assert req_resp.status_code == status.HTTP_200_OK
 
         mock_email_task.assert_called_once()
@@ -109,7 +107,7 @@ class TestProfileLifecycle:
 
         # 2. Confirm email change via token
         confirm_resp = api_client.post(
-            "/api/v1/profile/confirm-email-change/",
+            "/api/v1/profile/confirm-email/",
             {"token": raw_token},
             format="json",
         )
@@ -134,7 +132,7 @@ class TestProfileLifecycle:
 
         # Delete account with correct password
         del_resp = api_client.post(
-            "/api/v1/profile/delete-account/",
+            "/api/v1/profile/delete/",
             {"password": "OriginalPassword123!"},
             format="json",
         )

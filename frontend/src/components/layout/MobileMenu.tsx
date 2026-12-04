@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Globe, LogOut, User } from 'lucide-react';
-import { useLanguage } from '../../hooks/useLanguage';
+import { ArrowRight, LogOut, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 interface MobileMenuProps {
@@ -13,7 +12,6 @@ interface MobileMenuProps {
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({ lang, open, onClose }) => {
   const { t } = useTranslation();
-  const { switchLanguage } = useLanguage();
   const { isAuthenticated, user, openLogin, logout } = useAuth();
 
   useEffect(() => {
@@ -55,18 +53,6 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ lang, open, onClose }) =
       </div>
 
       <div className="mt-3 space-y-2 border-t border-brand-border pt-3">
-        <button
-          type="button"
-          onClick={() => {
-            switchLanguage(lang === 'en' ? 'ar' : 'en');
-            onClose();
-          }}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-brand-border bg-brand-page px-3 text-sm font-bold text-brand-primary hover:bg-brand-purple-soft/60"
-        >
-          <Globe className="h-4 w-4" aria-hidden="true" />
-          <span>{lang === 'en' ? 'العربية' : 'English'}</span>
-        </button>
-
         {isAuthenticated ? (
           <div className="flex items-center gap-2">
             <Link

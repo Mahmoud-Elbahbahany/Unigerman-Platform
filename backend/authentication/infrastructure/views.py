@@ -109,6 +109,7 @@ class RegisterView(APIView):
                 email=data["email"],
                 password_raw=data["password"],
                 phone=data.get("phone", ""),
+                full_name=data["full_name"],
             )
             user_orm = User.objects.get(id=user_entity.id)
             # Soft verification gate allows immediate session login
@@ -456,11 +457,24 @@ class DocumentListCreateView(APIView):
             }
             return Response(DocumentResponseSerializer(data).data, status=status.HTTP_201_CREATED)
         except UnverifiedEmailError as e:
-            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+            return Response(
+                {"error": str(e), "detail": str(e), "code": "email_not_verified"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except DocumentQuotaExceededError as e:
-            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {
+                    "error": str(e),
+                    "detail": str(e),
+                    "code": getattr(e, "code", "file_count_quota_exceeded"),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         except AuthenticationDomainError as e:
-            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": str(e), "detail": str(e)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
 
 class DocumentDetailView(APIView):

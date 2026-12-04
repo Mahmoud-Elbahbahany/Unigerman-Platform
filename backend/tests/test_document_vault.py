@@ -145,12 +145,12 @@ class TestDocumentVault:
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-    def test_upload_quota_enforced_at_10_documents(self, api_client, verified_student):
+    def test_upload_quota_enforced_at_20_documents(self, api_client, verified_student):
         api_client.force_login(verified_student)
         valid_pdf = b"%PDF-1.4 test document content"
 
-        # Pre-seed 10 documents
-        for i in range(10):
+        # Pre-seed 20 documents
+        for i in range(20):
             DocumentVaultRecord.objects.create(
                 user_id=verified_student.id,
                 document_type="other",
@@ -160,8 +160,8 @@ class TestDocumentVault:
                 file_data=valid_pdf,
             )
 
-        # 11th upload should fail
-        uploaded_file = SimpleUploadedFile("doc_11.pdf", valid_pdf, content_type="application/pdf")
+        # 21st upload should fail
+        uploaded_file = SimpleUploadedFile("doc_21.pdf", valid_pdf, content_type="application/pdf")
         response = api_client.post(
             "/api/v1/documents/",
             {"file": uploaded_file, "category": "other"},

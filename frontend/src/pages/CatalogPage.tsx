@@ -54,7 +54,7 @@ export const CatalogPage: React.FC = () => {
               </p>
             </div>
 
-            {!isLoading && (
+            {!isLoading && !isError && (
               <div className="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md">
                 {isRtl
                   ? `عرض ${filteredProducts.length} خدمة`
@@ -117,7 +117,15 @@ export const CatalogPage: React.FC = () => {
           <AsyncStateBoundary
             isLoading={isLoading}
             isError={isError}
-            error={error}
+            error={
+              error
+                ? new Error(
+                    isRtl
+                      ? 'تعذر تحميل الخدمات حالياً. يرجى المحاولة مرة أخرى.'
+                      : 'Unable to load services right now. Please try again.'
+                  )
+                : null
+            }
             onRetry={refetch}
             isEmpty={filteredProducts.length === 0}
             onEmptyAction={() => {
