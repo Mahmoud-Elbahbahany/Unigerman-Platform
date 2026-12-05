@@ -6,7 +6,7 @@ import { AppRoutes } from '../../../src/routes';
 import '../../../src/i18n';
 
 describe('home route', () => {
-  it('sends / to the English home and keeps the catalog off /:lang', async () => {
+  it('redirects / directly to the English courses catalog (FR-001)', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
@@ -15,6 +15,7 @@ describe('home route', () => {
         </MemoryRouter>
       </QueryClientProvider>
     );
-    expect(await screen.findByRole('button', { name: 'A1' })).toBeInTheDocument();
+    const coursesLinks = await screen.findAllByRole('link', { name: /courses & catalog/i });
+    expect(coursesLinks.some((link) => link.getAttribute('aria-current') === 'page')).toBe(true);
   });
 });

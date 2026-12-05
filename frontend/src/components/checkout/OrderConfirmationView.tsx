@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { CheckCircle, ArrowRight, ShieldCheck, CreditCard, Ban, ExternalLink, Loader2 } from 'lucide-react';
+import { CheckCircle, ArrowRight, CreditCard, Ban, ExternalLink, Loader2 } from 'lucide-react';
 import { CheckoutResponse } from '../../types/checkout';
 import { SupportedLanguage } from '../../types/i18n';
 import { formatEgpPrice } from '../../utils/currency';
@@ -33,7 +33,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         return;
       }
       // If relative URL or needs refresh, fetch via retryPayment endpoint
-      const retryResult = await orderService.retryPayment(order.orderNumber, order.guestOrderToken);
+      const retryResult = await orderService.retryPayment(order.orderNumber);
       if (retryResult.paymentUrl && retryResult.paymentUrl.startsWith('http')) {
         window.location.href = retryResult.paymentUrl;
       } else {
@@ -113,14 +113,6 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           )}
         </button>
       </div>
-
-      {/* Guest Access Advisory */}
-      {order.guestOrderToken && (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 text-start text-xs sm:text-sm text-amber-900 mb-8 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-          <p>{t('checkout.guestTokenNotice')}</p>
-        </div>
-      )}
 
       {/* Secondary Actions */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

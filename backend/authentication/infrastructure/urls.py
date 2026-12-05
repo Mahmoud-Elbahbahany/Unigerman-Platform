@@ -19,6 +19,7 @@ from authentication.infrastructure.views import (
     RequestEmailChangeView,
     ResendVerificationEmailView,
     ResetPasswordView,
+    StudentDashboardView,
     VerifyEmailView,
 )
 
@@ -52,4 +53,6 @@ urlpatterns = [
         DocumentPreviewView.as_view(),
         name="document-preview",
     ),
+    # Student Tracking Dashboard
+    path("student/dashboard/", StudentDashboardView.as_view(), name="student-dashboard"),
 ]

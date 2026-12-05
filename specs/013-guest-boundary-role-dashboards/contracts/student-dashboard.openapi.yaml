@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: UniGerman Student Dashboard & Guest Boundary API Contract
+  version: 1.1.0
+  description: |
+    API contracts for Feature 013: Strict Guest Browse-Only Boundary and Student Tracking Dashboard.
+    All endpoints below require Django session authentication (`IsAuthenticated`) and return `401 Unauthorized` for Guests.
+    Note: `/api/v1/webhooks/paymob/` (`PaymobWebhookView`) is explicitly exempted from session authentication and remains HMAC-verified.
+    All `invoice_url` and `preview_url` targets enforce `request.user` ownership on the backend.
+
+paths:
+  /api/v1/student/dashboard/:
+    get:
+      summary: Retrieve Student Tracking Dashboard summary with per-section partial-failure envelopes
+      operationId: getStudentDashboard
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Student-scoped dashboard summary (each section isolated in { data, error })
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDashboardSummary'
+        '401':
+          description: Unauthenticated guest request rejected
+
+  /api/v1/checkout/:
+    post:
+      summary: Create order & payment intention (Authenticated Students only)
+      security:
+        - sessionAuth: []
+      responses:
+        '401':
+          description: Unauthenticated guest request rejected (guest checkout discontinued)
+
+  /api/v1/orders/{orderNumber}/:
+    get:
+      summary: Retrieve authenticated student's order detail (Authenticated only)
+      security:
+        - sessionAuth: []
+      responses:
+        '401':
+          description: Unauthenticated guest request rejected (guest order tokens removed)
+
+  /api/v1/contact/:
+    post:
+      summary: Submit contact inquiry (Authenticated only)
+      security:
+        - sessionAuth: []
+      responses:
+        '401':
+          description: Unauthenticated guest request rejected
+
+  /api/v1/leads/:
+    post:
+      summary: Submit institutional partnership lead (Authenticated only)
+      security:
+        - sessionAuth: []
+      responses:
+        '401':
+          description: Unauthenticated guest request rejected
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+
+  schemas:
+    StudentDashboardSummary:
+      type: object
+      required: [orders, document_vault, milestones]
+      properties:
+        orders:
+          type: object
+          required: [data, error]
+          properties:
+            data:
+              type: [array, "null"]
+              maxItems: 20
+              items:
+                type: object
+                required: [id, reference, status, total_egp, created_at, can_retry_payment]
+                properties:
+                  id:
+                    type: string
+                  reference:
+                    type: string
+                  status:
+                    type: string
+                    enum: [Draft, Pending_Payment, Paid, Failed, Expired, Cancelled, Refunded]
+                  total_egp:
+                    type: string
+                    example: "4500.00"
+                  created_at:
+                    type: string
+                    format: date-time
+                  invoice_url:
+                    type: [string, "null"]
+                  can_retry_payment:
+                    type: boolean
+            error:
+              type: [string, "null"]
+        document_vault:
+          type: object
+          required: [data, error]
+          properties:
+            data:
+              type: [object, "null"]
+              required: [completed_count, total_required, completeness_percent, items]
+              properties:
+                completed_count:
+                  type: integer
+                total_required:
+                  type: integer
+                completeness_percent:
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [document_type, label_key, status]
+                    properties:
+                      document_type:
+                        type: string
+                        enum: [passport, high_school_transcript, language_certificate, university_admission, other]
+                      label_key:
+                        type: string
+                      status:
+                        type: string
+                        enum: [uploaded, missing]
+                      uploaded_at:
+                        type: [string, "null"]
+                        format: date-time
+                      preview_url:
+                        type: [string, "null"]
+            error:
+              type: [string, "null"]
+        milestones:
+          type: object
+          required: [data, error]
+          properties:
+            data:
+              type: [array, "null"]
+              items:
+                type: object
+                required: [key, status, advisory_key]
+                properties:
+                  key:
+                    type: string
+                    enum: [account_verified, paid_order, vault_complete, advisor_review]
+                  status:
+                    type: string
+                    enum: [completed, current, pending]
+                  advisory_key:
+                    type: string
+            error:
+              type: [string, "null"]

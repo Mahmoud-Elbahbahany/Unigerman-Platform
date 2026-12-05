@@ -83,8 +83,120 @@ class StaffOTPAdminSite(OTPAdminSite):
         urls = super().get_urls()
         custom_urls = [
             path("totp/setup/", self.admin_view(self.totp_setup_view), name="totp_setup"),
+            path(
+                "crm/lead/<uuid:lead_id>/update/",
+                self.admin_view(self.update_crm_lead_view),
+                name="crm_lead_update",
+            ),
         ]
         return custom_urls + urls
+
+    @method_decorator(csrf_protect)
+    def update_crm_lead_view(self, request: HttpRequest, lead_id) -> HttpResponse:
+        """Inline CSRF-protected POST handler for InstitutionalLead CRM updates (FR-009, FR-010)."""
+        if request.method != "POST":
+            return HttpResponse("Method Not Allowed", status=405)
+        if not request.user.has_perm("inquiries.change_institutionallead"):
+            return HttpResponse("Forbidden", status=403)
+
+        from inquiries.application.crm_service import update_institutional_lead_crm
+
+        new_status = request.POST.get("status", "").strip()
+        advisor_notes = request.POST.get("advisor_notes", "")
+        try:
+            update_institutional_lead_crm(
+                lead_id=lead_id,
+                new_status=new_status,
+                advisor_notes=advisor_notes,
+                actor=request.user,
+                ip_address=self._get_client_ip(request),
+            )
+        except Exception:
+            return HttpResponse("Invalid lead update", status=400)
+        return HttpResponseRedirect(reverse(f"{self.name}:index"))
+
+    def index(self, request: HttpRequest, extra_context=None):
+        """Inject Staff Advisor Operations & Superuser-only Governance context."""
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from authentication.infrastructure.health import (
+            collect_system_health_snapshot,
+            get_batch_staff_lockout_status,
+        )
+        from authentication.infrastructure.models import AuditLogEntry, User
+        from common.models import DocumentVaultRecord
+        from inquiries.application.crm_service import (
+            get_institutional_crm_summary,
+            get_unanswered_contact_inquiries,
+        )
+        from orders.application.dashboard_queries import get_staff_order_queue_summary
+
+        ctx = dict(extra_context or {})
+        seven_days_ago = timezone.now() - timedelta(days=7)
+
+        ctx["staff_operations"] = {
+            "pending_dossiers": {
+                "new_signups_7d": User.objects.filter(
+                    is_staff=False, date_joined__gte=seven_days_ago
+                ).count(),
+                "recent_uploads_7d": DocumentVaultRecord.objects.filter(
+                    uploaded_at__gte=seven_days_ago
+                ).count(),
+                "recent_students": list(
+                    User.objects.filter(is_staff=False)
+                    .order_by("-date_joined")[:10]
+                    .values(
+                        "id", "email", "is_email_verified", "dossier_reviewed_at", "date_joined"
+                    )
+                ),
+            },
+            "order_queue": get_staff_order_queue_summary(recent_limit=10),
+            "contact_inquiries": get_unanswered_contact_inquiries(limit=20),
+            "partnership_pipeline": get_institutional_crm_summary(recent_limit=15),
+            "admin_links": {
+                "dossiers_url": reverse(f"{self.name}:authentication_user_changelist"),
+                "orders_url": reverse(f"{self.name}:orders_order_changelist"),
+                "inquiries_url": reverse(f"{self.name}:inquiries_inquiry_changelist"),
+            },
+        }
+
+        if request.user.is_superuser:
+            health = collect_system_health_snapshot()
+            staff_users = list(
+                User.objects.filter(is_staff=True)
+                .order_by("email")
+                .values("id", "email", "is_superuser", "last_login")
+            )
+            confirmed_ids = set(
+                TOTPDevice.objects.filter(
+                    confirmed=True, user_id__in=[u["id"] for u in staff_users]
+                ).values_list("user_id", flat=True)
+            )
+            lockouts = get_batch_staff_lockout_status(
+                [u["email"] for u in staff_users],
+                redis_healthy=(health["redis"]["status"] == "healthy"),
+            )
+            for u in staff_users:
+                u["totp_enrolled"] = u["id"] in confirmed_ids
+                u["is_locked_out"] = lockouts.get(u["email"], False)
+
+            ctx["superuser_governance"] = {
+                "staff_roster": staff_users,
+                "recent_audit_logs": list(AuditLogEntry.objects.order_by("-action_time")[:20]),
+                "system_health": health,
+                "quick_links": {
+                    "user_dossier_changelist_url": reverse(
+                        f"{self.name}:authentication_user_changelist"
+                    ),
+                    "audit_log_changelist_url": reverse(
+                        f"{self.name}:authentication_auditlogentry_changelist"
+                    ),
+                },
+            }
+
+        return super().index(request, extra_context=ctx)
 
     def _get_client_ip(self, request: HttpRequest) -> str:
         from common.ip import get_client_ip
@@ -183,15 +295,21 @@ class StaffOTPAdminSite(OTPAdminSite):
                     )
                     from django.utils.http import url_has_allowed_host_and_scheme
 
-                    raw_next = request.GET.get("next", "")
-                    if raw_next and url_has_allowed_host_and_scheme(
-                        url=raw_next,
-                        allowed_hosts={request.get_host()},
-                        require_https=request.is_secure(),
+                    raw_next = (request.POST.get("next") or request.GET.get("next") or "").strip()
+                    admin_index = reverse(f"{self.name}:index")
+                    if (
+                        raw_next
+                        and raw_next.startswith(admin_index)
+                        and not raw_next.startswith("//")
+                        and url_has_allowed_host_and_scheme(
+                            url=raw_next,
+                            allowed_hosts={request.get_host()},
+                            require_https=request.is_secure(),
+                        )
                     ):
                         redirect_to = raw_next
                     else:
-                        redirect_to = reverse(f"{self.name}:index")
+                        redirect_to = admin_index
                     return HttpResponseRedirect(redirect_to)
                 else:
                     # Failed TOTP token

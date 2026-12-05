@@ -98,7 +98,44 @@ class UserDossierAdmin(admin.ModelAdmin):
     list_filter = ("is_staff", "is_superuser", "is_email_verified", "is_totp_enabled", "is_active")
     search_fields = ("email", "phone")
     ordering = ("-date_joined",)
-    readonly_fields = ("id", "date_joined", "dossier_order_summary", "dossier_document_summary")
+    readonly_fields = (
+        "id",
+        "date_joined",
+        "dossier_reviewed_at",
+        "dossier_reviewed_by",
+        "dossier_order_summary",
+        "dossier_document_summary",
+    )
+    actions = ["mark_dossier_reviewed"]
+
+    @admin.action(description="Mark selected student dossiers as reviewed (Dossier Review Mark)")
+    def mark_dossier_reviewed(self, request, queryset):
+        from django.utils import timezone
+
+        from common.ip import get_client_ip
+
+        now = timezone.now()
+        ip_address = get_client_ip(request)
+        updated = 0
+        for student in queryset:
+            student.dossier_reviewed_at = now
+            student.dossier_reviewed_by = request.user
+            student.save(update_fields=["dossier_reviewed_at", "dossier_reviewed_by"])
+            AuditLogEntry.objects.create(
+                user=request.user if request.user.is_authenticated else None,
+                user_email=getattr(request.user, "email", "system@unigerman.local"),
+                ip_address=ip_address,
+                content_type="authentication.User",
+                object_id=str(student.pk),
+                object_repr=str(student)[:255],
+                action_flag="UPDATE",
+                change_message={
+                    "event": "DOSSIER_REVIEWED",
+                    "dossier_reviewed_at": timezone.localtime(now).isoformat(),
+                },
+            )
+            updated += 1
+        self.message_user(request, f"Marked {updated} student dossier(s) as reviewed.")
 
     inlines = [OrderInline, DocumentVaultRecordInline]
 

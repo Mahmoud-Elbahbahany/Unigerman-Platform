@@ -26,13 +26,11 @@ class OrderService:
         self,
         order_number: str,
         user: AbstractBaseUser | None = None,
-        guest_token: str | None = None,
     ) -> Order:
-        """Retrieve order details with student ownership or guest token validation."""
+        """Retrieve order details with authenticated student/staff ownership validation."""
         return self.query_service.get_order(
             order_number=order_number,
             user=user,
-            guest_token=guest_token,
         )
 
     def cancel_order(

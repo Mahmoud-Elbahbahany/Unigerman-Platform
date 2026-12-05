@@ -15,7 +15,6 @@ from orders.application.order_query_service import (
     OrderNotFoundError,
 )
 from orders.infrastructure.models import Order
-from orders.infrastructure.tokens import GuestOrderTokenService
 
 
 class InvalidOrderStateTransitionError(Exception):
@@ -29,12 +28,7 @@ class OrderCancellationService:
 
     atomic transaction with select_for_update() row locking.
     Strictly restricted to authenticated students (owning student or staff).
-    Unauthenticated callers or guests cannot self-service cancel orders per
-    spec.md FR-007.11 and research.md §1.4.
     """
-
-    def __init__(self, token_service: GuestOrderTokenService | None = None):
-        self.token_service = token_service or GuestOrderTokenService()
 
     @transaction.atomic
     def cancel_order(

@@ -30,7 +30,6 @@ export interface CheckoutResponse {
   orderNumber: string;
   paymentUrl: string;
   totalAmountEgp: string;
-  guestOrderToken?: string | null;
 }
 
 export interface OrderItemResponse {

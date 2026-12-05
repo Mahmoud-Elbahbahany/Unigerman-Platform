@@ -18,6 +18,20 @@ User = get_user_model()
 
 
 @pytest.fixture
+def client(db):
+    from django.test import Client
+
+    user = User.objects.create_user(
+        email="recalc.student@unigerman.edu",
+        password="ValidPassword123!",
+        full_name="Recalc Student",
+    )
+    c = Client()
+    c.force_login(user)
+    return c
+
+
+@pytest.fixture
 def catalog_products(db):
     category = Category.objects.create(
         id="visa-packages",

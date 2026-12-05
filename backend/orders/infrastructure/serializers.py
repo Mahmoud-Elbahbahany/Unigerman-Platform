@@ -115,7 +115,6 @@ class CheckoutResponseSerializer(serializers.Serializer):
     orderNumber = serializers.CharField()
     paymentUrl = serializers.CharField()
     totalAmountEgp = serializers.CharField()
-    guestOrderToken = serializers.CharField(required=False, allow_null=True)
 
 
 class OrderItemResponseSerializer(serializers.Serializer):

@@ -1,6 +1,6 @@
 from django.db import transaction
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -16,7 +16,10 @@ def _as_str(val) -> str:
 
 class ContactView(APIView):
     authentication_classes = [SessionAuthentication]
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+
+    def get_authenticate_header(self, request):
+        return "Session"
 
     def post(self, request):
         if too_many(client_address(request)):
@@ -48,7 +51,10 @@ class LeadsView(APIView):
     """Dedicated institutional partnership leads endpoint: POST /api/v1/leads/ (CRIT-07)."""
 
     authentication_classes = [SessionAuthentication]
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+
+    def get_authenticate_header(self, request):
+        return "Session"
 
     def post(self, request):
         ip = client_address(request)

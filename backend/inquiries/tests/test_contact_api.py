@@ -13,9 +13,17 @@ from inquiries.infrastructure.tasks import dispatch_inquiry_notification
 
 
 @pytest.fixture
-def client():
+def client(db):
+    from django.contrib.auth import get_user_model
+
+    user = get_user_model().objects.create_user(
+        email="contact.student@unigerman.edu",
+        password="ValidPassword123!",
+        full_name="Contact Student",
+    )
     api = APIClient()
     api.defaults = {}
+    api.force_authenticate(user=user)
     return api
 
 

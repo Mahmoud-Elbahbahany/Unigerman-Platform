@@ -20,6 +20,20 @@ User = get_user_model()
 
 
 @pytest.fixture
+def client(db):
+    from django.test import Client
+
+    user = User.objects.create_user(
+        email="checkout.student@unigerman.edu",
+        password="ValidPassword123!",
+        full_name="Checkout Student",
+    )
+    c = Client()
+    c.force_login(user)
+    return c
+
+
+@pytest.fixture
 def active_product(db):
     category = Category.objects.create(
         id="visa-assistance",
@@ -97,12 +111,12 @@ def test_guest_checkout_submission_success(client, valid_checkout_payload, activ
     assert "orderNumber" in data
     assert data["orderNumber"].startswith("UG-")
     assert data["totalAmountEgp"] == "3000.00"
-    assert "guestOrderToken" in data
+    assert "guestOrderToken" not in data
     assert data["paymentUrl"] is not None
 
     # Verify database persistence
     order = Order.objects.get(order_number=data["orderNumber"])
-    assert order.user is None
+    assert order.user is not None
     assert order.customer_first_name == "Karim"
     assert order.customer_last_name == "El-Sayed"
     assert order.customer_email == "karim@example.com"
@@ -198,28 +212,24 @@ def test_checkout_keeps_known_validation_messages():
 
 @pytest.mark.django_db
 def test_anon_checkout_rate_throttle_exceeded(client, valid_checkout_payload):
-    """Anonymous checkout submissions exceeding 5 requests/minute are throttled with HTTP 429."""
-    for _ in range(5):
-        resp = client.post(
-            "/api/v1/checkout/",
-            data=valid_checkout_payload,
-            content_type="application/json",
-        )
-        assert resp.status_code == 201
+    """Anonymous checkout submissions are rejected with HTTP 401 (guest browse-only boundary)."""
+    from django.test import Client
 
-    # 6th request from same IP must be throttled
-    resp = client.post(
+    anon = Client()
+    resp = anon.post(
         "/api/v1/checkout/",
         data=valid_checkout_payload,
         content_type="application/json",
     )
-    assert resp.status_code == 429
+    assert resp.status_code == 401
 
 
 @pytest.mark.django_db
 def test_order_payment_retry_endpoint(client, valid_checkout_payload):
     """Test POST /api/v1/orders/{orderNumber}/pay/ returns paymentUrl for pending order."""
-    # 1. Create order via checkout
+    from django.test import Client
+
+    # 1. Create order via authenticated checkout
     resp = client.post(
         "/api/v1/checkout/",
         data=valid_checkout_payload,
@@ -228,23 +238,15 @@ def test_order_payment_retry_endpoint(client, valid_checkout_payload):
     assert resp.status_code == 201
     data = resp.json()
     order_number = data["orderNumber"]
-    guest_token = data["guestOrderToken"]
 
-    # 2. Retry payment endpoint with guest token
-    retry_resp = client.post(
-        f"/api/v1/orders/{order_number}/pay/",
-        HTTP_X_GUEST_ORDER_TOKEN=guest_token,
-    )
+    # 2. Retry payment endpoint as authenticated owner
+    retry_resp = client.post(f"/api/v1/orders/{order_number}/pay/")
     assert retry_resp.status_code == 200
     retry_data = retry_resp.json()
     assert retry_data["orderNumber"] == order_number
     assert "paymentUrl" in retry_data
     assert retry_data["totalAmountEgp"] == "3000.00"
 
-    # 3. Retry without token fails 401
-    unauth_resp = client.post(f"/api/v1/orders/{order_number}/pay/")
+    # 3. Anonymous retry fails 401
+    unauth_resp = Client().post(f"/api/v1/orders/{order_number}/pay/")
     assert unauth_resp.status_code == 401
-
-    # 4. A token in the query string is rejected
-    query_resp = client.post(f"/api/v1/orders/{order_number}/pay/?token={guest_token}")
-    assert query_resp.status_code == 400

@@ -1,0 +1,137 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if staff_operations %}
+<div class="module" style="margin-bottom: 24px; padding: 16px; border: 1px solid #ccc; border-radius: 6px;">
+  <h2>Staff Advisor Operations &amp; University CRM Dashboard</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div style="padding: 12px; background: #f8f9fa; border-radius: 4px;">
+      <strong>Pending Admissions (7d)</strong>
+      <div>Sign-ups: <strong>{{ staff_operations.pending_dossiers.new_signups_7d }}</strong> | Uploads: <strong>{{ staff_operations.pending_dossiers.recent_uploads_7d }}</strong></div>
+      <a href="{{ staff_operations.admin_links.dossiers_url }}">Open Dossiers</a>
+    </div>
+    <div style="padding: 12px; background: #f8f9fa; border-radius: 4px;">
+      <strong>Orders Queue</strong>
+      <div>Pending: {{ staff_operations.order_queue.pending_payment_count }} | Paid: {{ staff_operations.order_queue.paid_count }} | Refunded: {{ staff_operations.order_queue.refunded_count }}</div>
+      <a href="{{ staff_operations.admin_links.orders_url }}">Open Orders</a>
+    </div>
+    <div style="padding: 12px; background: #f8f9fa; border-radius: 4px;">
+      <strong>Unanswered Contact Inquiries</strong>
+      <div style="font-size: 20px; font-weight: bold;">{{ staff_operations.contact_inquiries.unanswered_count }}</div>
+      <a href="{{ staff_operations.admin_links.inquiries_url }}">Open Inquiries</a>
+    </div>
+  </div>
+
+  {% if staff_operations.order_queue.recent_orders %}
+  <h3>Recent Orders</h3>
+  <ul>
+    {% for order in staff_operations.order_queue.recent_orders %}
+    <li>{{ order.order_number }} — {{ order.customer_email }} ({{ order.status }}, {{ order.total_egp }} EGP)</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if staff_operations.contact_inquiries.recent_unanswered %}
+  <h3>Unanswered Contact Inquiries (Newest 20)</h3>
+  <ul>
+    {% for inq in staff_operations.contact_inquiries.recent_unanswered %}
+    <li>{{ inq.name }} ({{ inq.email }}) — {{ inq.branch_id }} / {{ inq.service_interest }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <h3>Institutional University CRM Pipeline</h3>
+  <p>
+    New: <strong>{{ staff_operations.partnership_pipeline.counts_by_status.New }}</strong> |
+    Contacted: <strong>{{ staff_operations.partnership_pipeline.counts_by_status.Contacted }}</strong> |
+    Feasibility: <strong>{{ staff_operations.partnership_pipeline.counts_by_status.Feasibility }}</strong> |
+    MoU Signed: <strong>{{ staff_operations.partnership_pipeline.counts_by_status.MoU_Signed }}</strong> |
+    Closed: <strong>{{ staff_operations.partnership_pipeline.counts_by_status.Closed }}</strong>
+  </p>
+
+  {% if staff_operations.partnership_pipeline.recent_leads %}
+  <table style="width: 100%; border-collapse: collapse; margin-top: 8px;">
+    <thead>
+      <tr>
+        <th style="text-align: left; padding: 6px;">Institution</th>
+        <th style="text-align: left; padding: 6px;">Role</th>
+        <th style="text-align: left; padding: 6px;">Stage &amp; Advisor Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lead in staff_operations.partnership_pipeline.recent_leads %}
+      <tr style="border-top: 1px solid #eee;">
+        <td style="padding: 6px;">{{ lead.institution }}</td>
+        <td style="padding: 6px;">{{ lead.role }}</td>
+        <td style="padding: 6px;">
+          <form method="post" action="{% url 'staff_admin:crm_lead_update' lead.id %}" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            {% csrf_token %}
+            <select name="status">
+              {% for val, label in staff_operations.partnership_pipeline.status_choices %}
+              <option value="{{ val }}" {% if lead.status == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" name="advisor_notes" value="{{ lead.advisor_notes }}" placeholder="Advisor notes..." style="min-width: 180px;" />
+            <button type="submit" class="button">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if request.user.is_superuser and superuser_governance %}
+<div class="module" style="margin-bottom: 24px; padding: 16px; border: 2px solid #7c2d12; border-radius: 6px;">
+  <h2>Superuser Governance &amp; System Health</h2>
+  <p style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{{ superuser_governance.quick_links.user_dossier_changelist_url }}" class="button">Manage User Privileges (UserDossierAdmin)</a>
+    <a href="{{ superuser_governance.quick_links.audit_log_changelist_url }}" class="button">View Audit Log Entries</a>
+  </p>
+
+  <h3>Operational Health Indicators</h3>
+  <ul>
+    <li>PostgreSQL: <strong>{{ superuser_governance.system_health.postgres.status }}</strong> — {{ superuser_governance.system_health.postgres.detail }}</li>
+    <li>Redis: <strong>{{ superuser_governance.system_health.redis.status }}</strong> — {{ superuser_governance.system_health.redis.detail }}</li>
+    <li>Celery Worker: <strong>{{ superuser_governance.system_health.celery_worker.status }}</strong> — {{ superuser_governance.system_health.celery_worker.detail }}</li>
+    <li>Order Reconciliation: <strong>{{ superuser_governance.system_health.order_reconciliation.status }}</strong> — {{ superuser_governance.system_health.order_reconciliation.detail }}</li>
+  </ul>
+
+  <h3>Staff Roster (TOTP &amp; Lockout Status)</h3>
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr>
+        <th style="text-align: left; padding: 6px;">Email</th>
+        <th style="text-align: left; padding: 6px;">Superuser</th>
+        <th style="text-align: left; padding: 6px;">TOTP 2FA</th>
+        <th style="text-align: left; padding: 6px;">Lockout</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for member in superuser_governance.staff_roster %}
+      <tr style="border-top: 1px solid #eee;">
+        <td style="padding: 6px;">{{ member.email }}</td>
+        <td style="padding: 6px;">{{ member.is_superuser|yesno:"Yes,No" }}</td>
+        <td style="padding: 6px;">{{ member.totp_enrolled|yesno:"Enrolled,Pending" }}</td>
+        <td style="padding: 6px;">{{ member.is_locked_out|yesno:"Locked,Active" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Recent Immutable Security Audit Events</h3>
+  <ul>
+    {% for entry in superuser_governance.recent_audit_logs %}
+    <li>{{ entry }}</li>
+    {% empty %}
+    <li>No audit events recorded yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{{ block.super }}
+{% endblock %}

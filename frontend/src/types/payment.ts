@@ -8,7 +8,6 @@ export interface PaymentIntentionResponse {
   orderNumber: string;
   paymentUrl: string;
   totalAmountEgp: string;
-  guestOrderToken?: string | null;
 }
 
 export interface PaymentRetryResponse {

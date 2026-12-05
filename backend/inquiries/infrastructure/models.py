@@ -48,6 +48,13 @@ class InstitutionalLead(models.Model):
         EN = "en", "English"
         AR = "ar", "Arabic"
 
+    class Status(models.TextChoices):
+        NEW = "New", "New"
+        CONTACTED = "Contacted", "Contacted"
+        FEASIBILITY = "Feasibility", "Feasibility"
+        MOU_SIGNED = "MoU_Signed", "MoU Signed"
+        CLOSED = "Closed", "Closed"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     kind = models.CharField(max_length=64, default="institutional-partnership")
     institution = models.CharField(max_length=255)
@@ -55,6 +62,13 @@ class InstitutionalLead(models.Model):
     audience = models.CharField(max_length=150)
     intent = models.TextField(max_length=2000)
     locale = models.CharField(max_length=5, choices=Locale.choices, default=Locale.EN)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
+    )
+    advisor_notes = models.TextField(blank=True, default="")
     client_ip = models.GenericIPAddressField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
