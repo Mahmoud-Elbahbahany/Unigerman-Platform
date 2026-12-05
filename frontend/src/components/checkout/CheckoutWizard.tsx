@@ -148,9 +148,7 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onSuccess }) => 
     setIsSubmitting(true);
     try {
       const response = await orderService.processCheckout(payload);
-      if (response.guestOrderToken && response.orderNumber) {
-        sessionStorage.setItem(`guest_order_token:${response.orderNumber}`, response.guestOrderToken);
-      }
+      // Guest order tokens are discontinued (Constitution v2.3.0 / FR-005)
       // Immediately clear client cart upon successful order creation (CMP-001, SC-001)
       clearCart();
       onSuccess(response);

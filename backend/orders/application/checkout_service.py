@@ -16,7 +16,6 @@ from django.db import transaction
 from catalog.models import Product
 from orders.application.order_number_generator import OrderNumberGenerator
 from orders.infrastructure.models import Order, OrderItem
-from orders.infrastructure.tokens import GuestOrderTokenService
 
 
 class ProductNotAvailableError(Exception):
@@ -33,11 +32,9 @@ class CheckoutService:
 
     def __init__(
         self,
-        token_service: GuestOrderTokenService | None = None,
         order_number_gen: OrderNumberGenerator | None = None,
         payment_gateway: Any | None = None,
     ):
-        self.token_service = token_service or GuestOrderTokenService()
         self.order_number_gen = order_number_gen or OrderNumberGenerator()
         if payment_gateway is not None:
             self.payment_gateway = payment_gateway
@@ -153,13 +150,7 @@ class CheckoutService:
                     line_total_egp=item_info["line_total_egp"],
                 )
 
-            # Issue guest token if guest order
-            guest_order_token = None
-            if authenticated_user is None:
-                guest_order_token = self.token_service.generate_token(
-                    order_number=order.order_number,
-                    email=order.customer_email,
-                )
+            # Guest order tokens are discontinued (Constitution v2.3.0 / FR-005)
 
         # Obtain Paymob Intention checkout URL OUTSIDE transaction.atomic() (CRIT-06, EGM M-09)
         try:
@@ -182,5 +173,4 @@ class CheckoutService:
             "orderNumber": order.order_number,
             "paymentUrl": payment_url,
             "totalAmountEgp": f"{order.total_egp:.2f}",
-            "guestOrderToken": guest_order_token,
         }

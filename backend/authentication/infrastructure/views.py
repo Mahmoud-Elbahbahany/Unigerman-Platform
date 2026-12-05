@@ -532,3 +532,19 @@ class DocumentPreviewView(APIView):
             return response
         except DocumentAccessDeniedError as e:
             return Response({"error": str(e)}, status=status.HTTP_404_NOT_FOUND)
+
+
+class StudentDashboardView(APIView):
+    """Returns student-scoped orders, document vault checklist, and admissions milestones."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get_authenticate_header(self, request):
+        return "Session"
+
+    def get(self, request):
+        from authentication.application.student_dashboard import GetStudentDashboardUseCase
+
+        use_case = GetStudentDashboardUseCase()
+        payload = use_case.execute(user=request.user)
+        return Response(payload, status=status.HTTP_200_OK)

@@ -4,7 +4,11 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { ScrollToTop } from '../components/layout/ScrollToTop';
 import { useLanguage } from '../hooks/useLanguage';
-import { HomePage } from '../pages/HomePage';
+import { useAuth } from '../context/AuthContext';
+
+const StudentDashboardPage = lazy(() =>
+  import('../pages/StudentDashboardPage').then((m) => ({ default: m.StudentDashboardPage }))
+);
 
 const CatalogPage = lazy(() => import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
 const ProductDetailPage = lazy(() =>
@@ -96,10 +100,28 @@ const RedirectWithSearch: React.FC<{ to: string }> = ({ to }) => {
   return <Navigate to={`${to}${search ? `?${search}` : ''}`} replace />;
 };
 
+export const GuestBoundaryGuard: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const { user, isLoading } = useAuth();
+  const { lang = 'en' } = useParams<{ lang?: string }>();
+  const location = useLocation();
+
+  if (isLoading) {
+    return <RouteFallback />;
+  }
+
+  if (!user) {
+    const safeLang = lang === 'ar' ? 'ar' : 'en';
+    const target = `${location.pathname}${location.search}`;
+    return <Navigate to={`/${safeLang}/login?returnTo=${encodeURIComponent(target)}`} replace />;
+  }
+
+  return children;
+};
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/en" replace />} />
+      <Route path="/" element={<Navigate to="/en/courses" replace />} />
 
       {/* Transactional email landing redirects preserving ?token=... */}
       <Route path="/verify-email" element={<RedirectWithSearch to="/en/verify-email" />} />
@@ -114,29 +136,104 @@ export const AppRoutes: React.FC = () => {
 
       {/* Language-prefixed subtree */}
       <Route path="/:lang" element={<LanguageLayout />}>
-        <Route index element={<HomePage />} />
+        {/* Root redirects Guests directly to courses (FR-001) */}
+        <Route index element={<Navigate to="courses" replace />} />
+
+        {/* Public catalog routes */}
         <Route path="courses" element={<CatalogPage />} />
         <Route path="courses/:slug" element={<ProductDetailPage />} />
         <Route path="catalog" element={<Navigate to="../courses" replace />} />
         <Route path="products" element={<CatalogPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
-        <Route path="about" element={<AboutPage />} />
+
+        {/* Public legal routes */}
+        <Route path="refund-policy" element={<RefundPage />} />
+        <Route path="privacy-policy" element={<PrivacyPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="terms" element={<TermsPage />} />
+
+        {/* Public authentication routes */}
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="create-order" element={<CheckoutPage />} />
-        <Route path="checkout" element={<CheckoutPage />} />
-        <Route path="orders/:orderNumber" element={<OrderStatusPage />} />
-        <Route path="profile" element={<ProfilePage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="confirm-email-change" element={<ConfirmEmailChangePage />} />
-        <Route path="partnerships" element={<PartnershipsPage />} />
-        <Route path="services" element={<ServicesPage />} />
-        <Route path="contact" element={<ContactPage />} />
-        <Route path="refund-policy" element={<RefundPage />} />
-        <Route path="privacy-policy" element={<PrivacyPage />} />
-        <Route path="terms" element={<TermsPage />} />
+
+        {/* Protected Student routes (Guest Browse-Only Boundary) */}
+        <Route
+          path="dashboard"
+          element={
+            <GuestBoundaryGuard>
+              <StudentDashboardPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="create-order"
+          element={
+            <GuestBoundaryGuard>
+              <CheckoutPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="checkout"
+          element={
+            <GuestBoundaryGuard>
+              <CheckoutPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="orders/:orderNumber"
+          element={
+            <GuestBoundaryGuard>
+              <OrderStatusPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="profile"
+          element={
+            <GuestBoundaryGuard>
+              <ProfilePage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="partnerships"
+          element={
+            <GuestBoundaryGuard>
+              <PartnershipsPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="contact"
+          element={
+            <GuestBoundaryGuard>
+              <ContactPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="services"
+          element={
+            <GuestBoundaryGuard>
+              <ServicesPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="about"
+          element={
+            <GuestBoundaryGuard>
+              <AboutPage />
+            </GuestBoundaryGuard>
+          }
+        />
+
         <Route path="not-found" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="not-found" replace />} />
       </Route>

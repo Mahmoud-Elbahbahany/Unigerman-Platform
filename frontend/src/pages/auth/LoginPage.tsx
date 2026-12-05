@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { loginSchema } from '../../types/auth';
+import { sanitizeReturnTo } from '../../utils/returnTo';
+import { mergeGuestAndAccountCart } from '../../utils/cartMerge';
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation();
@@ -15,7 +17,56 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
+  const [cartMergeWarning, setCartMergeWarning] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  const syncGuestCart = async (accountEmail: string) => {
+    try {
+      const accountKey = `unigerman_account_cart:${accountEmail.trim().toLowerCase()}`;
+      const rawGuest = localStorage.getItem('unigerman_cart');
+      const rawAccount = localStorage.getItem(accountKey);
+      const parsedGuest = rawGuest ? JSON.parse(rawGuest) : {};
+      const parsedAccount = rawAccount ? JSON.parse(rawAccount) : {};
+      const guestItems = Array.isArray(parsedGuest?.items) ? parsedGuest.items : [];
+      const accountItems = Array.isArray(parsedAccount?.items) ? parsedAccount.items : [];
+      if (guestItems.length > 0 || accountItems.length > 0) {
+        let availableProductIds: Set<string> | undefined;
+        try {
+          const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+          const catalogRes = await fetch(`${apiBase}/api/v1/products/?page_size=100`, {
+            credentials: 'include',
+          });
+          if (catalogRes.ok) {
+            const catalogJson = await catalogRes.json();
+            const list = Array.isArray(catalogJson?.results)
+              ? catalogJson.results
+              : Array.isArray(catalogJson)
+                ? catalogJson
+                : [];
+            availableProductIds = new Set(
+              list.map((p: { id?: string | number }) => String(p.id ?? '')).filter(Boolean)
+            );
+          }
+        } catch {
+          // If catalog lookup is unavailable, preserve items rather than dropping them
+        }
+        const { merged } = mergeGuestAndAccountCart(guestItems, accountItems, availableProductIds);
+        const payload = JSON.stringify({ ...parsedAccount, ...parsedGuest, items: merged });
+        localStorage.setItem(accountKey, payload);
+        localStorage.setItem('unigerman_cart', payload);
+      }
+      setCartMergeWarning(null);
+      return true;
+    } catch {
+      setCartMergeWarning(
+        t(
+          'cart.mergeFailedRetry',
+          'Signed in, but syncing your saved cart failed. Your items are preserved locally.'
+        )
+      );
+      return false;
+    }
+  };
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -38,15 +89,11 @@ export const LoginPage: React.FC = () => {
     setPending(true);
     try {
       await login(parsed.data);
-      const returnTo = params.get('returnTo');
-      const safeReturnTo =
-        returnTo &&
-        returnTo.startsWith('/') &&
-        !returnTo.startsWith('//') &&
-        !returnTo.includes('\\')
-          ? returnTo
-          : `/${lang}/profile`;
-      navigate(safeReturnTo);
+      const synced = await syncGuestCart(parsed.data.email);
+      const safeReturnTo = sanitizeReturnTo(params.get('returnTo'), lang);
+      if (synced) {
+        navigate(safeReturnTo, { replace: true });
+      }
     } catch {
       setError(t('auth.invalidCredentials'));
     } finally {
@@ -113,6 +160,22 @@ export const LoginPage: React.FC = () => {
               <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs font-semibold text-brand-error">
                 {error}
               </p>
+            )}
+            {cartMergeWarning && (
+              <div role="alert" className="flex items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                <span>{cartMergeWarning}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (await syncGuestCart(email)) {
+                      navigate(sanitizeReturnTo(params.get('returnTo'), lang), { replace: true });
+                    }
+                  }}
+                  className="underline"
+                >
+                  {t('common.retry', 'Retry')}
+                </button>
+              </div>
             )}
             <button
               type="submit"

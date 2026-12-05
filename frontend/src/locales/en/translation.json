@@ -13,7 +13,8 @@
     "partnerships": "Partnerships",
     "services": "Services",
     "menu": "Menu",
-    "courses": "Courses"
+    "courses": "Courses",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "vocabDe": "Die Zukunft",
@@ -121,7 +122,8 @@
     "openCart": "Open shopping cart",
     "itemsCount": "{{count}} items",
     "itemsCount_one": "1 item",
-    "maxQuantityReached": "Maximum limit reached (10 units)"
+    "maxQuantityReached": "Maximum limit reached (10 units)",
+    "mergeFailedRetry": "Signed in, but syncing your saved cart failed. Your items are preserved locally."
   },
   "checkout": {
     "orderSummary": "Order Summary",
@@ -481,6 +483,57 @@
       "institutionRequired": "Institution name is required.",
       "roleRequired": "Role is required.",
       "intentRequired": "Please describe your partnership inquiry."
+    }
+  },
+  "dashboard": {
+    "title": "Student Tracking Dashboard",
+    "subtitle": "Track your orders, document vault, and admissions milestones.",
+    "loading": "Loading dashboard",
+    "errorTitle": "Unable to load your dashboard",
+    "errorBody": "Please check your connection and try again.",
+    "orders": {
+      "title": "My Orders",
+      "browseCourses": "Browse Courses",
+      "empty": "You have no orders yet. Browse courses to enroll.",
+      "viewInvoice": "Invoice",
+      "retryPayment": "Retry Payment"
+    },
+    "vault": {
+      "title": "Document Vault",
+      "manage": "Upload / Manage",
+      "requiredUploaded": "required documents uploaded",
+      "preview": "Preview",
+      "upload": "Upload",
+      "passport": "Passport",
+      "transcript": "Academic Transcript",
+      "language_certificate": "Language Certificate",
+      "cv": "Curriculum Vitae (CV)",
+      "other": "Additional Document",
+      "high_school_transcript": "High School Transcript",
+      "university_admission": "University Admission"
+    },
+    "milestones": {
+      "title": "Admissions Milestones",
+      "account_verified": {
+        "label": "Account Verified",
+        "done": "Your email address is verified.",
+        "next": "Verify your email to activate your account."
+      },
+      "paid_order": {
+        "label": "Paid Order",
+        "done": "Your enrollment payment is confirmed.",
+        "next": "Complete payment for your selected course."
+      },
+      "vault_complete": {
+        "label": "Vault Complete",
+        "done": "All required documents are uploaded.",
+        "next": "Upload all 4 required documents in your vault."
+      },
+      "advisor_review": {
+        "label": "Advisor Review",
+        "done": "Your dossier has been reviewed by an advisor.",
+        "next": "Awaiting Staff Advisor dossier review."
+      }
     }
   }
 }

@@ -13,7 +13,6 @@ from django.contrib.auth import get_user_model
 
 from catalog.models import Category, Product
 from orders.infrastructure.models import Order, OrderItem
-from orders.infrastructure.tokens import GuestOrderTokenService
 
 User = get_user_model()
 
@@ -134,54 +133,7 @@ def test_stranger_student_forbidden_from_viewing_order(client, student_b, studen
 @pytest.mark.django_db
 def test_anonymous_caller_unauthorized_without_token(client, student_order):
     response = client.get(f"/api/v1/orders/{student_order.order_number}/")
-    assert response.status_code == 404
-
-
-@pytest.mark.django_db
-def test_guest_can_get_order_with_valid_guest_token(client, guest_order):
-    token_service = GuestOrderTokenService()
-    token = token_service.generate_token(guest_order.order_number, guest_order.customer_email)
-
-    response = client.get(
-        f"/api/v1/orders/{guest_order.order_number}/",
-        HTTP_X_GUEST_ORDER_TOKEN=token,
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["orderNumber"] == guest_order.order_number
-    assert data["totalAmountEgp"] == "4000.00"
-
-
-@pytest.mark.django_db
-def test_guest_token_in_query_string_is_rejected(client, guest_order):
-    token = GuestOrderTokenService().generate_token(
-        guest_order.order_number, guest_order.customer_email
-    )
-    response = client.get(f"/api/v1/orders/{guest_order.order_number}/?token={token}")
-    assert response.status_code == 400
-
-
-def test_logged_in_non_owner_with_valid_guest_token_can_view_order(
-    client, student_b, student_order
-):
-    token = GuestOrderTokenService().generate_token(
-        student_order.order_number, student_order.customer_email
-    )
-    client.force_login(student_b)
-    response = client.get(
-        f"/api/v1/orders/{student_order.order_number}/",
-        HTTP_X_GUEST_ORDER_TOKEN=token,
-    )
-    assert response.status_code == 200
-    assert response.json()["orderNumber"] == student_order.order_number
-
-
-def test_guest_rejected_with_invalid_guest_token(client, guest_order):
-    response = client.get(
-        f"/api/v1/orders/{guest_order.order_number}/",
-        HTTP_X_GUEST_ORDER_TOKEN="invalid.token.signature",
-    )
-    assert response.status_code == 404
+    assert response.status_code in (401, 403, 404)
 
 
 @pytest.mark.django_db
@@ -214,12 +166,8 @@ def test_unauthenticated_guest_cannot_cancel_order_unauthorized(client, guest_or
 
     Citing spec.md FR-007.11, US3 Scenario 8, and research.md §1.4.
     """
-    token_service = GuestOrderTokenService()
-    token = token_service.generate_token(guest_order.order_number, guest_order.customer_email)
-
     response = client.post(
         f"/api/v1/orders/{guest_order.order_number}/cancel/",
-        HTTP_X_GUEST_ORDER_TOKEN=token,
     )
     assert response.status_code == 401
 
@@ -274,10 +222,10 @@ def test_cannot_cancel_already_cancelled_order(client, student_a, student_order)
     assert student_order.status == Order.Status.CANCELLED
 
 
-def test_checkout_view_has_anon_rate_throttle():
-    """Verify CheckoutView enforces AnonRateThrottle for flood protection."""
-    from orders.infrastructure.views import CheckoutAnonRateThrottle, CheckoutView
+def test_checkout_view_requires_authentication():
+    """Verify CheckoutView enforces IsAuthenticated per guest browse-only boundary (FR-001)."""
+    from rest_framework.permissions import IsAuthenticated
 
-    assert CheckoutAnonRateThrottle in CheckoutView.throttle_classes
-    throttle = CheckoutAnonRateThrottle()
-    assert throttle.rate == "5/min"
+    from orders.infrastructure.views import CheckoutView
+
+    assert IsAuthenticated in CheckoutView.permission_classes

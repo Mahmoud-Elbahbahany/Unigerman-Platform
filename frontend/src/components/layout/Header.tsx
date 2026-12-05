@@ -120,6 +120,12 @@ export const Header: React.FC = () => {
             {isAuthenticated ? (
               <div className={`flex items-center gap-2 border-s ps-2 ${light ? 'border-white/20' : 'border-brand-border'}`}>
                 <Link
+                  to={`/${lang}/dashboard`}
+                  className={`inline-flex min-h-[44px] items-center rounded-lg px-3 text-xs font-semibold ${light ? 'bg-white/15 text-white' : 'bg-brand-page text-brand-primary'}`}
+                >
+                  {t('nav.dashboard', 'Dashboard')}
+                </Link>
+                <Link
                   to={`/${lang}/profile`}
                   className={`inline-flex min-h-[44px] max-w-[160px] items-center gap-2 rounded-lg px-3 text-xs font-semibold ${light ? 'bg-white/15 text-white' : 'bg-brand-purple-soft text-brand-primary'}`}
                 >

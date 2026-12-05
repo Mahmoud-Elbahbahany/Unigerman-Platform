@@ -13,7 +13,6 @@ from django.core.exceptions import ValidationError
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from orders.application.cancellation_service import (
@@ -54,37 +53,17 @@ def checkout_error_message(exc: ValidationError) -> str:
     return "Validation failed."
 
 
-def _guest_order_token(request):
-    """Read the guest token from the header only.
-
-    A token in the query string is rejected so it cannot leak through logs or Referer.
-    """
-    if request.query_params.get("token"):
-        return None, Response(
-            {"error": "Guest order token must be sent in the X-Guest-Order-Token header."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-    return request.headers.get("X-Guest-Order-Token"), None
-
-
-class CheckoutAnonRateThrottle(AnonRateThrottle):
-    """Restricts unauthenticated checkout submissions to 5 requests/minute per IP
-
-    per Non-Functional Requirements, STRIDE TM-001, and plan.md §3.1.
-    """
-
-    scope = "checkout_anon"
-    rate = "5/min"
-
-
 class CheckoutView(APIView):
     """Processes checkout submission, enforces server-side price recalculation,
 
     persists order inside an atomic transaction, and returns 201 Created.
+    Requires an authenticated session (Constitution v2.3.0 / FR-004, FR-005).
     """
 
-    permission_classes = [AllowAny]
-    throttle_classes = [CheckoutAnonRateThrottle]
+    permission_classes = [IsAuthenticated]
+
+    def get_authenticate_header(self, request):
+        return "Session"
 
     def post(self, request, *args, **kwargs):
         serializer = CheckoutRequestSerializer(data=request.data)
@@ -141,26 +120,24 @@ class CheckoutView(APIView):
 class OrderDetailView(APIView):
     """Retrieves full invoice details and lifecycle status of an order.
 
-    Requires authentication by the owning student or a verified signed guest token.
+    Requires authentication by the owning student or staff (Constitution v2.3.0 / FR-004, FR-005).
     """
 
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+
+    def get_authenticate_header(self, request):
+        return "Session"
 
     def get(self, request, orderNumber: str, *args, **kwargs):
-        # Guest token accepted ONLY via header to prevent URL/access-log leakage (MED-03, FR-016)
-        guest_token, rejected = _guest_order_token(request)
-        if rejected is not None:
-            return rejected
         query_service = OrderQueryService()
 
         try:
             order = query_service.get_order(
                 order_number=orderNumber,
                 user=request.user,
-                guest_token=guest_token,
             )
         except (OrderNotFoundError, OrderAccessUnauthorizedError, OrderAccessForbiddenError):
-            # Uniform 404 prevents order-number enumeration (FR-016, MED-03)
+            # Uniform 404 prevents order-number enumeration
             return Response({"error": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = OrderDetailSerializer(order)
@@ -210,21 +187,21 @@ class OrderPaymentRetryView(APIView):
     """Enables retrieval or refreshing of Paymob Unified Checkout portal URL
 
     for unpaid orders in Pending_Payment per contracts/payment-api.yaml.
+    Requires an authenticated session (Constitution v2.3.0 / FR-004, FR-005).
     """
 
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+
+    def get_authenticate_header(self, request):
+        return "Session"
 
     def post(self, request, orderNumber: str, *args, **kwargs):
-        guest_token, rejected = _guest_order_token(request)
-        if rejected is not None:
-            return rejected
         query_service = OrderQueryService()
 
         try:
             order = query_service.get_order(
                 order_number=orderNumber,
                 user=request.user,
-                guest_token=guest_token,
             )
         except OrderNotFoundError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)

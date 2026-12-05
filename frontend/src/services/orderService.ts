@@ -27,7 +27,7 @@ export const orderService = {
   },
 
   /**
-   * Retrieves order detail by order number. For guests, requires guestOrderToken.
+   * Retrieves order detail by order number for the authenticated student.
    */
   async getOrderDetail(orderNumber: string, guestToken?: string | null): Promise<OrderDetailResponse> {
     const headers: Record<string, string> = {};

@@ -91,6 +91,19 @@ class User(AbstractBaseUser, PermissionsMixin):
         default=False,
         help_text="Staff-only two-factor TOTP flag (inactive for students in v1 SPA).",
     )
+    dossier_reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Timestamp when a Staff Advisor marked this student dossier reviewed.",
+    )
+    dossier_reviewed_by = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_dossiers",
+        help_text="Staff Advisor who recorded the Dossier Review Mark.",
+    )
     date_joined = models.DateTimeField(default=timezone.now, db_index=True)
 
     objects = UserManager()

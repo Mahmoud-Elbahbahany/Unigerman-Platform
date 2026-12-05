@@ -18,11 +18,9 @@ export const OrderStatusPage: React.FC = () => {
       return;
     }
 
-    const guestToken = sessionStorage.getItem(`guest_order_token:${orderNumber}`) || undefined;
-
     const load = async () => {
       try {
-        const detail = await orderService.getOrderDetail(orderNumber, guestToken);
+        const detail = await orderService.getOrderDetail(orderNumber);
         if (cancelled) return;
         setStatus(detail.status || 'PENDING_PAYMENT');
         setTotalEgp(detail.totalAmountEgp ?? null);
