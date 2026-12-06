@@ -1,45 +1,30 @@
 # Staff Advisor — Full Lifecycle
 
-## Stage 1: Provisioning
-- A **Superuser** creates a user account (or promotes an existing one) and sets `is_staff=True` and `is_active=True` in `UserDossierAdmin`.
-- The Staff Advisor is given the environment-configured `ADMIN_URL_PATH` (standard paths like `/admin` return `404` via `generic_probe_trap`).
+## Stage 1: Provisioning & Mandatory TOTP 2FA Enrollment
+1. A Superuser sets `is_staff=True` on an account in `UserDossierAdmin` and assigns the appropriate Django model permissions/groups (e.g., `inquiries.change_institutionallead`, `orders`, `catalog`, `authentication`).
+2. Staff Advisor navigates to `/<ADMIN_URL_PATH>login/` from an IP inside `STAFF_IP_ALLOWLIST`.
+3. On first login without a confirmed `TOTPDevice`, `StaffOTPAdminSite` redirects to `/<ADMIN_URL_PATH>totp/setup/`.
+4. Staff scans the QR code in an RFC 6238 authenticator app, confirms a 6-digit OTP, and receives single-use Argon2-hashed backup recovery codes (`StaffTOTPRecoveryCode`).
 
-## Stage 2: First Sign-In & Mandatory TOTP Enrollment
-1. Staff navigates to `<ADMIN_URL_PATH>/login/` from an allowlisted IP address.
-2. Staff enters email and password. `StaffOTPAdminSite.login` authenticates the user and checks for a confirmed `TOTPDevice`.
-3. Because no confirmed device exists yet, the server logs `redirect_unconfirmed_totp_setup` and redirects to `<ADMIN_URL_PATH>/totp/setup/` (`admin_views.py`).
-4. Any attempt to visit another admin URL while unconfirmed is intercepted by `StaffOTPAdminSite.admin_view` and redirected back to `totp_setup`.
-5. Staff scans the QR code (or enters the backup key) in an RFC 6238 authenticator app and submits a valid 6-digit code to confirm enrollment.
+## Stage 2: Daily Operations Dashboard & University CRM
+1. After OTP-verified login, Staff lands on `/<ADMIN_URL_PATH>` displaying the **Staff Advisor Operations & University CRM Dashboard**:
+   - **Pending Admissions (7d)**: Recent sign-ups & document uploads (`Open Dossiers`).
+   - **Orders Queue**: `Pending`, `Paid`, and `Refunded` counts + Recent Orders list (`Open Orders`).
+   - **Unanswered Contact Inquiries**: Count + Newest 20 inquiries (`Open Inquiries`).
+   - **Institutional University CRM Pipeline**: Counts across `New`, `Contacted`, `Feasibility`, `MoU Signed`, and `Closed`, with inline status/advisor-notes updates (`POST /<ADMIN_URL_PATH>crm/lead/<uuid:lead_id>/update/`).
+2. The **Superuser Governance & System Health Dashboard** is hidden from non-superusers.
 
-## Stage 3: Daily Administrative Operations
-Once OTP-verified, every create, update, and delete action performed by Staff is automatically recorded in the immutable `AuditLogEntry` table (`backend/authentication/infrastructure/audit.py`).
-1. **Admissions Dossiers**: Inspect student profiles, view their order history (`OrderInline`), and stream/download uploaded verification documents (`DocumentVaultRecordInline`).
-2. **Catalog Management**: Add/edit categories and courses, upload cover images into Postgres; `backend/catalog/infrastructure/signals.py` automatically clears Redis catalog caches on save.
-3. **Order & Refund Governance**:
-   - Receive `staff_notification.html` email alerts when orders are paid.
-   - Cancel `Pending_Payment` orders via bulk action or status update.
-   - Process **full ledger refunds** on `Paid` orders (mandatory reason ≥ 5 chars, Law 181/2018).
-4. **Inquiry Management**: Review and follow up on contact inquiries and institutional partnership leads.
+## Stage 3: Dossier Review, Catalog, Orders & Paymob Refunds
+1. **Student Dossiers (`UserDossierAdmin`)**: Staff inspects student profile, read-only `OrderInline`, and `DocumentVaultRecordInline` (with inline Preview/Download streaming), and marks `dossier_reviewed_at` / `dossier_reviewed_by`.
+2. **Orders & Refunds (`OrderAdmin` / `OrderRefundService`)**:
+   - Cancel `Pending_Payment` orders.
+   - Process full refunds on `Paid` orders (Law 181/2018, mandatory reason >= 5 chars) via **Paymob Gateway** (`settlement_type="paymob"`) or **Ledger-Only** (`settlement_type="ledger"`). Stale pending refund attempts are expired automatically by Celery Beat (`orders.expire_stale_refund_attempts`, every 1 minute).
+3. **Audit Logging**: Every create, update, delete, or refund action is automatically recorded in immutable `AuditLogEntry`.
 
-## Stage 4: Session Expiry, Lockout, & Device Recovery
-- **Inactivity**: After **60 minutes** of inactivity, `backend/authentication/infrastructure/middleware.py` signs the staff member out.
-- **Lockout**: After **5 failed password or OTP attempts**, `StaffTOTPRateLimiter` locks the account and/or IP in Redis for **15 minutes** (`429 Too Many Requests` with `Retry-After` header).
-- **Lost Authenticator Device**: Staff cannot reset their own TOTP device; a **Superuser / Operator** must run `python manage.py reset_totp_device` on the server.
+## Stage 4: Session Timeout, Lockout & Recovery
+1. **60-Minute Idle Timeout**: `StaffSessionIdleTimeoutMiddleware` expires inactive staff sessions (300s write-throttling).
+2. **Dual-Counter Lockout**: 5 failed login/OTP attempts trigger a 15-minute Redis lockout (`HTTP 429` + `Retry-After`).
+3. **Device Loss**: Staff can authenticate with a single-use `StaffTOTPRecoveryCode` or request a Superuser to run `python manage.py reset_totp_device`.
 
-## Stage 5: Offboarding / Deactivation
-- A Superuser sets `is_active=False` or `is_staff=False` in `UserDossierAdmin`. All historical `AuditLogEntry` records remain permanently intact.
-
----
-
-## Edge Cases & Failure Paths
-
-| Scenario | System Behavior |
-|---|---|
-| **Staff tries to visit `/admin` instead of `ADMIN_URL_PATH`** | Returns HTTP `404` (`generic_probe_trap`). |
-| **Staff connects from non-allowlisted IP** | Blocked by `backend/authentication/infrastructure/middleware.py`. |
-| **Staff tries to edit `is_staff` or `is_superuser` on any user** | Blocked — fields are read-only for non-superusers (`UserDossierAdmin.get_readonly_fields`, CRIT-02). |
-| **Staff tries to edit or delete a Superuser account** | `has_change_permission` and `has_delete_permission` return `False`. |
-| **Staff tries to change a `Paid` order to `Cancelled`** | Raises `ValidationError`: paid orders must be refunded under Law 181/2018. |
-| **Staff tries to manually set an order to `Paid`** | Raises `ValidationError`: `Paid` status can only be committed via Paymob webhook. |
-| **Staff submits a refund with reason < 5 characters** | Raises `ValidationError` (`400 Bad Request`). |
-| **Staff expects refund to return money via Paymob automatically** | **Operational Note**: `OrderRefundService.process_full_refund` is **platform ledger only** — it does **not** call Paymob's refund API. Finance must refund the card/wallet manually in Paymob. |
+## Stage 5: Deactivation
+- Superuser revokes access by setting `is_active=False` or `is_staff=False`. All historical `AuditLogEntry` records remain intact.

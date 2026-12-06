@@ -22,7 +22,7 @@ export const VerifyEmailPage: React.FC = () => {
   useEffect(() => {
     if (!token) {
       setIsLoading(false);
-      setErrorMessage('Verification token is missing from the link.');
+      setErrorMessage(t('auth.verificationTokenMissing'));
       return;
     }
 
@@ -41,7 +41,7 @@ export const VerifyEmailPage: React.FC = () => {
       })
       .catch((err: unknown) => {
         if (ignore) return;
-        const msg = err instanceof Error ? err.message : 'Verification link is invalid or has expired.';
+        const msg = err instanceof Error ? err.message : t('auth.verificationLinkInvalid');
         setErrorMessage(msg);
       })
       .finally(() => {
@@ -51,7 +51,7 @@ export const VerifyEmailPage: React.FC = () => {
     return () => {
       ignore = true;
     };
-  }, [token, refreshUser]);
+  }, [token, refreshUser, t]);
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
@@ -60,7 +60,7 @@ export const VerifyEmailPage: React.FC = () => {
           <MailCheck className="w-8 h-8" />
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Email Verification</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('auth.emailVerificationTitle')}</h1>
 
         {isLoading ? (
           <div className="py-8 space-y-3">
@@ -77,7 +77,7 @@ export const VerifyEmailPage: React.FC = () => {
               to={`/${lang}`}
               className="inline-flex items-center justify-center w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl text-sm transition-colors min-h-[44px]"
             >
-              Continue to Catalog
+              {t('auth.continueToCatalog')}
             </Link>
           </div>
         ) : (
@@ -90,7 +90,7 @@ export const VerifyEmailPage: React.FC = () => {
               to={`/${lang}`}
               className="inline-flex items-center justify-center w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-xl text-sm transition-colors min-h-[44px]"
             >
-              Back to Home
+              {t('auth.backToHome')}
             </Link>
           </div>
         )}

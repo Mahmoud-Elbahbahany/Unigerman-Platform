@@ -36,12 +36,7 @@ class CheckoutService:
         payment_gateway: Any | None = None,
     ):
         self.order_number_gen = order_number_gen or OrderNumberGenerator()
-        if payment_gateway is not None:
-            self.payment_gateway = payment_gateway
-        else:
-            from orders.infrastructure.gateways.paymob import PaymobGateway
-
-            self.payment_gateway = PaymobGateway()
+        self.payment_gateway = payment_gateway
 
     def process_checkout(
         self,
@@ -68,6 +63,11 @@ class CheckoutService:
 
         if len(items_data) > 20:
             raise ValidationError("A single order cannot contain more than 20 line items.")
+
+        if self.payment_gateway is None:
+            from orders.application.payment_availability import resolve_checkout_gateway
+
+            self.payment_gateway = resolve_checkout_gateway()
 
         # Extract product UUIDs and aggregate requested quantities
         requested_items: dict[uuid.UUID, int] = {}

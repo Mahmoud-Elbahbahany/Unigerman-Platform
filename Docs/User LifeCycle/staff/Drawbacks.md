@@ -1,15 +1,16 @@
 # Staff Advisor — Drawbacks
 
-Observed on the local stack at `https://localhost` on 2–3 December 2026, checked against `Docs/analysis` SRS FR-014. Staff dossier, catalog, order, refund, and audit screens were not reachable, so those operations were not exercised. The public menu does not link to Django admin, which matches the “unlinked” part of FR-014.
+Observed in post-remediation live browser testing on `http://127.0.0.1:8000/unigerman-secure-admin-portal/` on 6 December 2026 (using `test.staff@unigerman.test`).
 
-## The public admin URL is the marketing site
+**Verified Working**:
+- `/admin/` probe trap returns HTTP `404` (`"Resource not found"`).
+- TOTP login at `/unigerman-secure-admin-portal/login/` succeeds and renders the **Staff Advisor Operations & University CRM Dashboard** (Pending Admissions, Orders Queue, Recent Orders, Unanswered Contact Inquiries, Institutional University CRM Pipeline).
+- **Superuser Governance & System Health Dashboard** is strictly hidden from Staff Advisors.
+- Clean logout at `/unigerman-secure-admin-portal/logout/`.
+- Nginx `nginx.conf.template` + `entrypoint.sh` now substitute `${ADMIN_URL_PATH}` dynamically from `.env` and serve `/static/` via shared `static_data` volume.
 
-SRS §2 diagrams staff entry as `/staff-admin/`. `https://localhost/staff-admin/login/` returns the public homepage title, the same way the configured admin path does.
+## 1. Newly Provisioned Staff Without Explicit Groups See Empty Model List
+A newly created Staff account (`is_staff=True`, `is_superuser=False`) with no Django groups/permissions assigned can view the Operations Dashboard summary cards, but the admin model list below displays `"You don’t have permission to view or edit anything."` There is no default "Staff Advisor" Django Group seeded automatically by migrations or management commands.
 
-`ADMIN_URL_PATH` is `unigerman-secure-admin-portal/`. Opening `https://localhost/unigerman-secure-admin-portal/login/` returns the public homepage (`<title>UniGerman Platform | Study in Germany</title>`), and the browser then lands on `https://localhost/en`.
-
-Nginx proxies a different prefix, `/secure-admin-portal/`. That URL returns HTTP 404. Inside the Django container, `http://127.0.0.1:8000/unigerman-secure-admin-portal/login/` returns HTTP 200. Staff cannot open the TOTP login from the site.
-
-## This database has no staff account
-
-The local user table contains only students (`is_staff=False`). There is no advisor to enroll in TOTP or to sign in, even if the proxy path matched Django.
+## 2. No Seeded Staff Account in Local Database
+No management command or fixture seeds a development Staff Advisor account; operators must manually create one via Django shell or Superuser admin.

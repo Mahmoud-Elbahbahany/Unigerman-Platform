@@ -24,6 +24,20 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
+  const isDevSimulation = order.paymentUrl === 'dev-simulate';
+
+  const handleSimulatePayment = async () => {
+    setIsRedirecting(true);
+    setPaymentError(null);
+    try {
+      await orderService.simulateDevPayment(order.orderNumber);
+      window.location.href = `/${currentLang}/orders/${order.orderNumber}/`;
+    } catch (err: unknown) {
+      setIsRedirecting(false);
+      setPaymentError(err instanceof Error ? err.message : t('checkout.paymentFailed'));
+    }
+  };
+
   const handleProceedToPayment = async () => {
     setIsRedirecting(true);
     setPaymentError(null);
@@ -92,11 +106,11 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           </div>
         </div>
         {paymentError && (
-          <p className="text-red-600 font-medium text-xs">{paymentError}</p>
+          <p className="text-red-600 font-medium text-xs" role="alert">{paymentError}</p>
         )}
         <button
           type="button"
-          onClick={handleProceedToPayment}
+          onClick={isDevSimulation ? handleSimulatePayment : handleProceedToPayment}
           disabled={isRedirecting}
           className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-60"
         >
@@ -107,7 +121,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
             </>
           ) : (
             <>
-              <span>{t('checkout.payNow')}</span>
+              <span>{isDevSimulation ? t('checkout.simulatePayment') : t('checkout.payNow')}</span>
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
             </>
           )}

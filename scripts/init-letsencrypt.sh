@@ -1,25 +1,20 @@
 #!/usr/bin/env bash
-# Let's Encrypt TLS certificate bootstrap script using certbot + shared ACME volumes (HIGH-13)
+# Let's Encrypt TLS certificate bootstrap script using certbot + Docker Compose shared volumes
 set -euo pipefail
 
-DOMAIN="${TLS_DOMAIN:?TLS_DOMAIN must be set (e.g. api.unigerman.education)}"
-EMAIL="${TLS_EMAIL:?TLS_EMAIL must be set for Let's Encrypt registration}"
-CERT_PATH="${CERTBOT_CONF_DIR:-./docker/certbot/conf}"
-WEBROOT_PATH="${CERTBOT_WWW_DIR:-./docker/certbot/www}"
-
-mkdir -p "${CERT_PATH}" "${WEBROOT_PATH}"
+DOMAIN="${DOMAIN_NAME:-${TLS_DOMAIN:?DOMAIN_NAME or TLS_DOMAIN must be set (e.g. unigerman.education)}}"
+EMAIL="${LETSENCRYPT_EMAIL:-${TLS_EMAIL:?LETSENCRYPT_EMAIL or TLS_EMAIL must be set for Let's Encrypt registration}}"
+COMPOSE_PROJECT="${COMPOSE_PROJECT_NAME:-unigerman-platform}"
+CERTS_VOLUME="${CERTS_VOLUME:-${COMPOSE_PROJECT}_certs_data}"
+WEBROOT_VOLUME="${WEBROOT_VOLUME:-${COMPOSE_PROJECT}_certbot_www}"
 
 docker run --rm \
-  -v "$(realpath "${CERT_PATH}"):/etc/letsencrypt" \
-  -v "$(realpath "${WEBROOT_PATH}"):/var/www/certbot" \
-  certbot/certbot:latest certonly \
+  -v "${CERTS_VOLUME}:/etc/letsencrypt" \
+  -v "${WEBROOT_VOLUME}:/var/www/certbot" \
+  certbot/certbot:v3.2.0 certonly \
   --webroot -w /var/www/certbot \
   --email "${EMAIL}" \
   --agree-tos --no-eff-email \
   -d "${DOMAIN}"
 
-if [[ -f "${CERT_PATH}/live/${DOMAIN}/privkey.pem" ]]; then
-  chmod 600 "${CERT_PATH}/live/${DOMAIN}/privkey.pem"
-fi
-
-echo "TLS certificate provisioned for ${DOMAIN}."
+echo "TLS certificate provisioned for ${DOMAIN} in volume ${CERTS_VOLUME}."

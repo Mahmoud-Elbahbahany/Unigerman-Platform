@@ -30,6 +30,10 @@ class PaymentGatewayFactory:
 
         Defaults to settings.DEFAULT_PAYMENT_GATEWAY or 'paymob'.
         """
+        if provider is None and not getattr(settings, "PAYMOB_SECRET_KEY", ""):
+            from orders.application.payment_availability import resolve_checkout_gateway
+
+            return resolve_checkout_gateway()
         provider_name = (provider or getattr(settings, "DEFAULT_PAYMENT_GATEWAY", "paymob")).lower()
         gateway_cls = cls._registry.get(provider_name)
         if not gateway_cls:

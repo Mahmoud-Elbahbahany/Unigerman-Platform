@@ -8,14 +8,26 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    env_file:
+      - .env
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
     volumes:
-      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - certs_data:/etc/letsencrypt
+      - certbot_www:/var/www/certbot:ro
+      - static_data:/var/www/static:ro
     depends_on:
       django:
         condition: service_healthy
       frontend:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/api/health/ || exit 1"]
       interval: 10s
@@ -31,6 +43,16 @@ services:
       dockerfile: Dockerfile
     container_name: unigerman_frontend
     restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - unigerman_net
 
@@ -41,6 +63,12 @@ services:
     container_name: unigerman_django
     restart: unless-stopped
     command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - static_data:/app/staticfiles
     env_file:
       - .env
     environment:
@@ -160,10 +188,12 @@ services:
     container_name: unigerman_redis
     user: redis
     restart: unless-stopped
+    env_file:
+      - .env
     command: >
-      redis-server --save 60 1 --loglevel warning
-      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
-      --maxmemory 256mb --maxmemory-policy allkeys-lru
+      sh -c 'exec redis-server --save 60 1 --loglevel warning
+      --requirepass "$$REDIS_PASSWORD"
+      --maxmemory 256mb --maxmemory-policy allkeys-lru'
     cap_drop:
       - ALL
     security_opt:
@@ -171,7 +201,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" ping || exit 1"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -187,3 +217,5 @@ volumes:
   postgres_data:
   redis_data:
   certs_data:
+  certbot_www:
+  static_data:

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { useProductDetail } from '../hooks/useProductDetail';
+import { getCategories, getProductImageUrl } from '../api/catalog';
+import { catalogKeys } from '../api/queryKeys';
 import { useLanguage } from '../hooks/useLanguage';
 import { formatEgpPrice } from '../utils/currency';
 import { ErrorCard } from '../components/common/ErrorCard';
@@ -23,6 +26,12 @@ export const ProductDetailPage: React.FC = () => {
   const [imageError, setImageError] = useState(false);
 
   const { data: product, isLoading, isError, error, refetch } = useProductDetail(slug);
+  const { data: categories } = useQuery({
+    queryKey: catalogKeys.categories(),
+    queryFn: getCategories,
+  });
+  const category = categories?.find((item) => item.id === product?.categoryId);
+  const categoryLabel = category ? (lang === 'ar' ? category.nameAr : category.nameEn) : '';
   const title = product ? (lang === 'ar' ? product.titleAr : product.titleEn) : '';
   const description = product ? (lang === 'ar' ? product.descriptionAr : product.descriptionEn) : '';
 
@@ -96,7 +105,7 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   const formattedPrice = formatEgpPrice(product.priceEgp, lang);
-  const imageUrl = `/api/v1/products/${product.slug}/image/`;
+  const imageUrl = getProductImageUrl(product.slug);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -140,7 +149,7 @@ export const ProductDetailPage: React.FC = () => {
           <div className="flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary-50 text-primary-700">
-                {product.categoryId}
+                {categoryLabel || t('catalog.category')}
               </span>
 
               <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight leading-snug">

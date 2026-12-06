@@ -74,7 +74,7 @@
       "title_en": "German Proficiency Assessment",
       "title_ar": "تقييم الكفاءة اللغوية الألمانية",
       "description_en": "Comprehensive diagnostic exam assessing CEFR level across grammar, reading comprehension, writing, and speaking.",
-      "description_ar": "امتحان تشخيصي شامل لتقييم المستوى وفق الإطار الأوروبي المشترك للغات عبر القواعد والفهم والكتابة والتحدث.",
+      "description_ar": "تقييم تشخيصي فردي لمستوى الإطار الأوروبي في القواعد والقراءة والكتابة والطلاقة الشفهية. يشمل اختباراً كتابياً واستماعاً ومقالاً قصيراً ومقابلة تحدث لمدة ١٥ دقيقة، مع تقرير للمستويات الأربعة وخطة دراسة.",
       "price_egp": "650.00",
       "is_active": true
     },
@@ -94,7 +94,7 @@
       "title_en": "German Interview Training",
       "title_ar": "تدريب على مقابلات اللغة الألمانية",
       "description_en": "Intensive mock sessions preparing students for university oral admissions and embassy visa interviews.",
-      "description_ar": "جلسات محاكاة مكثفة لإعداد الطلاب لاختبارات القبول الشفوي في الجامعات ومقابلات التأشيرة.",
+      "description_ar": "تدريب على مقابلة السفارة الألمانية وعلى القبول الشفهي في الجامعات. جلستان فرديتان، وأكثر من ٥٠ سؤالاً من مقابلة سفارة القاهرة، وتسجيل صوتي مع تصحيح لغوي.",
       "price_egp": "2350.00",
       "is_active": true
     },
@@ -104,7 +104,7 @@
       "title_en": "German Learning Roadmap",
       "title_ar": "خريطة طريق تعلم الألمانية",
       "description_en": "Structured timeline matching target intake dates with language course requirements.",
-      "description_ar": "جدول زمني منظم يربط تواريخ القبول المستهدفة مع متطلبات مستويات اللغة.",
+      "description_ar": "خطة تعلم تربط موعد الالتحاق المستهدف بساعات الدراسة واختبارات جوته وtelc في القاهرة. تشمل تقويماً أسبوعياً ومتابعة كل أسبوعين مع مرشد أكاديمي.",
       "price_egp": "3200.00",
       "is_active": true
     },
@@ -144,7 +144,7 @@
       "title_en": "Complete Language Support Program",
       "title_ar": "برنامج دعم اللغة الشامل",
       "description_en": "All-inclusive tutoring and mentoring from A1 beginner through B2/C1 fluency with official exam drills (Goethe/TestDaF).",
-      "description_ar": "تدريس وإرشاد شامل من مستوى المبتدئ A1 حتى الطلاقة B2/C1 مع تدريبات الامتحانات الرسمية.",
+      "description_ar": "برنامج دعم لغوي من A1 حتى C1 مع دروس خصوصية ونوادي محادثة وتدريب على TestDaF وDSH وجوته C1. يتجاوز ٥٠٠ ساعة تعليم مباشر، ويتيح إعادة أي وحدة إذا لم تتحقق درجة الاختبار.",
       "price_egp": "32800.00",
       "is_active": true
     },
@@ -154,7 +154,7 @@
       "title_en": "Quick Online Consultation",
       "title_ar": "استشارة سريعة عبر الإنترنت",
       "description_en": "Rapid 15–20 minute session for urgent questions.",
-      "description_ar": "جلسة سريعة لمدة 15-20 دقيقة للإجابة عن الأسئلة العاجلة.",
+      "description_ar": "استشارة مباشرة عبر الإنترنت لمراجعة مستواك وموعد سفرك والخطوة التالية في اللغة أو ملف الجامعة. تخرج بخلاصة مكتوبة لما يجب إنجازه قبل الموعد المستهدف.",
       "price_egp": "450.00",
       "is_active": true
     },

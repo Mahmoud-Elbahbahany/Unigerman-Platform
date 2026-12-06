@@ -1,44 +1,34 @@
 # Student — Full Lifecycle
 
 ## Stage 1: Registration & Email Verification
-1. **Sign-Up**: Student fills `RegisterPage.tsx` and submits `POST /api/v1/auth/register`.
-2. **Account Creation**: `api.auth` validates account rules (`backend/authentication/domain/`), creates the `User` (`is_email_verified=False`, `is_staff=False`), and queues a Celery task (`backend/authentication/infrastructure/tasks.py`) to email a **24-hour single-use verification link**.
-3. **Verification**: Student clicks the email link, landing on `VerifyEmailPage.tsx` which calls `POST /api/v1/auth/verify-email`. On success, `is_email_verified` becomes `True`.
-4. **Resend**: If the 24-hour link expires, a signed-in unverified student can trigger `POST /api/v1/auth/resend-verification`.
+1. **Registration**: Visitor submits full name, email, and 12+ char password on `RegisterPage.tsx` (`POST /api/v1/auth/register/`). Server creates the `User` (Argon2id hash), auto-logs in the session, queues a 24-hour verification email, and redirects to `returnTo` or `/:lang/profile`.
+2. **Unverified Standing**: `Header.tsx` displays `VerificationBanner`. Student can browse, view `/:lang/dashboard`, edit profile, and place orders, but `POST /api/v1/documents/` returns HTTP `403 email_not_verified`.
+3. **Verification**: Opening `/:lang/verify-email?token=...` auto-submits `POST /api/v1/auth/verify-email/`, sets `is_email_verified=True`, and unlocks Document Vault uploads.
 
-## Stage 2: Authentication & Session Management
-1. **CSRF Bootstrap**: Before submitting mutating forms, the frontend obtains a CSRF cookie/token from `GET /api/v1/auth/csrf`.
-2. **Sign-In**: Student submits email and password on `LoginPage.tsx` (`POST /api/v1/auth/login`).
-   - `rate_limiters.py` enforces a **15-minute Redis lockout after 5 failed attempts** (tracked by account and client IP).
-3. **Session Hydration**: On page load, the frontend calls `GET /api/v1/auth/me` to hydrate `web.state`.
-4. **Sign-Out**: Calling `POST /api/v1/auth/logout` ends the session and clears the session cookie.
+## Stage 2: Sign In & Cart Merge
+1. Returning student signs in on `LoginPage.tsx` (`POST /api/v1/auth/login/`).
+2. `LoginRateLimiter` enforces a 5-attempt / 15-minute Redis lockout on repeated failures.
+3. On success, `LoginPage.tsx` merges any guest `localStorage` cart into the account cart and redirects to `sanitizeReturnTo(returnTo, lang)` (default `/:lang/dashboard`).
 
-## Stage 3: Profile & Document Vault Management
-1. **Profile**: On `ProfilePage.tsx`, the student views and updates personal details (`GET`/`PATCH /api/v1/profile`).
-2. **Document Vault**:
-   - Student uploads verification documents (e.g., passport, transcripts, certificates) via `POST /api/v1/documents`.
-   - `backend/authentication/infrastructure/validators.py` validates file bytes against size and MIME/file-type rules before storing binary `file_data` in PostgreSQL (`DocumentVaultRecord`).
-   - Student can list (`GET /api/v1/documents`), preview inline (`GET /api/v1/documents/<uuid>/preview`), download (`GET /api/v1/documents/<uuid>`), or permanently delete (`DELETE /api/v1/documents/<uuid>`) their own documents.
-   - Uploaded documents automatically appear in the student's **Admissions Dossier** for Staff Advisors in the admin panel.
+## Stage 3: Student Tracking Dashboard (`/:lang/dashboard`)
+1. `StudentDashboardPage.tsx` fetches `GET /api/v1/student/dashboard/`.
+2. Renders three live tracking sections:
+   - **Admissions Milestones**: `Account Verified`, `Paid Order`, `Vault Complete`, and `Advisor Review` (`dossier_reviewed_at`).
+   - **My Orders**: Order history with status, EGP total, invoice view, and payment retry links.
+   - **Document Vault**: Required-document completeness (`0 / 4` — `Passport`, `High School Transcript`, `Language Certificate`, `University Admission`) with shortcut to `/:lang/profile`.
 
-## Stage 4: Course Enrollment & Payment
-1. Student adds courses/services to cart and checks out via `CheckoutPage.tsx` (`POST /api/v1/checkout`).
-2. Order is linked directly to `request.user` in Postgres (`Pending_Payment`).
-3. Student pays on Paymob; Paymob sends a webhook to `POST /api/v1/webhooks/paymob` → order becomes `Paid` → Celery sends bilingual receipt email and notifies staff.
-4. Student tracks orders on `OrderStatusPage.tsx`, retries payment (`POST /api/v1/orders/<orderNumber>/pay`), or cancels unpaid orders (`POST /api/v1/orders/<orderNumber>/cancel`).
+## Stage 4: Document Vault & Profile Management (`/:lang/profile`)
+1. **Account Tab**: View email and join date; update phone number (`PATCH /api/v1/profile/`).
+2. **Document Vault Tab**: Upload PDF/JPEG/PNG files (<= 5 MB, quota 10 docs) to PostgreSQL `bytea` (`POST /api/v1/documents/`), list (`GET /api/v1/documents/`), inline-preview with `Content-Security-Policy: sandbox; default-src 'none'` (`GET /api/v1/documents/:id/preview/`), download (`GET /api/v1/documents/:id/`), and delete (`DELETE /api/v1/documents/:id/`).
+3. **Security Tab**: Change password (`POST /api/v1/profile/change-password/`, rotates session hash), request email change (`POST /api/v1/profile/change-email/` → `POST /api/v1/profile/confirm-email/`), or permanently delete account (`POST /api/v1/profile/delete/`).
 
-## Stage 5: Account Security & Credential Changes
-1. **Forgot / Reset Password**:
-   - `ForgotPasswordPage.tsx` → `POST /api/v1/auth/forgot-password` sends a **30-minute reset link** via Celery.
-   - `ResetPasswordPage.tsx` → `POST /api/v1/auth/reset-password` sets the new password and **invalidates/signs out all existing sessions across all devices**.
-2. **Change Password (Signed-In)**: `POST /api/v1/profile/change-password` requires confirming the current password.
-3. **Change Email (Signed-In)**:
-   - `POST /api/v1/profile/change-email` (alias: `/request-email-change`) confirms the current password and emails a **24-hour confirmation link** to the new address.
-   - `ConfirmEmailChangePage.tsx` → `POST /api/v1/profile/confirm-email` (alias: `/confirm-email-change`) switches the account email.
+## Stage 5: Checkout, Payment & Inquiries
+1. **Checkout**: Authenticated student opens `/:lang/checkout`, completes the 2-step `CheckoutWizard`, and submits `POST /api/v1/checkout/`. Server recalculates prices from Postgres, creates an `Order` in `Pending_Payment`, initiates Paymob Intention, and renders `OrderConfirmationView`.
+2. **Order Self-Service**: Student views `/:lang/orders/:orderNumber` (`GET /api/v1/orders/:orderNumber/`), retries payment (`POST /api/v1/orders/:orderNumber/pay/`), or cancels unpaid orders (`POST /api/v1/orders/:orderNumber/cancel/`).
+3. **Contact & Partnerships**: Authenticated student can access `/:lang/contact` (`POST /api/v1/contact/`) and `/:lang/partnerships` (`POST /api/v1/leads/`), both rate-limited to 3 per 10 minutes per IP.
 
 ## Stage 6: Account Deletion
-- Student confirms their password and calls `POST /api/v1/profile/delete` (alias: `/delete-account`).
-- The account is deleted, while **paid order records are preserved** on the financial ledger for compliance and accounting.
+- Student confirms password on `Security` tab (`POST /api/v1/profile/delete/`). User record and vault documents are deleted, while `Order` records are preserved on the financial ledger with `user=NULL`.
 
 ---
 
@@ -46,10 +36,8 @@
 
 | Scenario | System Behavior |
 |---|---|
-| **5 failed login attempts** | Redis locks the account and/or IP for **15 minutes** (`429 Too Many Requests`). |
-| **Expired verification or email-change token (>24h)** | Rejected; student must request a new link. |
-| **Expired password reset token (>30m)** | Rejected; student must submit `/forgot-password` again. |
-| **Invalid or oversized document upload** | `validators.py` inspects actual file bytes and rejects disallowed types or oversized files with `400 Bad Request`. |
-| **Student tries to access another student's document UUID** | Scoped to `request.user`; returns `404` / `403`. |
-| **Student tries to cancel a `Paid` order** | Rejected; paid orders require a Staff-processed full refund under Law 181/2018. |
-| **Sensitive data in logs** | `backend/authentication/infrastructure/logging.py` scrubs passwords, tokens, and binary file bytes before writing logs. |
+| **Unverified student uploads document** | `POST /api/v1/documents/` returns HTTP `403` (`email_not_verified`). |
+| **5 failed login attempts** | `LoginRateLimiter` returns HTTP `429` for 15 minutes (fails open if Redis is unreachable). |
+| **Student accesses another student's order/document** | Backend returns uniform HTTP `404` to prevent ID enumeration. |
+| **Student tries to cancel a `Paid` order** | Rejected by `OrderStateMachine`; paid orders require a Staff refund under Law 181/2018. |
+| **Password reset completed** | `ResetPasswordView` invalidates all active sessions across devices. |

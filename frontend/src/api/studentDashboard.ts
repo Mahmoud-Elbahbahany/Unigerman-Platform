@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiClient, ApiError } from './client';
 
 export interface SectionEnvelope<T> {
   data: T | null;
@@ -47,8 +48,6 @@ export interface StudentDashboardSummary {
   milestones: SectionEnvelope<StudentMilestoneItem[]>;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
-
 export class DashboardUnauthorizedError extends Error {
   constructor() {
     super('Session expired');
@@ -57,18 +56,16 @@ export class DashboardUnauthorizedError extends Error {
 }
 
 export async function fetchStudentDashboard(): Promise<StudentDashboardSummary> {
-  const res = await fetch(`${API_BASE}/api/v1/student/dashboard/`, {
-    method: 'GET',
-    credentials: 'include',
-    headers: { Accept: 'application/json' },
-  });
-  if (res.status === 401) {
-    throw new DashboardUnauthorizedError();
+  try {
+    return await apiClient<StudentDashboardSummary>('/student/dashboard/', {
+      method: 'GET',
+    });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      throw new DashboardUnauthorizedError();
+    }
+    throw err;
   }
-  if (!res.ok) {
-    throw new Error(`Dashboard request failed (${res.status})`);
-  }
-  return res.json();
 }
 
 export function useStudentDashboard() {

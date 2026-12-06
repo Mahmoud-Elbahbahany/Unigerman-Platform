@@ -1,13 +1,13 @@
 # Student — Drawbacks
 
-Observed on the local stack at `https://localhost` on 2–3 December 2026, checked against `Docs/analysis` SRS FR-011 and FR-013. A disposable account, `lifecycle.student@example.com`, was registered in the browser. `/en/login` includes “Forgot Password?”, and `/en/forgot-password` renders “Reset Your Password” with a “Send Reset Link” button, so the missing-recovery note in `Docs/project-overview/04-technical-and-ux-analysis.md` §2.6 does not apply to this stack.
+Observed in post-remediation live browser testing on `http://127.0.0.1:5173` on 6 December 2026 (using `test.student@unigerman.test`).
 
-## The verification email does not verify the account
+**Verified Working**:
+- Login (`POST /api/v1/auth/login/`) succeeds and lands on `/en/dashboard` (**Student Tracking Dashboard**) showing all 4 Admissions Milestones, Orders, and Document Vault (`0 / 4`) with zero console errors.
+- `/en/profile` renders Account Information, Document Vault (`0 / 10` quota, `GET /api/v1/documents/` HTTP 200), and Security Settings.
+- `/en/contact` and `/en/partnerships` render cleanly once authenticated.
+- Clean `Log Out` (`POST /api/v1/auth/logout/` → HTTP `204`) invalidates the server session and returns the user to Guest state; `Header.tsx` now handles logout errors with an accessible `role="alert"` banner.
+- `studentDashboard.ts` and `LoginPage.tsx` now route through `apiClient` (no double `/api/v1` prefix) and trigger an in-tab `CartStore` refresh after login cart merge.
 
-Registration lands on `/en/profile` as **Unverified**, and the document vault correctly stays closed. The verification mail written by Celery points at `http://localhost:5173/verify-email`, which is not the site the student is using (`https://localhost`). The console mailer also folds the token across a line, so copying the printed URL produces “Verification link is invalid or has expired.”
-
-Until that link works, a student cannot move from Unverified to Verified through the product. The verified checks below were done only after `is_email_verified` was set directly on this disposable account. After that, the profile showed **Verified** and saving a phone number succeeded.
-
-## Verified checkout hits the same payment failure as a guest (SRS FR-008)
-
-Paymob’s Intention API returns 401 because no authentication credentials are configured. A verified student can reach checkout, but “Proceed to Payment” does not open a payment page.
+## 1. Paymob Checkout Requires Live Credentials in `.env`
+In local environments without valid Paymob API credentials configured, `POST /api/v1/checkout/` creates the order but Paymob's Intention API returns HTTP `401`, preventing end-to-end payment completion.

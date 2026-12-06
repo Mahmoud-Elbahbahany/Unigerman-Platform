@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { loginSchema } from '../../types/auth';
 import { sanitizeReturnTo } from '../../utils/returnTo';
 import { mergeGuestAndAccountCart } from '../../utils/cartMerge';
+import { apiClient } from '../../api/client';
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation();
@@ -32,21 +33,18 @@ export const LoginPage: React.FC = () => {
       if (guestItems.length > 0 || accountItems.length > 0) {
         let availableProductIds: Set<string> | undefined;
         try {
-          const apiBase = import.meta.env.VITE_API_BASE_URL || '';
-          const catalogRes = await fetch(`${apiBase}/api/v1/products/?page_size=100`, {
-            credentials: 'include',
-          });
-          if (catalogRes.ok) {
-            const catalogJson = await catalogRes.json();
-            const list = Array.isArray(catalogJson?.results)
+          const catalogJson = await apiClient<{ results?: Array<{ id?: string | number }> } | Array<{ id?: string | number }>>(
+            '/products/?page_size=100',
+            { method: 'GET' }
+          );
+          const list = Array.isArray(catalogJson)
+            ? catalogJson
+            : Array.isArray(catalogJson?.results)
               ? catalogJson.results
-              : Array.isArray(catalogJson)
-                ? catalogJson
-                : [];
-            availableProductIds = new Set(
-              list.map((p: { id?: string | number }) => String(p.id ?? '')).filter(Boolean)
-            );
-          }
+              : [];
+          availableProductIds = new Set(
+            list.map((p: { id?: string | number }) => String(p.id ?? '')).filter(Boolean)
+          );
         } catch {
           // If catalog lookup is unavailable, preserve items rather than dropping them
         }
@@ -54,6 +52,7 @@ export const LoginPage: React.FC = () => {
         const payload = JSON.stringify({ ...parsedAccount, ...parsedGuest, items: merged });
         localStorage.setItem(accountKey, payload);
         localStorage.setItem('unigerman_cart', payload);
+        window.dispatchEvent(new Event('focus'));
       }
       setCartMergeWarning(null);
       return true;

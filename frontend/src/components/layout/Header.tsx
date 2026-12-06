@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Globe, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
@@ -18,6 +18,16 @@ export const Header: React.FC = () => {
   const { pathname } = useLocation();
   const onHome = pathname === `/${lang}` || pathname === `/${lang}/`;
   const { isAuthenticated, user, openLogin, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const handleLogout = async () => {
+    setLogoutError(null);
+    try {
+      await logout();
+    } catch {
+      setLogoutError(t('auth.logoutFailed', 'Could not sign out. Please try again.'));
+    }
+  };
   const { totalItems, openDrawer } = useCart();
   const [scrolled, setScrolled] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -132,9 +142,14 @@ export const Header: React.FC = () => {
                   <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{user?.email || t('nav.profile')}</span>
                 </Link>
-                <button type="button" onClick={() => logout()} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg" aria-label={t('auth.logout')}>
+                <button type="button" onClick={handleLogout} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg" aria-label={t('auth.logout')}>
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                 </button>
+                {logoutError && (
+                  <span role="alert" className="text-xs font-medium text-red-600">
+                    {logoutError}
+                  </span>
+                )}
               </div>
             ) : (
               <button type="button" onClick={openLogin} className={`min-h-[44px] px-3 text-sm font-semibold ${light ? 'text-white' : 'text-brand-primary'}`}>

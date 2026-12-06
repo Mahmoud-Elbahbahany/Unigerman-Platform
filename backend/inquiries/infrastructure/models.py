@@ -28,6 +28,7 @@ class Inquiry(models.Model):
 
     class Meta:
         db_table = "inquiries"
+        verbose_name_plural = "Inquiries"
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["status", "-created_at"], name="inquiries_status_created_idx"),

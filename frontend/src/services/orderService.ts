@@ -54,6 +54,10 @@ export const orderService = {
    * Retrieves or refreshes Paymob Unified Checkout URL for pending order.
    * Citing specs/008-paymob-celery-worker/contracts/payment-api.yaml
    */
+  async simulateDevPayment(orderNumber: string): Promise<{ orderNumber: string; status: string }> {
+    return apiClient(`/orders/${orderNumber}/simulate-payment/`, { method: 'POST' });
+  },
+
   async retryPayment(orderNumber: string, guestToken?: string | null): Promise<PaymentRetryResponse> {
     const headers: Record<string, string> = {};
     if (guestToken) {

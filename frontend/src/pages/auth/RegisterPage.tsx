@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { registerSchema } from '../../types/auth';
+import { sanitizeReturnTo } from '../../utils/returnTo';
 
 export const RegisterPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -67,15 +68,7 @@ export const RegisterPage: React.FC = () => {
     setPending(true);
     try {
       await register({ ...parsed.data, full_name: trimmedName } as typeof parsed.data);
-      const returnTo = params.get('returnTo');
-      const safeReturnTo =
-        returnTo &&
-        returnTo.startsWith('/') &&
-        !returnTo.startsWith('//') &&
-        !returnTo.includes('\\')
-          ? returnTo
-          : `/${lang}/profile`;
-      navigate(safeReturnTo);
+      navigate(sanitizeReturnTo(params.get('returnTo'), lang));
     } catch {
       setError(t('validation.register_failed'));
     } finally {

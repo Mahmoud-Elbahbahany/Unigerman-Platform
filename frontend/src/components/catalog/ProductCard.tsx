@@ -61,7 +61,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, category }) =
         {/* Card Body */}
         <div className="p-5">
           <h2 className="text-lg font-bold text-gray-900 group-hover:text-primary-600 transition-colors line-clamp-2 mb-2 leading-snug">
-            <Link to={detailUrl} className="focus-visible:outline-none focus-visible:underline">
+            <Link to={detailUrl} className="relative z-10 block rounded-sm focus-visible:outline-none focus-visible:underline">
               {title}
             </Link>
           </h2>

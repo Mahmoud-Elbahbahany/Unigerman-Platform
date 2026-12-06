@@ -28,7 +28,7 @@ export const ResetPasswordPage: React.FC = () => {
     setFormErrors({});
 
     if (!token) {
-      setApiError('Password reset token is missing from the URL.');
+      setApiError(t('auth.resetTokenMissing'));
       return;
     }
 
@@ -76,7 +76,7 @@ export const ResetPasswordPage: React.FC = () => {
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <p className="text-sm text-gray-700">
-              Your password has been successfully reset! You can now log in using your new password.
+              {t('auth.passwordResetSuccess')}
             </p>
             <button
               type="button"

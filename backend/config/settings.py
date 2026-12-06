@@ -10,6 +10,7 @@ import environ
 
 from config.secret_guard import (
     INSECURE_DEFAULT_SECRET_KEY,
+    reject_incomplete_production_config,
     reject_insecure_production_secret,
     running_under_test_runner,
 )
@@ -66,6 +67,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 6291456  # 6 MB to avoid disk spooling during 5 MB
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "common.middleware.RequestCorrelationMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "common.middleware.StaffIPAllowlistMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -199,15 +201,16 @@ SECURE_HSTS_PRELOAD = not DEBUG
 
 # Staff Admin & Allowlist Path (Principle III)
 ADMIN_URL_PATH = env("ADMIN_URL_PATH", default="secure-admin-portal/").strip("/") + "/"
+_DEV_NETWORKS = ["127.0.0.1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
 STAFF_IP_ALLOWLIST = env.list(
     "STAFF_IP_ALLOWLIST",
-    default=["127.0.0.1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+    default=_DEV_NETWORKS if DEBUG or RUNNING_TESTS else [],
 )
 OTP_TOTP_THROTTLE_FACTOR = 0  # Rate limiting managed via StaffTOTPRateLimiter in Redis per FR-014.5
 
 TRUSTED_PROXY_IPS = env.list(
     "TRUSTED_PROXY_IPS",
-    default=["127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+    default=(["127.0.0.1", "::1", *_DEV_NETWORKS] if DEBUG or RUNNING_TESTS else []),
 )
 
 # Django REST Framework Settings
@@ -312,6 +315,22 @@ PAYMOB_SECRET_KEY = env("PAYMOB_SECRET_KEY", default="")
 PAYMOB_HMAC_SECRET = env("PAYMOB_HMAC_SECRET", default="")
 PAYMOB_INTEGRATION_ID = env("PAYMOB_INTEGRATION_ID", default="")
 PAYMOB_API_BASE_URL = env("PAYMOB_API_BASE_URL", default="https://accept.paymob.com")
+
+reject_incomplete_production_config(
+    debug=DEBUG,
+    testing=RUNNING_TESTS,
+    database_password=DB_PASSWORD,
+    staff_ip_allowlist=STAFF_IP_ALLOWLIST,
+    trusted_proxy_ips=TRUSTED_PROXY_IPS,
+    email_backend=EMAIL_BACKEND,
+    paymob={
+        "PAYMOB_API_KEY": PAYMOB_API_KEY,
+        "PAYMOB_PUBLIC_KEY": PAYMOB_PUBLIC_KEY,
+        "PAYMOB_SECRET_KEY": PAYMOB_SECRET_KEY,
+        "PAYMOB_HMAC_SECRET": PAYMOB_HMAC_SECRET,
+        "PAYMOB_INTEGRATION_ID": PAYMOB_INTEGRATION_ID,
+    },
+)
 
 # Staff Notification Email (Principle IV)
 STAFF_NOTIFICATION_EMAIL = env("STAFF_NOTIFICATION_EMAIL", default="admissions@unigerman.com")

@@ -23,3 +23,38 @@ def reject_insecure_production_secret(*, debug: bool, secret_key: str, testing: 
         raise ImproperlyConfigured(
             "DJANGO_SECRET_KEY must be set to a unique secret when DJANGO_DEBUG is false."
         )
+
+
+_CONSOLE_EMAIL = "django.core.mail.backends.console.EmailBackend"
+_KNOWN_PLACEHOLDER_PASSWORDS = frozenset({"", "test_password"})
+
+
+def reject_incomplete_production_config(
+    *,
+    debug: bool,
+    testing: bool,
+    database_password: str,
+    staff_ip_allowlist: list[str],
+    trusted_proxy_ips: list[str],
+    email_backend: str,
+    paymob: dict[str, str],
+) -> None:
+    """Refuse to boot a production process that is still on local defaults."""
+    if debug or testing:
+        return
+    missing: list[str] = []
+    if database_password in _KNOWN_PLACEHOLDER_PASSWORDS:
+        missing.append("POSTGRES_PASSWORD")
+    if not staff_ip_allowlist:
+        missing.append("STAFF_IP_ALLOWLIST")
+    if not trusted_proxy_ips:
+        missing.append("TRUSTED_PROXY_IPS")
+    if not email_backend or email_backend == _CONSOLE_EMAIL:
+        missing.append("DJANGO_EMAIL_BACKEND")
+    for name, value in paymob.items():
+        if not value or value.startswith("replace_with"):
+            missing.append(name)
+    if missing:
+        raise ImproperlyConfigured(
+            "Refusing to start with DJANGO_DEBUG=false. Set: " + ", ".join(missing) + "."
+        )

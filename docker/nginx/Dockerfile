@@ -1,8 +1,9 @@
-FROM nginx:1.25-alpine
+FROM nginx:1.27-alpine
 
-RUN apk add --no-cache openssl curl bash
+RUN apk add --no-cache openssl curl bash gettext
 
-COPY nginx.conf /etc/nginx/nginx.conf
+COPY snippets/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

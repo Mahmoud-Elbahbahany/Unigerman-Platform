@@ -27,6 +27,7 @@ from orders.application.order_query_service import (
     OrderNotFoundError,
     OrderQueryService,
 )
+from orders.application.payment_availability import PaymentNotConfiguredError
 from orders.infrastructure.serializers import (
     CheckoutRequestSerializer,
     CheckoutResponseSerializer,
@@ -89,6 +90,8 @@ class CheckoutView(APIView):
                 user=request.user,
                 locale=validated_data.get("locale", "ar"),
             )
+        except PaymentNotConfiguredError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except ProductNotAvailableError:
             return Response(
                 {"error": "One or more products are not available."},
@@ -236,6 +239,55 @@ class OrderPaymentRetryView(APIView):
                 "paymentUrl": payment_url,
                 "totalAmountEgp": f"{order.total_egp:.2f}",
             },
+            status=status.HTTP_200_OK,
+        )
+
+
+class SimulateDevPaymentView(APIView):
+    """Marks an owned pending order paid. Available only while DEBUG is true."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, orderNumber: str, *args, **kwargs):
+        from django.conf import settings
+
+        if not settings.DEBUG:
+            return Response({"error": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        from django.utils import timezone
+
+        from orders.infrastructure.models import Order, PaymentTransaction
+
+        query_service = OrderQueryService()
+        try:
+            order = query_service.get_order(order_number=orderNumber, user=request.user)
+        except (OrderNotFoundError, OrderAccessUnauthorizedError, OrderAccessForbiddenError):
+            return Response({"error": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        if order.status != Order.Status.PENDING_PAYMENT:
+            return Response(
+                {"error": "Order is not awaiting payment."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order.status = Order.Status.PAID
+        order.paid_at = timezone.now()
+        order.save(update_fields=["status", "paid_at"])
+        PaymentTransaction.objects.create(
+            order=order,
+            gateway_provider="DEV",
+            gateway_transaction_id=f"dev-sim-{order.order_number}",
+            amount_egp=order.total_egp,
+            amount_cents=int(order.total_egp * 100),
+            currency="EGP",
+            payment_method=PaymentTransaction.PaymentMethod.CARD,
+            masked_pan="dev",
+            status=PaymentTransaction.Status.SUCCESS,
+            is_refund=False,
+            raw_payload={"source": "dev-simulate"},
+        )
+        return Response(
+            {"orderNumber": order.order_number, "status": order.status},
             status=status.HTTP_200_OK,
         )
 

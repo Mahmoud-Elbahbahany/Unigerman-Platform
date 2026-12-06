@@ -1,25 +1,28 @@
 # Guest / Visitor — Drawbacks
 
-Observed on the local stack at `https://localhost` on 3 December 2026, checked against `Docs/analysis` (SRS FR-001–FR-018) and `Docs/project-overview/04-technical-and-ux-analysis.md`. English and Arabic public pages, a direct course URL, catalog, cart, contact, partnerships, login, and guest checkout were exercised in the browser.
+Observed in live browser testing on `http://127.0.0.1:5173` and code audit on 6 December 2026 (post `013-guest-boundary-role-dashboards` and `014-paymob-refunds-totp-recovery`).
 
-These analysis notes are already fixed on this stack and are not drawbacks: a direct open of `/en/courses/german-proficiency-assessment` renders the course (SRS FR-002); `/sitemap.xml` and `/robots.txt` return 200; `/en/login` links to `/en/forgot-password`; checkout shows a remove control and the terms box starts unchecked (SRS FR-005, FR-006).
+**Verified Working**:
+- `/` redirects to `/en/courses` and renders 112 catalog services and 11 category pills.
+- Direct course detail URL `/en/courses/german-proficiency-assessment` renders price (`650.00 EGP`), syllabus, and `Enroll Now`.
+- `GuestBoundaryGuard` redirects `/en/dashboard`, `/en/checkout`, `/en/contact`, and `/en/partnerships` to `/en/login?returnTo=...`.
+- `/en/refund-policy` is publicly accessible.
+- `/admin/` probe trap returns HTTP `404` (`"Resource not found"`).
 
-## Arabic pages still leak English (SRS FR-004)
+## 1. Arabic Catalog Cards Still Leak English Descriptions
+Switching to `/ar/courses` sets `html[dir="rtl"]` and `html[lang="ar"]` and translates UI chrome, but multiple seeded catalog products display untranslated English descriptions alongside Arabic titles (e.g., `german-proficiency-assessment`, `german-interview-training`, `german-learning-roadmap`, `complete-language-support-program`, `german-language-a1-b2`, `quick-online-consultation`).
 
-`/ar` is `dir=rtl`, but the homepage still shows `Max 10`, the German vocabulary card in English, and `Cairo • Germany Academic Bridge`. Branch street addresses stay in English. `Docs/project-overview/04-technical-and-ux-analysis.md` §2.5 records the same class of leakage.
+## 2. Raw Category Slug Shown on Course Detail Badge
+On `/en/courses/german-proficiency-assessment`, the category badge renders the raw slug `german-language` instead of the localized category name (`German Language`).
 
-## Checkout never reaches Paymob (SRS FR-008)
+## 3. Navigation Links Expose Protected Routes to Guests
+`Header.tsx` and `Footer.tsx` display `About`, `Services`, `Partnerships`, and `Contact` links to unauthenticated Guests, even though all four routes are wrapped in `GuestBoundaryGuard` and immediately bounce Guests to `/:lang/login?returnTo=...`.
 
-Placing a guest order for “German Proficiency Assessment & Placement” (650.00 EGP) creates the order, then “Proceed to Payment” returns the browser to `https://localhost/en`. Django logs:
+## 4. Card Heading Link Does Not Navigate
+On `/en/courses`, clicking a course card's `<h2>` title link focuses/scrolls the card without navigating; the visitor must click the `View Details` button to open `/en/courses/:slug`.
 
-`Paymob Intention API returned status 401: {"detail":"Authentication credentials were not provided."}`
+## 5. Hardcoded English Strings on Auth Token Pages
+`VerifyEmailPage.tsx` and `ResetPasswordPage.tsx` contain hardcoded English UI copy (`"Email Verification"`, `"Continue to Catalog"`, `"Back to Home"`, token-missing/success messages) that does not translate in `/ar/*`.
 
-The guest cannot pay, retry payment, or open the 24-hour order link that follows a Paymob redirect. Opening `/en/orders/UG-20261202-8NH5YY68` without that pass shows only “Something went wrong. Please try again.” There is no invoice, retry, or cancel control.
-
-## Partnership leads fail (SRS FR-016 page loads; the save does not)
-
-Submitting the institutional form on `/en/partnerships` shows “The inquiry could not be sent. Your entries are kept. Try again.” The same payload the form sends (`kind`, `institution`, `role`, `audience`, `intent`, `locale`) returns HTTP 500. Postgres raises `relation "institutional_leads" does not exist` on `POST /api/v1/leads/`.
-
-## Contact form can show a raw validation string
-
-The first click on “Send inquiry” with a complete form displayed `Too small: expected string to have >=1 characters` above the message field. A second submit with the same values succeeded (“Your inquiry was received.”). The message is an untranslated schema error, so a visitor can see it instead of a field label.
+## 6. Unrouted `HomePage.tsx` Dead Code
+`frontend/src/pages/HomePage.tsx` and its section components remain in the repository, but `/:lang` index redirects directly to `/:lang/courses`, making the marketing homepage unreachable.

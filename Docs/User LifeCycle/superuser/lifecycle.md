@@ -1,33 +1,21 @@
 # Superuser / System Admin — Full Lifecycle
 
-## Stage 1: Bootstrap & Initial Creation
-- Created on the server via Django's `createsuperuser` command (`backend/authentication/infrastructure/models.py` enforces that both `is_staff=True` and `is_superuser=True` must be set; otherwise raises `ValueError`).
-- Configured alongside `settings.ADMIN_URL_PATH` and the staff IP allowlist.
+## Stage 1: Bootstrap & Mandatory TOTP Enrollment
+1. Initial Superuser is created on the host via `python manage.py createsuperuser` (`is_staff=True`, `is_superuser=True`, Argon2id 12+ char password).
+2. On first login at `/<ADMIN_URL_PATH>login/` from an allowlisted IP, `StaffOTPAdminSite` enforces mandatory TOTP enrollment at `/<ADMIN_URL_PATH>totp/setup/` and issues single-use Argon2 backup recovery codes (`StaffTOTPRecoveryCode`).
 
-## Stage 2: Mandatory TOTP 2FA Enrollment
-- Just like Staff Advisors, a newly created Superuser cannot access the admin dashboard until they sign in at `<ADMIN_URL_PATH>/login/`, get redirected to `<ADMIN_URL_PATH>/totp/setup/`, scan the QR code, and confirm a valid 6-digit RFC 6238 TOTP code.
+## Stage 2: Superuser Governance & System Health Monitoring
+1. Upon OTP-verified login, the Superuser sees both the **Staff Advisor Operations & University CRM Dashboard** and the exclusive **Superuser Governance & System Health Dashboard**:
+   - **Operational Health Indicators**: Live status checks for PostgreSQL, Redis, Celery Worker, and Order Reconciliation (`Pending_Payment` orders older than 24h).
+   - **Staff Roster**: Lists all staff/superusers with Superuser flag, TOTP 2FA status (`Enrolled`/`Pending`), and Lockout status (`Active`/`Locked`).
+   - **Recent Immutable Security Audit Events**: Latest `AuditLogEntry` records.
 
-## Stage 3: Privilege Governance & Team Lifecycle Management
-1. **Provisioning Staff**: Promotes users to `is_staff=True` (and optionally assigns `groups` / `user_permissions`) in `UserDossierAdmin`.
-2. **Managing Superusers**: Only Superusers can edit or delete other Superuser accounts or change `is_superuser` / `is_totp_enabled` flags (CRIT-02).
-3. **Oversight**: Reviews the immutable `AuditLogEntry` trail to audit all staff mutations across dossiers, catalog, orders, and refunds.
+## Stage 3: Privilege Governance & Full Model Administration
+1. Superuser provisions Staff Advisors (`is_staff=True`), assigns Django model permissions/groups, manages other Superuser accounts, and has full catalog pricing privileges.
+2. Every admin create, update, delete, or refund action—including Superuser actions—is written to immutable `AuditLogEntry`.
+3. `AuditLogEntry`, `OrderRefundRecord`, and `PaymentTransaction` are strictly view-only (no Add, Change, or Delete controls).
 
-## Stage 4: Emergency Recovery & Server CLI Operations
-1. **Staff TOTP Reset**: When a staff member or another superuser loses their authenticator device or is locked out, the Superuser/Operator runs `python manage.py reset_totp_device` (`backend/authentication/infrastructure/management/commands/reset_totp_device.py`) to reset their TOTP device and clear Redis lockout counters.
-2. **Catalog Seeding**: Runs `seed_catalog` (100 sample products across 11 categories) or `seed_demo_courses` (28 UniGerman demo courses) when initializing or resetting environments.
-3. **Infrastructure & Backups**: Executes database backup/restore scripts, TLS certificate setup, and Docker/Nginx/PgBouncer operations under `scripts/` and `docker/`.
-
-## Stage 5: Rotation & Offboarding
-- Another Superuser (or CLI) revokes `is_superuser=False`, `is_staff=False`, and `is_active=False`. All historical `AuditLogEntry` records remain permanently preserved.
-
----
-
-## Edge Cases & Failure Paths
-
-| Scenario | System Behavior |
-|---|---|
-| **Superuser loses their own 2FA phone** | Cannot bypass `StaffOTPAdminSite` via web UI; requires server CLI access to run `python manage.py reset_totp_device`. |
-| **Superuser tries to delete or edit an `AuditLogEntry`** | Blocked by `AuditLogEntryAdmin` (FR-017: immutable audit trail). |
-| **Superuser tries to manually mark an order `Paid` in Admin** | Blocked by `OrderAdmin.save_model` (`ValidationError`); `Paid` is strictly webhook-committed. |
-| **Superuser tries to edit a `Refunded` or `Cancelled` order** | Blocked — all fields are read-only once in a terminal state. |
-| **Creating a superuser with `is_staff=False`** | `UserManager.create_superuser` raises `ValueError("Superuser must have is_staff=True.")`. |
+## Stage 4: Server CLI & Emergency Operations
+1. **Lost Staff TOTP Device**: `python manage.py reset_totp_device` removes the confirmed device and clears Redis lockouts so the operator can re-enroll.
+2. **Catalog Seeding**: `python manage.py seed_catalog` (from `catalog_data.json`) and `python manage.py seed_demo_courses` (from `demo_products.json`).
+3. **Production Startup Guards (`config/secret_guard.py`)**: Enforces non-default `SECRET_KEY` and `https://` `BACKEND_URL` when `DEBUG=False`.

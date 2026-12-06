@@ -1,11 +1,13 @@
-# Superuser / Admin — Drawbacks
+# Superuser / System Admin — Drawbacks
 
-Observed on the local stack at `https://localhost` on 2–3 December 2026, checked against `Docs/analysis` SRS FR-014. Privilege editing, audit review, and other superuser web screens were not reachable. CLI commands were out of scope for this browser pass. The SRS diagram’s `/staff-admin/login/` is also the public homepage, so it is not an alternate way in.
+Observed in post-remediation live browser testing on `http://127.0.0.1:8000/unigerman-secure-admin-portal/` on 6 December 2026 (using `test.superuser@unigerman.test`).
 
-## The public admin URL is the marketing site
+**Verified Working**:
+- TOTP login succeeds and renders both the **Staff Advisor Operations & University CRM Dashboard** and the **Superuser Governance & System Health Dashboard**.
+- **Staff Roster** accurately displays `test.staff@unigerman.test` and `test.superuser@unigerman.test` with TOTP and lockout statuses.
+- **Recent Immutable Security Audit Events** records login/update events automatically.
+- All 5 registered admin subsystems render with expected permissions, `Inquiry` now pluralizes properly as `Inquiries`, `RequestCorrelationMiddleware` is registered, and `AuditLogEntry` (`/authentication/auditlogentry/`) is strictly view-only (immutable).
+- Nginx `nginx.conf.template` + `entrypoint.sh` now dynamically substitute `${ADMIN_URL_PATH}` from `.env`.
 
-`ADMIN_URL_PATH` is `unigerman-secure-admin-portal/`. Opening `https://localhost/unigerman-secure-admin-portal/login/` serves the public homepage and the app redirects to `https://localhost/en`. Nginx proxies `/secure-admin-portal/` instead, and that path returns HTTP 404. Django itself answers HTTP 200 for `/unigerman-secure-admin-portal/login/` only from inside the Django container. A superuser cannot open the admin, including TOTP enrollment, through the site.
-
-## This database has no superuser
-
-The local user table has no row with `is_superuser=True`. Privilege changes, superuser-account management, and the admin-side actions shared with staff cannot be signed into.
+## 1. No Seeded Superuser Account in Local Database
+The local database ships with no `is_superuser=True` account; initial access requires running `createsuperuser` (or shell provisioning) before TOTP enrollment.

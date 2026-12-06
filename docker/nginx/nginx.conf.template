@@ -6,38 +6,47 @@ events {
 }
 
 http {
-    include       /etc/nginx/mime.types;
-    default_type  application/octet-stream;
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
     server_tokens off;
-    sendfile      on;
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
     keepalive_timeout 65;
+    client_max_body_size 10m;
 
-    gzip on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml;
-
-    # 6M allows 5 MB binary uploads + multipart/form-data framing overhead (HIGH-05)
-    client_max_body_size 6M;
-
-    limit_req_zone $binary_remote_addr zone=api_limit:10m rate=30r/m;
+    # Rate & connection limiting zones
+    limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
+    limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=3r/s;
     limit_conn_zone $binary_remote_addr zone=conn_limit:10m;
 
     upstream django_backend {
-        server backend:8000;
-        keepalive 32;
+        server django:8000;
+        keepalive 16;
     }
 
+    upstream frontend_static {
+        server frontend:8080;
+        keepalive 16;
+    }
+
+    # --- HTTP (Port 80): ACME + Healthcheck + HTTPS Redirect ---
     server {
         listen 80;
-        server_name _;
+        listen [::]:80;
+        server_name unigerman.education www.unigerman.education api.unigerman.education localhost;
 
-        location ^~ /.well-known/acme-challenge/ {
+        location /.well-known/acme-challenge/ {
             root /var/www/certbot;
         }
 
         location = /api/health/ {
             proxy_pass http://django_backend;
-            proxy_http_version 1.1;
-            proxy_set_header Connection "";
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
         }
 
         location / {
@@ -45,63 +54,84 @@ http {
         }
     }
 
+    # --- HTTPS (Port 443) ---
     server {
-        listen 443 ssl http2;
-        server_name _;
+        listen 443 ssl;
+        listen [::]:443 ssl;
+        http2 on;
+        server_name unigerman.education www.unigerman.education api.unigerman.education localhost;
 
-        ssl_certificate     /etc/letsencrypt/live/unigerman/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/unigerman/privkey.pem;
-        ssl_protocols       TLSv1.2 TLSv1.3;
+        ssl_certificate /etc/letsencrypt/live/unigerman.education/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/unigerman.education/privkey.pem;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_prefer_server_ciphers on;
+        ssl_session_cache shared:SSL:10m;
+        ssl_session_timeout 10m;
 
+        limit_conn conn_limit 30;
         include /etc/nginx/snippets/security-headers.conf;
 
+        # Anchored probe traps (never shadow /api/v1/*)
+        location ~* ^/(admin|administrator|wp-admin|backend-admin)(/|$) {
+            return 404;
+        }
+
+        # Django collected static files (Admin CSS/JS)
         location /static/ {
-            alias /app/staticfiles/;
-            expires 30d;
-            add_header Cache-Control "public, immutable" always;
+            alias /var/www/static/;
+            expires 7d;
+            add_header Cache-Control "public, max-age=604800, immutable" always;
             include /etc/nginx/snippets/security-headers.conf;
         }
 
-        location ~ ^/api/v1/documents/[^/]+/preview/?$ {
+        # Auth endpoints (stricter rate limit)
+        location ^~ /api/v1/auth/ {
+            limit_req zone=auth_limit burst=10 nodelay;
             proxy_pass http://django_backend;
-            proxy_http_version 1.1;
-            proxy_set_header Connection "";
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            add_header X-Frame-Options "SAMEORIGIN" always;
-            add_header Content-Security-Policy "sandbox; default-src 'none';" always;
-            add_header X-Content-Type-Options "nosniff" always;
+            proxy_set_header X-Forwarded-Proto https;
         }
 
+        # Product images (cacheable)
+        location ~ ^/api/v1/products/[^/]+/image/$ {
+            proxy_pass http://django_backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            add_header Cache-Control "public, max-age=3600" always;
+            include /etc/nginx/snippets/security-headers.conf;
+        }
+
+        # General API
         location /api/ {
             limit_req zone=api_limit burst=20 nodelay;
-            limit_conn conn_limit 20;
             proxy_pass http://django_backend;
-            proxy_http_version 1.1;
-            proxy_set_header Connection "";
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            include /etc/nginx/snippets/security-headers.conf;
+            proxy_set_header X-Forwarded-Proto https;
         }
 
+        # Hidden Staff Admin Portal (env-substituted from ADMIN_URL_PATH)
         location /${ADMIN_URL_PATH} {
+            limit_req zone=auth_limit burst=10 nodelay;
             proxy_pass http://django_backend;
-            proxy_http_version 1.1;
-            proxy_set_header Connection "";
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            include /etc/nginx/snippets/security-headers.conf;
+            proxy_set_header X-Forwarded-Proto https;
         }
 
+        # Frontend SPA
         location / {
-            root /usr/share/nginx/html;
-            try_files $uri $uri/ /index.html;
+            proxy_pass http://frontend_static;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
             include /etc/nginx/snippets/security-headers.conf;
         }
     }
