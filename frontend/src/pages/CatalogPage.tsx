@@ -14,6 +14,7 @@ export const CatalogPage: React.FC = () => {
   const { lang, isRtl } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') ?? '';
+  const initialCategory = searchParams.get('category');
   const {
     categories,
     filteredProducts,
@@ -24,7 +25,17 @@ export const CatalogPage: React.FC = () => {
     error,
     refetch,
     setSelectedCategoryId,
-  } = useCatalog(null, search);
+  } = useCatalog(initialCategory, search);
+
+  const handleSelectCategory = (categoryId: string | null) => {
+    const next = selectedCategoryId === categoryId ? null : categoryId;
+    if (categoryId === null) setSelectedCategoryId(null);
+    else toggleCategory(categoryId);
+    const params = new URLSearchParams(searchParams);
+    if (next) params.set('category', next);
+    else params.delete('category');
+    setSearchParams(params, { replace: true });
+  };
 
   return (
     <div className="bg-brand-page">
@@ -108,7 +119,7 @@ export const CatalogPage: React.FC = () => {
             <CategoryPills
               categories={categories}
               selectedCategoryId={selectedCategoryId}
-              onSelectCategory={toggleCategory}
+              onSelectCategory={handleSelectCategory}
             />
           )}
         </section>

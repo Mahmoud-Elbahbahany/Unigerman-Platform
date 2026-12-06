@@ -41,7 +41,8 @@ export const VerifyEmailPage: React.FC = () => {
       })
       .catch((err: unknown) => {
         if (ignore) return;
-        const msg = err instanceof Error ? err.message : t('auth.verificationLinkInvalid');
+        const raw = err instanceof Error ? err.message : '';
+        const msg = !raw || /at least 16 characters/i.test(raw) ? t('auth.verificationLinkInvalid') : raw;
         setErrorMessage(msg);
       })
       .finally(() => {
@@ -50,6 +51,7 @@ export const VerifyEmailPage: React.FC = () => {
 
     return () => {
       ignore = true;
+      submittedTokenRef.current = null;
     };
   }, [token, refreshUser, t]);
 

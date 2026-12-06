@@ -27,17 +27,17 @@ print('SUPER_OTP:', f'{totp(dev.bin_key, t0=dev.t0, step=dev.step, digits=dev.di
 - [ ] A valid code enrolls the device. Recovery codes are shown once and must be stored outside the repo. A wrong code does not confirm the device.
 - [ ] Login works with a current TOTP code and, separately, with one recovery code. That recovery code fails the second time.
 - [ ] Five bad codes lock the account. HTML and JSON logs contain no password, TOTP secret, session id, or recovery code.
-- [ ] `${ADMIN_BASE}logout/` ends the session.
+- [x] `${ADMIN_BASE}logout/` ends the session.
 
 ## Index
 
 The home page includes the advisor blocks and the governance blocks.
 
-- [ ] Advisor blocks match the database: pending dossiers, order queue (Pending, Paid, Refunded), unanswered inquiries, partnership pipeline.
-- [ ] Operational health shows live PostgreSQL, Redis, Celery worker, and order reconciliation status.
-- [ ] Staff roster lists staff and superusers with superuser flag, TOTP, and lockout. Students are absent. Quick links open the user changelist and the audit-log changelist.
-- [ ] Recent audit events list the latest `AuditLogEntry` rows and omit secrets.
-- [ ] App index lists: Authentication (`Audit Log Entries` view, `Users` add/change), Catalog (`Categories`, `Products`), Common (`Application error logs` view, `Document vault records`), Inquiries (`Inquiries` change, `Institutional leads`), Orders (`Order Refund Records` view, `Orders` add/change, `Payment Transactions` view).
+- [x] Advisor blocks match the database: pending dossiers, order queue (Pending, Paid, Refunded), unanswered inquiries, partnership pipeline.
+- [x] Operational health shows live PostgreSQL, Redis, Celery worker, and order reconciliation status.
+- [x] Staff roster lists staff and superusers with superuser flag, TOTP, and lockout. Students are absent. Quick links open the user changelist and the audit-log changelist.
+- [x] Recent audit events list the latest `AuditLogEntry` rows and omit secrets.
+- [x] App index lists: Authentication (`Audit Log Entries` view, `Users` add/change), Catalog (`Categories`, `Products`), Common (`Application error logs` view, `Document vault records`), Inquiries (`Inquiries` change, `Institutional leads`), Orders (`Order Refund Records` view, `Orders` add/change, `Payment Transactions` view).
 
 ## Exclusive powers and immutability
 
@@ -59,7 +59,7 @@ DJANGO_DEBUG=False BACKEND_URL=http://insecure.local .venv/bin/python manage.py 
 .venv/bin/python manage.py check
 ```
 
-- [ ] `DEBUG=False` with a default `SECRET_KEY`, or with `BACKEND_URL` not using `https://`, raises `ImproperlyConfigured`.
-- [ ] `reset_totp_device` clears that user's TOTP device and Redis lockout.
-- [ ] `seed_catalog` and `seed_demo_courses` are idempotent.
-- [ ] `manage.py check` reports `0 issues`.
+- [x] `DEBUG=False` with a default `SECRET_KEY`, or with `BACKEND_URL` not using `https://`, raises `ImproperlyConfigured`.
+- [x] `reset_totp_device` clears that user's TOTP device and Redis lockout.
+- [x] `seed_catalog` and `seed_demo_courses` are idempotent.
+- [x] `manage.py check` reports `0 issues`.

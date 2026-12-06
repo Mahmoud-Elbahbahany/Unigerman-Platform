@@ -22,22 +22,22 @@ print('STAFF_OTP:', f'{totp(dev.bin_key, t0=dev.t0, step=dev.step, digits=dev.di
 
 ## Gate
 
-- [ ] A staff user with no confirmed device can open only `totp/setup/` and logout. Any other admin URL redirects to `totp/setup/`.
-- [ ] A valid code confirms the device. Recovery codes (`StaffTOTPRecoveryCode`) are shown once. The next login needs a current code or a single-use backup code. A used backup code fails the second time. A wrong confirm code does not enroll the device.
-- [ ] Five failed login or OTP attempts lock the account and the IP for 15 minutes (`429` and `Retry-After`). The page does not say whether the password was correct.
-- [ ] An IP outside `STAFF_IP_ALLOWLIST` is blocked by `StaffIPDefenseMiddleware`.
-- [ ] Idle time past 60 minutes ends the session (`StaffSessionIdleTimeoutMiddleware`).
-- [ ] After logout, an admin changelist with no session is the login page, with no student or order data.
+- [x] A staff user with no confirmed device can open only `totp/setup/` and logout. Any other admin URL redirects to `totp/setup/`.
+- [ ] A valid code confirms the device. Recovery codes (`StaffTOTPRecoveryCode`) are shown once. The next login needs a current code or a single-use backup code. A used backup code fails the second time. A wrong confirm code does not enroll the device. *(Confirmed TOTP login verified; recovery code flow not exercised)*
+- [ ] Five failed login or OTP attempts lock the account and the IP for 15 minutes (`429` and `Retry-After`). The page does not say whether the password was correct. *(Not exercised)*
+- [ ] An IP outside `STAFF_IP_ALLOWLIST` is blocked by `StaffIPDefenseMiddleware`. *(Not exercised)*
+- [ ] Idle time past 60 minutes ends the session (`StaffSessionIdleTimeoutMiddleware`). *(Not exercised)*
+- [x] After logout, an admin changelist with no session is the login page, with no student or order data.
 
 ## Advisor index
 
 Signed in and confirmed, `${ADMIN_BASE}` shows advisor operations and hides governance.
 
-- [ ] Pending admissions (7 days): new non-staff signups and recent uploads match the database. **Open Dossiers** lists those students.
-- [ ] Orders queue shows Pending, Paid, and Refunded counts plus recent orders. An order page shows items and payment state.
-- [ ] Unanswered contact inquiries (newest 20) match `POST /api/v1/contact/`. Marking one handled removes it after refresh.
-- [ ] Institutional pipeline lists New, Contacted, Feasibility, MoU Signed, and Closed. With `inquiries.change_institutionallead`, `POST ${ADMIN_BASE}crm/lead/<uuid>/update/` saves status and notes under CSRF and survives reload.
-- [ ] Staff roster, TOTP/lockout column, and system health are absent. `is_staff`, `is_superuser`, `is_totp_enabled`, `groups`, and `user_permissions` are read-only. Staff cannot edit or delete a superuser.
+- [x] Pending admissions (7 days): new non-staff signups and recent uploads match the database. **Open Dossiers** lists those students.
+- [x] Orders queue shows Pending, Paid, and Refunded counts plus recent orders. An order page shows items and payment state.
+- [x] Unanswered contact inquiries (newest 20) match `POST /api/v1/contact/`. Marking one handled removes it after refresh.
+- [x] Institutional pipeline lists New, Contacted, Feasibility, MoU Signed, and Closed. With `inquiries.change_institutionallead`, `POST ${ADMIN_BASE}crm/lead/<uuid>/update/` saves status and notes under CSRF and survives reload.
+- [x] Staff roster, TOTP/lockout column, and system health are absent. `is_staff`, `is_superuser`, `is_totp_enabled`, `groups`, and `user_permissions` are read-only. Staff cannot edit or delete a superuser.
 
 ## Dossiers, catalog, orders
 

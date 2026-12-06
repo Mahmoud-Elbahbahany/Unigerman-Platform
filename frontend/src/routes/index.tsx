@@ -201,10 +201,38 @@ export const AppRoutes: React.FC = () => {
             </GuestBoundaryGuard>
           }
         />
-        <Route path="partnerships" element={<PartnershipsPage />} />
-        <Route path="contact" element={<ContactPage />} />
-        <Route path="services" element={<ServicesPage />} />
-        <Route path="about" element={<AboutPage />} />
+        <Route
+          path="partnerships"
+          element={
+            <GuestBoundaryGuard>
+              <PartnershipsPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="contact"
+          element={
+            <GuestBoundaryGuard>
+              <ContactPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="services"
+          element={
+            <GuestBoundaryGuard>
+              <ServicesPage />
+            </GuestBoundaryGuard>
+          }
+        />
+        <Route
+          path="about"
+          element={
+            <GuestBoundaryGuard>
+              <AboutPage />
+            </GuestBoundaryGuard>
+          }
+        />
 
         <Route path="not-found" element={<NotFoundPage />} />
         <Route path="*" element={<Navigate to="not-found" replace />} />
