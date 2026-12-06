@@ -136,15 +136,42 @@ class TestAdministrativeRefundGovernance:
 
     def test_paid_to_refunded_creates_record_and_audit(self, paid_order, staff_client):
         """Staff issues a full refund for a Paid order via Django Admin refund endpoint."""
+        from unittest.mock import patch
+
+        from orders.domain.payment_gateway import RefundTransactionResult
+        from orders.models import PaymentTransaction
+
+        PaymentTransaction.objects.create(
+            order=paid_order,
+            gateway_transaction_id="pm_tx_12345",
+            amount_egp=paid_order.total_egp,
+            amount_cents=int(paid_order.total_egp * 100),
+            currency="EGP",
+            payment_method="CARD",
+            masked_pan="**** 4242",
+            status="SUCCESS",
+        )
         refund_url = f"{self.admin_prefix}orders/order/{paid_order.id}/refund/"
         reason = "Student visa denied; full statutory refund under Law 181/2018"
 
-        response = staff_client.post(
-            refund_url,
-            {"reason": reason},
-            HTTP_X_REAL_IP="127.0.0.1",
-            REMOTE_ADDR="127.0.0.1",
-        )
+        with (
+            patch(
+                "orders.infrastructure.gateways.paymob.PaymobGateway.refund_transaction",
+                return_value=RefundTransactionResult(
+                    gateway_refund_id="pm_ref_99999",
+                    is_success=True,
+                    amount_cents=int(paid_order.total_egp * 100),
+                    raw_status="200",
+                ),
+            ),
+            patch("orders.application.refund_service.send_order_refund_email.delay"),
+        ):
+            response = staff_client.post(
+                refund_url,
+                {"reason": reason},
+                HTTP_X_REAL_IP="127.0.0.1",
+                REMOTE_ADDR="127.0.0.1",
+            )
         # Should redirect to order change view
         assert response.status_code == 302
 
@@ -154,6 +181,8 @@ class TestAdministrativeRefundGovernance:
         # Verify OrderRefundRecord
         assert hasattr(paid_order, "refund_record")
         refund = paid_order.refund_record
+        assert refund.status == "Confirmed"
+        assert refund.gateway_refund_id == "pm_ref_99999"
         assert refund.amount_egp == paid_order.total_egp
         assert refund.reason == reason
         assert refund.refunded_by == staff_client.user
@@ -165,6 +194,7 @@ class TestAdministrativeRefundGovernance:
         assert audit is not None
         assert audit.user_email == staff_client.user.email
         assert str(paid_order.total_egp) in str(audit.change_message["amount_egp"])
+        assert audit.change_message["gateway_refund_id"] == "pm_ref_99999"
 
     def test_refund_fails_if_reason_too_short(self, paid_order, staff_client):
         """Refund submission with reason under 5 characters returns 400 Bad Request."""
@@ -202,3 +232,121 @@ class TestAdministrativeRefundGovernance:
         assert response.status_code in [302, 403]
         paid_order.refresh_from_db()
         assert paid_order.status == "Paid"
+
+
+@pytest.mark.django_db
+def test_refund_timeout_marks_failed_and_inquiry_before_retry_prevents_double_refund(
+    paid_order, staff_client
+):
+    from unittest.mock import MagicMock
+
+    from orders.domain.payment_gateway import RefundTransactionResult, TransactionInquiryResult
+    from orders.models import OrderRefundRecord, PaymentTransaction
+
+    PaymentTransaction.objects.create(
+        order=paid_order,
+        gateway_transaction_id="pm_tx_retry_01",
+        amount_egp=paid_order.total_egp,
+        amount_cents=int(paid_order.total_egp * 100),
+        currency="EGP",
+        payment_method="CARD",
+        masked_pan="**** 1111",
+        status="SUCCESS",
+    )
+
+    gw = MagicMock()
+    gw.refund_transaction.return_value = RefundTransactionResult(
+        gateway_refund_id="",
+        is_success=False,
+        amount_cents=int(paid_order.total_egp * 100),
+        raw_status="NETWORK_ERROR",
+        error_message="Timeout",
+    )
+
+    with pytest.raises(ValidationError):
+        OrderRefundService.process_full_refund(
+            order=paid_order,
+            staff_user=staff_client.user,
+            reason="Initial attempt timed out",
+            gateway=gw,
+        )
+
+    paid_order.refresh_from_db()
+    assert paid_order.status == "Paid"
+    rec = OrderRefundRecord.objects.get(order=paid_order)
+    assert rec.status == OrderRefundRecord.Status.FAILED
+
+    # Retry with unknown inquiry -> must NOT POST a second refund
+    gw.refund_transaction.reset_mock()
+    gw.inquire_transaction.return_value = TransactionInquiryResult(
+        known=False, already_refunded=False, error_message="Gateway unreachable"
+    )
+    with pytest.raises(ValidationError):
+        OrderRefundService.process_full_refund(
+            order=paid_order,
+            staff_user=staff_client.user,
+            reason="Retry while gateway unknown",
+            gateway=gw,
+        )
+    gw.refund_transaction.assert_not_called()
+
+    # Retry where inquiry confirms already refunded -> Confirmed without second POST
+    gw.inquire_transaction.return_value = TransactionInquiryResult(
+        known=True, already_refunded=True, gateway_refund_id="pm_ref_recovered_77"
+    )
+    confirmed = OrderRefundService.process_full_refund(
+        order=paid_order,
+        staff_user=staff_client.user,
+        reason="Retry after gateway recovered",
+        gateway=gw,
+    )
+    gw.refund_transaction.assert_not_called()
+    paid_order.refresh_from_db()
+    assert paid_order.status == "Refunded"
+    assert confirmed.status == OrderRefundRecord.Status.CONFIRMED
+    assert confirmed.gateway_refund_id == "pm_ref_recovered_77"
+
+
+@pytest.mark.django_db
+def test_stale_pending_refund_expires_lazily_and_rejects_active_pending(paid_order, staff_client):
+    from datetime import timedelta
+    from unittest.mock import MagicMock
+
+    from django.utils import timezone
+
+    from orders.models import OrderRefundRecord
+
+    rec = OrderRefundRecord.objects.create(
+        order=paid_order,
+        amount_egp=paid_order.total_egp,
+        reason="In-flight refund attempt",
+        settlement_type="paymob",
+        status=OrderRefundRecord.Status.PENDING,
+        pending_since=timezone.now(),
+        refunded_by=staff_client.user,
+    )
+    gw = MagicMock()
+
+    # Active Pending (< 2 min) is rejected without calling Paymob
+    with pytest.raises(ValidationError, match="already in progress"):
+        OrderRefundService.process_full_refund(
+            order=paid_order,
+            staff_user=staff_client.user,
+            reason="Concurrent duplicate attempt",
+            gateway=gw,
+        )
+    gw.refund_transaction.assert_not_called()
+
+    # Stale Pending (> 2 min) flips to Failed with no Paymob call
+    rec.pending_since = timezone.now() - timedelta(minutes=3)
+    rec.save(update_fields=["pending_since"])
+    with pytest.raises(ValidationError, match="expired"):
+        OrderRefundService.process_full_refund(
+            order=paid_order,
+            staff_user=staff_client.user,
+            reason="Retry after 3 minutes",
+            gateway=gw,
+        )
+    rec.refresh_from_db()
+    assert rec.status == OrderRefundRecord.Status.FAILED
+    gw.refund_transaction.assert_not_called()

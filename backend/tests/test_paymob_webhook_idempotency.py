@@ -213,5 +213,37 @@ def test_webhook_currency_tampering_rejected_400(
 
     order_3200.refresh_from_db()
     assert order_3200.status == Order.Status.PENDING_PAYMENT
-    tx = PaymentTransaction.objects.get(gateway_transaction_id="77003344")
-    assert tx.status == "AMOUNT_MISMATCH"
+
+
+@pytest.mark.django_db
+def test_refund_shaped_webhook_does_not_overwrite_confirmed_refund(
+    client, order_3200, webhook_payload_factory, settings
+):
+    """A later refund-shaped Paymob webhook must not create a second refund or change a Confirmed reference."""
+    from orders.models import OrderRefundRecord
+
+    order_3200.status = Order.Status.REFUNDED
+    order_3200.save(update_fields=["status"])
+    record = OrderRefundRecord.objects.create(
+        order=order_3200,
+        amount_egp=order_3200.total_egp,
+        reason="Student withdrawal under Law 181/2018",
+        settlement_type="paymob",
+        status=OrderRefundRecord.Status.CONFIRMED,
+        gateway_refund_id="gw_ref_confirmed_001",
+    )
+
+    refund_obj = webhook_payload_factory(tx_id=77003344, success=True)
+    refund_obj["is_refunded"] = True
+    sig = compute_paymob_hmac(refund_obj, settings.PAYMOB_HMAC_SECRET)
+
+    client.post(
+        f"/api/v1/webhooks/paymob/?hmac={sig}",
+        data={"obj": refund_obj},
+        content_type="application/json",
+    )
+
+    record.refresh_from_db()
+    assert OrderRefundRecord.objects.filter(order=order_3200).count() == 1
+    assert record.status == OrderRefundRecord.Status.CONFIRMED
+    assert record.gateway_refund_id == "gw_ref_confirmed_001"

@@ -169,8 +169,8 @@ class TestStaffTOTPAdminFlow:
             HTTP_X_REAL_IP="127.0.0.1",
             REMOTE_ADDR="127.0.0.1",
         )
-        assert response.status_code == 302
-        assert response.url == self.admin_prefix
+        assert response.status_code == 200
+        assert b"recovery-codes-list" in response.content
 
         staff_user.refresh_from_db()
         assert staff_user.is_totp_enabled is True
@@ -259,3 +259,72 @@ class TestResetTOTPDeviceCommand:
 
         with pytest.raises(CommandError):
             call_command("reset_totp_device", non_staff_user.email)
+
+
+@pytest.mark.django_db
+def test_staff_totp_recovery_code_lifecycle_and_separate_login_field(client, staff_user):
+    from django.conf import settings as dj_settings
+    from django_otp.oath import totp
+
+    from authentication.models import StaffTOTPRecoveryCode
+
+    service = TOTPService()
+    device, _ = service.get_or_create_unconfirmed_device(staff_user)
+    valid_token = str(totp(device.bin_key)).zfill(6)
+    assert service.verify_and_confirm_device(staff_user, valid_token) is True
+
+    codes = service.last_generated_recovery_codes
+    assert len(codes) == 8
+    assert StaffTOTPRecoveryCode.objects.filter(user=staff_user, is_used=False).count() == 8
+    # Plaintext code must never be stored in DB
+    stored_hashes = list(
+        StaffTOTPRecoveryCode.objects.filter(user=staff_user).values_list("code_hash", flat=True)
+    )
+    assert all(codes[0] not in h for h in stored_hashes)
+
+    login_url = f"/{dj_settings.ADMIN_URL_PATH.strip('/')}/login/"
+
+    # Submitting XXXX-XXXX in otp_token field must be rejected
+    bad_field_res = client.post(
+        login_url,
+        {
+            "username": staff_user.email,
+            "password": "SecurePassword123!",
+            "otp_token": codes[0],
+        },
+        HTTP_X_REAL_IP="127.0.0.1",
+        REMOTE_ADDR="127.0.0.1",
+    )
+    assert bad_field_res.status_code == 200
+    assert StaffTOTPRecoveryCode.objects.filter(user=staff_user, is_used=False).count() == 8
+
+    # Submitting valid code in separate backup_code field succeeds and consumes it
+    ok_res = client.post(
+        login_url,
+        {
+            "username": staff_user.email,
+            "password": "SecurePassword123!",
+            "backup_code": codes[0].lower(),
+        },
+        HTTP_X_REAL_IP="127.0.0.1",
+        REMOTE_ADDR="127.0.0.1",
+    )
+    assert ok_res.status_code == 302
+    assert StaffTOTPRecoveryCode.objects.filter(user=staff_user, is_used=False).count() == 7
+
+    # Reusing the same consumed code must fail
+    reuse_res = client.post(
+        login_url,
+        {
+            "username": staff_user.email,
+            "password": "SecurePassword123!",
+            "backup_code": codes[0],
+        },
+        HTTP_X_REAL_IP="127.0.0.1",
+        REMOTE_ADDR="127.0.0.1",
+    )
+    assert reuse_res.status_code == 200
+
+    # Emergency reset deletes all recovery codes
+    assert service.reset_totp_for_user(staff_user.email) is True
+    assert StaffTOTPRecoveryCode.objects.filter(user=staff_user).count() == 0

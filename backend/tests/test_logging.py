@@ -35,6 +35,28 @@ def test_sanitize_dict_redacts_sensitive_keys():
     assert sanitized["file_bytes"] == "[BINARY_BYTES_LEN_16]"
 
 
+def test_sanitize_dict_redacts_totp_recovery_code_keys():
+    payload = {
+        "recovery_code": "ABCD-EFGH",
+        "recovery_codes": ["ABCD-EFGH", "JKLM-NPQR"],
+        "backup_code": "STUV-WXYZ",
+        "backup_codes": ["2345-6789"],
+        "totp_token": "123456",
+        "otp_token": "654321",
+        "safe_actor": "advisor@unigerman.edu",
+    }
+
+    sanitized = sanitize_dict(payload)
+
+    assert sanitized["recovery_code"] == "[REDACTED]"
+    assert sanitized["recovery_codes"] == "[REDACTED]"
+    assert sanitized["backup_code"] == "[REDACTED]"
+    assert sanitized["backup_codes"] == "[REDACTED]"
+    assert sanitized["totp_token"] == "[REDACTED]"
+    assert sanitized["otp_token"] == "[REDACTED]"
+    assert sanitized["safe_actor"] == "advisor@unigerman.edu"
+
+
 def test_json_formatter_outputs_valid_json():
     formatter = JSONFormatter()
     record = logging.LogRecord(

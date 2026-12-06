@@ -205,17 +205,31 @@ class OrderAdmin(admin.ModelAdmin):
 class OrderRefundRecordAdmin(admin.ModelAdmin):
     """Read-only refund ledger administration adhering to Law 181/2018."""
 
-    list_display = ("id", "order", "amount_egp", "settlement_type", "refunded_by", "created_at")
-    list_filter = ("created_at", "settlement_type")
-    search_fields = ("id", "order__id", "refunded_by__email", "reason")
+    list_display = (
+        "id",
+        "order",
+        "status",
+        "gateway_refund_id",
+        "amount_egp",
+        "settlement_type",
+        "refunded_by",
+        "created_at",
+    )
+    list_filter = ("status", "created_at", "settlement_type")
+    search_fields = ("id", "order__id", "gateway_refund_id", "refunded_by__email", "reason")
     ordering = ("-created_at",)
     readonly_fields = (
         "id",
         "order",
+        "status",
+        "gateway_refund_id",
+        "pending_since",
+        "failure_reason",
         "amount_egp",
         "settlement_type",
         "reason",
         "refunded_by",
+        "updated_at",
         "created_at",
     )
 

@@ -1,0 +1,11 @@
+UniGerman Order Cancelled
+
+Hello {{ order.customer_first_name|default:"Student" }},
+
+Your order {{ order.order_number }} has been cancelled by our staff team.
+
+Order Number: {{ order.order_number }}
+Reason: {{ reason }}
+
+Best regards,
+UniGerman Team

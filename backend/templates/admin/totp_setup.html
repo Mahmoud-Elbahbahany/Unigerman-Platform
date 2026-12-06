@@ -3,6 +3,25 @@
 
 {% block content %}
 <div style="max-width: 560px; margin: 40px auto; padding: 24px; background: #fff; border: 1px solid #ccc; border-radius: 8px;">
+    {% if recovery_codes %}
+    <h2>{% trans "Save Your Backup Recovery Codes" %}</h2>
+    <div style="padding: 12px; margin-bottom: 16px; background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: 4px;">
+        <strong>{% trans "Important:" %}</strong>
+        {% trans "These 8 single-use backup recovery codes will only be shown once. Store them in a secure password manager or offline safe. If you lose your authenticator device, you can use one of these codes to sign in." %}
+    </div>
+
+    <ul id="recovery-codes-list" style="list-style: none; padding: 16px; margin: 16px 0; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace; font-size: 16px; text-align: center;">
+        {% for code in recovery_codes %}
+        <li style="padding: 6px 10px; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; font-weight: bold;">{{ code }}</li>
+        {% endfor %}
+    </ul>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ admin_index_url }}" class="button default" style="display: block; text-align: center; padding: 10px; font-size: 16px;">
+            {% trans "I Have Saved These Codes — Continue to Admin" %}
+        </a>
+    </div>
+    {% else %}
     <h2>{% trans "Set Up Two-Factor Authentication" %}</h2>
     <p>{% trans "To protect student records and admissions dossiers, staff accounts require mandatory Two-Factor Authentication (2FA) via an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, or Authy)." %}</p>
 
@@ -36,5 +55,6 @@
             </button>
         </div>
     </form>
+    {% endif %}
 </div>
 {% endblock %}

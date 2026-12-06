@@ -1,0 +1,13 @@
+تأكيد استرداد الطلب - منصة UniGerman
+
+مرحباً {{ order.customer_first_name|default:"طالبنا العزيز" }}،
+
+تم استرداد قيمة طلبك رقم {{ order.order_number }} بالكامل.
+
+رقم الطلب: {{ order.order_number }}
+المبلغ المسترد: {{ refund_record.amount_egp }} جنيه مصري (EGP)
+السبب: {{ refund_record.reason }}
+مرجع الاسترداد لدى بوابة الدفع: {{ refund_record.gateway_refund_id }}
+
+مع تحيات،
+فريق UniGerman

@@ -235,3 +235,193 @@ def reconcile_pending_orders() -> dict[str, int]:
         "reconciled": reconciled_count,
         "candidatesChecked": len(candidates),
     }
+
+
+@shared_task(
+    bind=True,
+    max_retries=3,
+    default_retry_delay=60,
+    retry_backoff=True,
+    retry_backoff_max=600,
+    name="orders.send_order_refund_email",
+)
+def send_order_refund_email(self, order_number: str) -> bool:
+    """Deliver bilingual refund confirmation email over TLS after confirmed refund."""
+    from orders.infrastructure.models import OrderRefundRecord
+
+    try:
+        order = Order.objects.select_related("user").get(order_number=order_number)
+    except Order.DoesNotExist:
+        logger.error("Order %s not found for refund email dispatch.", order_number)
+        return False
+
+    refund_record = OrderRefundRecord.objects.filter(
+        order=order, status=OrderRefundRecord.Status.CONFIRMED
+    ).first()
+    if not refund_record:
+        logger.warning("Confirmed refund record not found for order %s.", order_number)
+        return False
+
+    locale = order.locale if order.locale in ("en", "ar") else "en"
+    context = {
+        "order": order,
+        "refund_record": refund_record,
+        "locale": locale,
+    }
+
+    if locale == "ar":
+        subject = f"تأكيد استرداد الطلب - منصة UniGerman - {order.order_number}"
+        html_template = "emails/refund_ar.html"
+        txt_template = "emails/refund_ar.txt"
+    else:
+        subject = f"UniGerman Refund Confirmation - {order.order_number}"
+        html_template = "emails/refund_en.html"
+        txt_template = "emails/refund_en.txt"
+
+    try:
+        html_content = render_to_string(html_template, context)
+        text_content = render_to_string(txt_template, context)
+
+        from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@unigerman.edu")
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=text_content,
+            from_email=from_email,
+            to=[order.customer_email],
+        )
+        msg.attach_alternative(html_content, "text/html")
+        msg.send(fail_silently=False)
+
+        logger.info(
+            "Order refund email dispatched to %s for order %s (locale=%s).",
+            order.customer_email,
+            order.order_number,
+            locale,
+        )
+        return True
+    except Exception as exc:
+        logger.warning(
+            "Failed sending refund email for order %s: %s. Scheduling retry...",
+            order_number,
+            exc,
+        )
+        raise self.retry(exc=exc) from exc
+
+
+@shared_task(
+    bind=True,
+    max_retries=3,
+    default_retry_delay=60,
+    retry_backoff=True,
+    retry_backoff_max=600,
+    name="orders.send_order_cancelled_email",
+)
+def send_order_cancelled_email(self, order_number: str, reason: str = "") -> bool:
+    """Deliver bilingual cancellation notification email after staff cancels an unpaid order."""
+    try:
+        order = Order.objects.select_related("user").get(order_number=order_number)
+    except Order.DoesNotExist:
+        logger.error("Order %s not found for cancellation email dispatch.", order_number)
+        return False
+
+    locale = order.locale if order.locale in ("en", "ar") else "en"
+    context = {
+        "order": order,
+        "reason": reason or "Cancelled by staff administration",
+        "locale": locale,
+    }
+
+    if locale == "ar":
+        subject = f"إشعار إلغاء الطلب - منصة UniGerman - {order.order_number}"
+        html_template = "emails/cancelled_ar.html"
+        txt_template = "emails/cancelled_ar.txt"
+    else:
+        subject = f"UniGerman Order Cancelled - {order.order_number}"
+        html_template = "emails/cancelled_en.html"
+        txt_template = "emails/cancelled_en.txt"
+
+    try:
+        html_content = render_to_string(html_template, context)
+        text_content = render_to_string(txt_template, context)
+
+        from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@unigerman.edu")
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=text_content,
+            from_email=from_email,
+            to=[order.customer_email],
+        )
+        msg.attach_alternative(html_content, "text/html")
+        msg.send(fail_silently=False)
+
+        logger.info(
+            "Order cancellation email dispatched to %s for order %s (locale=%s).",
+            order.customer_email,
+            order.order_number,
+            locale,
+        )
+        return True
+    except Exception as exc:
+        logger.warning(
+            "Failed sending cancellation email for order %s: %s. Scheduling retry...",
+            order_number,
+            exc,
+        )
+        raise self.retry(exc=exc) from exc
+
+
+@shared_task(name="orders.expire_stale_refund_attempts")
+def expire_stale_refund_attempts() -> int:
+    """Mark Pending refund attempts older than 2 minutes as Failed without calling Paymob."""
+    from django.db import transaction
+
+    from authentication.infrastructure.audit import log_admin_mutation
+    from orders.infrastructure.models import OrderRefundRecord
+
+    cutoff = timezone.now() - timedelta(minutes=2)
+    expired_count = 0
+
+    with transaction.atomic():
+        stale_records = (
+            OrderRefundRecord.objects.select_for_update(skip_locked=True, of=("self",))
+            .select_related("order", "refunded_by")
+            .filter(
+                status=OrderRefundRecord.Status.PENDING,
+                pending_since__lt=cutoff,
+            )
+        )
+        for record in stale_records:
+            if (
+                record.status != OrderRefundRecord.Status.PENDING
+                or not record.pending_since
+                or record.pending_since >= cutoff
+            ):
+                continue
+
+            record.status = OrderRefundRecord.Status.FAILED
+            record.failure_reason = (
+                "Refund attempt timed out after 2 minutes without gateway confirmation."
+            )
+            record.pending_since = None
+            record.save(update_fields=["status", "failure_reason", "pending_since", "updated_at"])
+
+            log_admin_mutation(
+                user=record.refunded_by,
+                ip_address="127.0.0.1",
+                action_flag="REFUND",
+                content_type="orders.Order",
+                object_id=str(record.order_id),
+                object_repr=f"Order {str(record.order_id)[:8]} - Refund Failed (Expired)",
+                change_message={
+                    "outcome": "failed",
+                    "status": OrderRefundRecord.Status.FAILED,
+                    "refund_record_id": str(record.id),
+                    "reason": record.reason,
+                    "failure_reason": record.failure_reason,
+                },
+            )
+            expired_count += 1
+
+    if expired_count:
+        logger.info("Expired %d stale Pending refund attempt(s).", expired_count)
+    return expired_count

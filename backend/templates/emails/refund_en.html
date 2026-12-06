@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><title>Refund Confirmation - {{ order.order_number }}</title></head>
+<body style="font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
+  <h2>UniGerman Refund Confirmation</h2>
+  <p>Hello {{ order.customer_first_name|default:"Student" }},</p>
+  <p>Your order <strong>{{ order.order_number }}</strong> has been refunded in full.</p>
+  <ul>
+    <li><strong>Order Number:</strong> {{ order.order_number }}</li>
+    <li><strong>Refund Amount:</strong> EGP {{ refund_record.amount_egp }}</li>
+    <li><strong>Reason:</strong> {{ refund_record.reason }}</li>
+    <li><strong>Gateway Refund Reference:</strong> {{ refund_record.gateway_refund_id }}</li>
+  </ul>
+  <p>Please allow standard banking processing time for the funds to appear on your card or wallet.</p>
+  <p>Best regards,<br>UniGerman Team</p>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if otp_error %}
+<p class="errornote">{{ otp_error }}</p>
+{% endif %}
+<div id="content-main">
+<form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+  <div class="form-row">
+    {{ form.username.errors }}
+    {{ form.username.label_tag }} {{ form.username }}
+  </div>
+  <div class="form-row">
+    {{ form.password.errors }}
+    {{ form.password.label_tag }} {{ form.password }}
+    <input type="hidden" name="next" value="{{ next }}">
+  </div>
+  <div class="form-row" id="otp-token-row">
+    <label for="id_otp_token">{% trans "6-Digit Authenticator Code:" %}</label>
+    <input type="text" name="otp_token" id="id_otp_token" maxlength="6" autocomplete="one-time-code" inputmode="numeric">
+  </div>
+  <div class="form-row" id="backup-code-row" style="display: none;">
+    <label for="id_backup_code">{% trans "Backup Recovery Code (XXXX-XXXX):" %}</label>
+    <input type="text" name="backup_code" id="id_backup_code" maxlength="9" autocomplete="off" placeholder="XXXX-XXXX">
+  </div>
+  <div class="form-row">
+    <button type="button" id="toggle-backup-code" style="background: none; border: none; color: #417690; text-decoration: underline; cursor: pointer; padding: 0;">
+      {% trans "Use a backup code" %}
+    </button>
+  </div>
+  <div class="submit-row">
+    <input type="submit" value="{% trans 'Log in' %}">
+  </div>
+</form>
+<script>
+(function () {
+  var btn = document.getElementById("toggle-backup-code");
+  var otpRow = document.getElementById("otp-token-row");
+  var backupRow = document.getElementById("backup-code-row");
+  var otpInput = document.getElementById("id_otp_token");
+  var backupInput = document.getElementById("id_backup_code");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    var showingBackup = backupRow.style.display !== "none";
+    if (showingBackup) {
+      backupRow.style.display = "none";
+      backupInput.value = "";
+      otpRow.style.display = "";
+      btn.textContent = "Use a backup code";
+    } else {
+      otpRow.style.display = "none";
+      otpInput.value = "";
+      backupRow.style.display = "";
+      btn.textContent = "Use authenticator app code";
+    }
+  });
+})();
+</script>
+</div>
+{% endblock %}

@@ -33,6 +33,8 @@ SENSITIVE_KEYS = {
     "cvv",
     "key",
     "api_key",
+    "recovery_code",
+    "backup_code",
 }
 
 
