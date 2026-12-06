@@ -45,7 +45,14 @@ def staff_totp_setup_view(request: HttpRequest, admin_site=None) -> HttpResponse
             otp_login(request, device)
             logger.info("Staff user %s successfully enrolled TOTP device %s", user.email, device.id)
             messages.success(request, "Two-factor authentication device verified and activated.")
-            return HttpResponseRedirect(reverse(f"{site_name}:index"))
+            each_ctx = admin_site.each_context(request) if admin_site else {}
+            context = {
+                **each_ctx,
+                "title": "Save Your Backup Recovery Codes",
+                "recovery_codes": totp_service.last_generated_recovery_codes,
+                "admin_index_url": reverse(f"{site_name}:index"),
+            }
+            return render(request, "admin/totp_setup.html", context)
         else:
             error_message = "Invalid 6-digit code. Please verify the code in your authenticator app and try again."
 

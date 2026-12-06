@@ -36,6 +36,27 @@ class PaymentTransactionResult:
     raw_payload: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class RefundTransactionResult:
+    """Value object returned after executing a full refund with the gateway."""
+
+    gateway_refund_id: str
+    is_success: bool
+    amount_cents: int
+    raw_status: str
+    error_message: str = ""
+
+
+@dataclass(frozen=True)
+class TransactionInquiryResult:
+    """Value object returned when inquiring whether a settled payment is already refunded."""
+
+    known: bool
+    already_refunded: bool
+    gateway_refund_id: str = ""
+    error_message: str = ""
+
+
 class PaymentGateway(ABC):
     """Abstract port for payment gateway adapters adhering to Principle IV & VII."""
 
@@ -52,4 +73,14 @@ class PaymentGateway(ABC):
     @abstractmethod
     def process_webhook_payload(self, payload: dict[str, Any]) -> PaymentTransactionResult:
         """Normalize external webhook payload into standardized domain result."""
+        pass
+
+    @abstractmethod
+    def refund_transaction(self, transaction_id: str, amount_cents: int) -> RefundTransactionResult:
+        """Execute a full refund. Confirmation is this call's own success response."""
+        pass
+
+    @abstractmethod
+    def inquire_transaction(self, transaction_id: str) -> TransactionInquiryResult:
+        """Report whether the settled payment is already refunded. Unknown must not be treated as not refunded."""
         pass

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>تأكيد الاسترداد - {{ order.order_number }}</title></head>
+<body dir="rtl" style="font-family: Arial, sans-serif; color: #222; line-height: 1.6; text-align: right;">
+  <h2>تأكيد استرداد الطلب - منصة UniGerman</h2>
+  <p>مرحباً {{ order.customer_first_name|default:"طالبنا العزيز" }}،</p>
+  <p>تم استرداد قيمة طلبك رقم <strong>{{ order.order_number }}</strong> بالكامل.</p>
+  <ul>
+    <li><strong>رقم الطلب:</strong> {{ order.order_number }}</li>
+    <li><strong>المبلغ المسترد:</strong> {{ refund_record.amount_egp }} جنيه مصري (EGP)</li>
+    <li><strong>السبب:</strong> {{ refund_record.reason }}</li>
+    <li><strong>مرجع الاسترداد لدى بوابة الدفع:</strong> {{ refund_record.gateway_refund_id }}</li>
+  </ul>
+  <p>يرجى ملاحظة أن ظهور المبلغ في بطاقتك أو محفظتك قد يستغرق وقت المعالجة البنكية المعتاد.</p>
+  <p>مع تحيات،<br>فريق UniGerman</p>
+</body>
+</html>

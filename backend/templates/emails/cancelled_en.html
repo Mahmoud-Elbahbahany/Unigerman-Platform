@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><title>Order Cancelled - {{ order.order_number }}</title></head>
+<body style="font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
+  <h2>UniGerman Order Cancelled</h2>
+  <p>Hello {{ order.customer_first_name|default:"Student" }},</p>
+  <p>Your order <strong>{{ order.order_number }}</strong> has been cancelled by our staff team.</p>
+  <ul>
+    <li><strong>Order Number:</strong> {{ order.order_number }}</li>
+    <li><strong>Reason:</strong> {{ reason }}</li>
+  </ul>
+  <p>If you have any questions, please contact our admissions team.</p>
+  <p>Best regards,<br>UniGerman Team</p>
+</body>
+</html>

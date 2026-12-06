@@ -1,0 +1,11 @@
+إشعار إلغاء الطلب - منصة UniGerman
+
+مرحباً {{ order.customer_first_name|default:"طالبنا العزيز" }}،
+
+نحيطكم علماً بأنه تم إلغاء طلبكم رقم {{ order.order_number }} من قبل فريق الإدارة.
+
+رقم الطلب: {{ order.order_number }}
+السبب: {{ reason }}
+
+مع تحيات،
+فريق UniGerman

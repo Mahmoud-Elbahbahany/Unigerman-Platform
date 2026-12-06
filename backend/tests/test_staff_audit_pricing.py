@@ -141,16 +141,36 @@ class TestImmutableAuditLogging:
 
     def test_mutation_creates_audit_entry_with_ip_and_timestamp(self, regular_staff_client, db):
         """Staff refund mutation records AuditLogEntry with Cairo timestamp and IP."""
+        from unittest.mock import MagicMock
+
+        from orders.domain.payment_gateway import RefundTransactionResult
+        from orders.infrastructure.models import PaymentTransaction
+
         student = User.objects.create_user(email="ahmed@student.eg", password="pwd", is_staff=False)
         order = Order.objects.create(
             user=student, status="Paid", total_egp=Decimal("2000.00"), terms_agreed=True
         )
+        PaymentTransaction.objects.create(
+            order=order,
+            gateway_transaction_id="tx_audit_123",
+            amount_cents=200000,
+            currency="EGP",
+            status=PaymentTransaction.Status.SUCCESS,
+        )
 
+        mock_gateway = MagicMock()
+        mock_gateway.refund_transaction.return_value = RefundTransactionResult(
+            gateway_refund_id="rf_audit_123",
+            is_success=True,
+            amount_cents=200000,
+            raw_status="refunded",
+        )
         OrderRefundService.process_full_refund(
             order=order,
             staff_user=regular_staff_client.user,
             reason="Service unavailable at requested date",
             ip_address="192.168.1.55",
+            gateway=mock_gateway,
         )
 
         audit = AuditLogEntry.objects.filter(object_id=str(order.id), action_flag="REFUND").first()

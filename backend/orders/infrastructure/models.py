@@ -250,6 +250,11 @@ class OrderRefundRecord(models.Model):
     - OrderRefundRecord.created_at: Execution timestamp in Africa/Cairo context.
     """
 
+    class Status(models.TextChoices):
+        PENDING = "Pending", "Pending"
+        CONFIRMED = "Confirmed", "Confirmed"
+        FAILED = "Failed", "Failed"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.OneToOneField(
         Order,
@@ -270,6 +275,30 @@ class OrderRefundRecord(models.Model):
         default="ledger",
         help_text="Forward-compatible settlement mechanism tag (ledger, paymob).",
     )
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+        help_text="Refund attempt lifecycle status (Pending, Confirmed, Failed).",
+    )
+    gateway_refund_id = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="Verified payment gateway refund reference identifier.",
+    )
+    pending_since = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Timestamp when the current Pending gateway attempt started.",
+    )
+    failure_reason = models.TextField(
+        blank=True,
+        default="",
+        help_text="Non-sensitive summary of the last gateway refund failure.",
+    )
     refunded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -277,6 +306,10 @@ class OrderRefundRecord(models.Model):
         blank=True,
         related_name="authorized_refunds",
         help_text="Staff administrator who authorized the refund.",
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        help_text="Last update timestamp for the refund attempt.",
     )
     created_at = models.DateTimeField(
         default=timezone.now,

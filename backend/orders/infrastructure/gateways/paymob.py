@@ -21,6 +21,8 @@ from orders.domain.payment_gateway import (
     PaymentGateway,
     PaymentIntentionResult,
     PaymentTransactionResult,
+    RefundTransactionResult,
+    TransactionInquiryResult,
 )
 
 logger = logging.getLogger("unigerman.orders.paymob")
@@ -277,3 +279,141 @@ class PaymobGateway(PaymentGateway):
         except Exception as e:
             logger.error("Paymob query_transaction error for %s: %s", intention_or_reference, e)
         return None
+
+    def refund_transaction(self, transaction_id: str, amount_cents: int) -> RefundTransactionResult:
+        """Execute a full refund via Paymob Refund API.
+
+        POST {base_url}/api/acceptance/void_refund/refund with Token auth and (3, 10)s timeout.
+        """
+        url = f"{self.base_url}/api/acceptance/void_refund/refund"
+        headers = {
+            "Authorization": f"Token {self.secret_key}",
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "transaction_id": transaction_id,
+            "amount_cents": int(amount_cents),
+        }
+
+        try:
+            session = getattr(self, "_session", None)
+            if session is None:
+                session = requests.Session()
+                self._session = session
+            response = session.post(url, json=payload, headers=headers, timeout=(3, 10))
+            if response.status_code in (200, 201):
+                data = response.json() if response.content else {}
+                if isinstance(data, dict):
+                    refund_id = str(data.get("id") or "").strip()
+                    succeeded = bool(data.get("success") or data.get("is_refunded"))
+                    if refund_id and succeeded:
+                        return RefundTransactionResult(
+                            gateway_refund_id=refund_id,
+                            is_success=True,
+                            amount_cents=int(amount_cents),
+                            raw_status=str(response.status_code),
+                        )
+                return RefundTransactionResult(
+                    gateway_refund_id="",
+                    is_success=False,
+                    amount_cents=int(amount_cents),
+                    raw_status=str(response.status_code),
+                    error_message="Paymob refund response did not confirm refund success.",
+                )
+
+            logger.warning(
+                "Paymob refund API returned status %s for tx %s",
+                response.status_code,
+                transaction_id,
+            )
+            return RefundTransactionResult(
+                gateway_refund_id="",
+                is_success=False,
+                amount_cents=int(amount_cents),
+                raw_status=str(response.status_code),
+                error_message=f"Paymob refund failed with HTTP {response.status_code}.",
+            )
+        except Exception as exc:
+            logger.error("Paymob refund_transaction error for tx %s: %s", transaction_id, exc)
+            return RefundTransactionResult(
+                gateway_refund_id="",
+                is_success=False,
+                amount_cents=int(amount_cents),
+                raw_status="NETWORK_ERROR",
+                error_message="Payment gateway network error or timeout during refund.",
+            )
+
+    def inquire_transaction(self, transaction_id: str) -> TransactionInquiryResult:
+        """Inquire whether a settled Paymob transaction is already refunded.
+
+        GET {base_url}/api/acceptance/transactions/{transaction_id} with Token auth.
+        """
+        url = f"{self.base_url}/api/acceptance/transactions/{transaction_id}"
+        headers = {
+            "Authorization": f"Token {self.secret_key}",
+        }
+
+        try:
+            session = getattr(self, "_session", None)
+            if session is None:
+                session = requests.Session()
+                self._session = session
+            response = session.get(url, headers=headers, timeout=(3, 10))
+            if response.status_code != 200:
+                return TransactionInquiryResult(
+                    known=False,
+                    already_refunded=False,
+                    error_message=f"Paymob inquiry returned HTTP {response.status_code}.",
+                )
+
+            data = response.json() if response.content else None
+            if not isinstance(data, dict):
+                return TransactionInquiryResult(
+                    known=False,
+                    already_refunded=False,
+                    error_message="Malformed Paymob inquiry response.",
+                )
+
+            is_refunded_flag = data.get("is_refunded")
+            raw_amount = data.get("amount_cents")
+            raw_refunded = data.get("refunded_amount_cents")
+
+            amount_cents = int(raw_amount) if isinstance(raw_amount, (int, float)) else 0
+            refunded_amount_cents = (
+                int(raw_refunded) if isinstance(raw_refunded, (int, float)) else 0
+            )
+
+            # Guard against malformed 0 == 0 false-positive already_refunded
+            if is_refunded_flag is True or (
+                amount_cents > 0 and refunded_amount_cents >= amount_cents
+            ):
+                nested_refund_id = str(
+                    data.get("refund_id")
+                    or (data.get("refund") or {}).get("id", "")
+                    or data.get("id")
+                    or transaction_id
+                ).strip()
+                return TransactionInquiryResult(
+                    known=True,
+                    already_refunded=True,
+                    gateway_refund_id=nested_refund_id or str(transaction_id),
+                )
+
+            if is_refunded_flag is False and amount_cents > 0:
+                return TransactionInquiryResult(
+                    known=True,
+                    already_refunded=False,
+                )
+
+            return TransactionInquiryResult(
+                known=False,
+                already_refunded=False,
+                error_message="Paymob inquiry response lacked explicit refund status.",
+            )
+        except Exception as exc:
+            logger.error("Paymob inquire_transaction error for tx %s: %s", transaction_id, exc)
+            return TransactionInquiryResult(
+                known=False,
+                already_refunded=False,
+                error_message="Payment gateway network error or timeout during inquiry.",
+            )

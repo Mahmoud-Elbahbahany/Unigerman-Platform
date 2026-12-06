@@ -272,3 +272,49 @@ class AuditLogEntry(models.Model):
 
     def __str__(self):
         return f"[{self.action_time:%Y-%m-%d %H:%M:%S}] {self.user_email} {self.action_flag} {self.content_type}:{self.object_id}"
+
+
+class StaffTOTPRecoveryCode(models.Model):
+    """Single-use Argon2-hashed backup recovery code for Staff/Superuser 2FA.
+
+    Citing specs/014-paymob-refunds-totp-recovery/data-model.md §2.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="totp_recovery_codes",
+        db_index=True,
+        help_text="Staff or superuser account owning this backup recovery code.",
+    )
+    code_hash = models.CharField(
+        max_length=255,
+        help_text="Irreversible Argon2 hash of the normalized backup recovery code.",
+    )
+    is_used = models.BooleanField(
+        default=False,
+        help_text="True once this single-use recovery code has been consumed.",
+    )
+    used_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Timestamp when this recovery code was consumed.",
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        help_text="Creation timestamp for this recovery code.",
+    )
+
+    class Meta:
+        db_table = "authentication_staff_totp_recovery_code"
+        ordering = ["created_at"]
+        verbose_name = "Staff TOTP Recovery Code"
+        verbose_name_plural = "Staff TOTP Recovery Codes"
+        indexes = [
+            models.Index(fields=["user", "is_used"], name="idx_totp_recovery_user_used"),
+        ]
+
+    def __str__(self):
+        state = "used" if self.is_used else "unused"
+        return f"RecoveryCode({self.user_id}, {state})"

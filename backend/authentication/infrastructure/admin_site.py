@@ -11,6 +11,7 @@ Enforces:
 import json
 import logging
 
+from django.contrib import messages
 from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
@@ -245,6 +246,7 @@ class StaffOTPAdminSite(OTPAdminSite):
             email = request.POST.get("username", "").strip().lower()
             password = request.POST.get("password", "")
             otp_token = request.POST.get("otp_token", "").strip()
+            backup_code = request.POST.get("backup_code", "").strip()
 
             # Check rate limiter by account if email provided
             if email:
@@ -280,15 +282,35 @@ class StaffOTPAdminSite(OTPAdminSite):
                     )
                     return HttpResponseRedirect(reverse(f"{self.name}:totp_setup"))
 
-                # User has confirmed device -> verify submitted OTP token
+                # User has confirmed device -> verify either separate backup_code or 6-digit otp_token
                 device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
-                if device and otp_token and device.verify_token(otp_token):
+                verified_via_backup = False
+                remaining_codes = 0
+                is_verified = False
+
+                if backup_code:
+                    is_verified, remaining_codes = self.totp_service.consume_recovery_code(
+                        user, backup_code
+                    )
+                    verified_via_backup = is_verified
+                elif device and otp_token and len(otp_token) == 6 and otp_token.isdigit():
+                    is_verified = bool(device.verify_token(otp_token))
+
+                if device and is_verified:
                     # Verified successfully -> establish session and clear failure counters
                     auth_login(request, user)
                     otp_login(request, device)
                     self.rate_limiter.reset(user_id=email, ip_address=client_ip)
+                    if verified_via_backup:
+                        messages.warning(
+                            request,
+                            f"You signed in using a backup recovery code. "
+                            f"You have {remaining_codes} unused recovery code(s) remaining.",
+                        )
                     self._log_security_event(
-                        "staff_totp_authenticated_successfully",
+                        "staff_backup_code_authenticated_successfully"
+                        if verified_via_backup
+                        else "staff_totp_authenticated_successfully",
                         "info",
                         account=email,
                         client_ip=client_ip,

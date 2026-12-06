@@ -1,0 +1,13 @@
+UniGerman Refund Confirmation
+
+Hello {{ order.customer_first_name|default:"Student" }},
+
+Your order {{ order.order_number }} has been refunded in full.
+
+Order Number: {{ order.order_number }}
+Refund Amount: EGP {{ refund_record.amount_egp }}
+Reason: {{ refund_record.reason }}
+Gateway Refund Reference: {{ refund_record.gateway_refund_id }}
+
+Best regards,
+UniGerman Team

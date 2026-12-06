@@ -233,3 +233,61 @@ def test_process_webhook_payload(gateway):
     assert result.currency == "EGP"
     assert result.payment_method == "CARD"
     assert result.masked_pan == "**** 3456"
+
+
+def test_refund_transaction_success(gateway):
+    from unittest.mock import MagicMock, patch
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.content = b'{"id": 778899, "success": true}'
+    mock_resp.json.return_value = {"id": 778899, "success": True}
+
+    with patch("requests.Session.post", return_value=mock_resp) as mock_post:
+        res = gateway.refund_transaction("554433", 150000)
+
+    assert res.is_success is True
+    assert res.gateway_refund_id == "778899"
+    assert res.amount_cents == 150000
+    mock_post.assert_called_once()
+
+
+def test_refund_transaction_network_error_returns_failure(gateway):
+    from unittest.mock import patch
+
+    import requests
+
+    with patch("requests.Session.post", side_effect=requests.Timeout("timed out")):
+        res = gateway.refund_transaction("554433", 150000)
+
+    assert res.is_success is False
+    assert res.gateway_refund_id == ""
+    assert res.raw_status == "NETWORK_ERROR"
+
+
+def test_inquire_transaction_already_refunded_and_zero_guard(gateway):
+    from unittest.mock import MagicMock, patch
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.content = b'{"id": 554433, "is_refunded": true, "amount_cents": 150000, "refunded_amount_cents": 150000}'
+    mock_resp.json.return_value = {
+        "id": 554433,
+        "is_refunded": True,
+        "amount_cents": 150000,
+        "refunded_amount_cents": 150000,
+    }
+    with patch("requests.Session.get", return_value=mock_resp):
+        res = gateway.inquire_transaction("554433")
+    assert res.known is True
+    assert res.already_refunded is True
+    assert res.gateway_refund_id == "554433"
+
+    malformed_resp = MagicMock()
+    malformed_resp.status_code = 200
+    malformed_resp.content = b'{"id": 554433, "amount_cents": 0, "refunded_amount_cents": 0}'
+    malformed_resp.json.return_value = {"id": 554433, "amount_cents": 0, "refunded_amount_cents": 0}
+    with patch("requests.Session.get", return_value=malformed_resp):
+        res2 = gateway.inquire_transaction("554433")
+    assert res2.known is False
+    assert res2.already_refunded is False

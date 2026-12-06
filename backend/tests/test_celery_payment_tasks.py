@@ -167,3 +167,59 @@ def test_send_payment_receipt_email_retries_on_smtp_failure(mock_send, paid_orde
     with pytest.raises(Exception, match="SMTP Connection Refused"):
         # In eager mode or direct call, retry will raise Retry exception
         send_payment_receipt_email(paid_order_en.order_number)
+
+
+@pytest.mark.django_db
+def test_send_order_refund_email_en_and_ar(mailoutbox, paid_order_ar):
+    from orders.infrastructure.tasks import send_order_refund_email
+    from orders.models import OrderRefundRecord
+
+    OrderRefundRecord.objects.create(
+        order=paid_order_ar,
+        amount_egp=paid_order_ar.total_egp,
+        reason="Law 181/2018 withdrawal",
+        settlement_type="paymob",
+        status=OrderRefundRecord.Status.CONFIRMED,
+        gateway_refund_id="pm_ref_email_123",
+    )
+
+    assert send_order_refund_email(paid_order_ar.order_number) is True
+    assert len(mailoutbox) == 1
+    assert "pm_ref_email_123" in mailoutbox[0].body
+    assert paid_order_ar.order_number in mailoutbox[0].subject
+
+    paid_order_ar.locale = "en"
+    paid_order_ar.save(update_fields=["locale"])
+    assert send_order_refund_email(paid_order_ar.order_number) is True
+    assert len(mailoutbox) == 2
+    assert "UniGerman Refund Confirmation" in mailoutbox[1].subject
+
+
+@pytest.mark.django_db
+def test_send_order_cancelled_email_and_expire_stale_beat_task(mailoutbox, paid_order_ar):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from orders.infrastructure.tasks import (
+        expire_stale_refund_attempts,
+        send_order_cancelled_email,
+    )
+    from orders.models import OrderRefundRecord
+
+    assert send_order_cancelled_email(paid_order_ar.order_number, "Duplicate unpaid order") is True
+    assert len(mailoutbox) == 1
+    assert "Duplicate unpaid order" in mailoutbox[0].body
+
+    rec = OrderRefundRecord.objects.create(
+        order=paid_order_ar,
+        amount_egp=paid_order_ar.total_egp,
+        reason="Stale beat test",
+        settlement_type="paymob",
+        status=OrderRefundRecord.Status.PENDING,
+        pending_since=timezone.now() - timedelta(minutes=3),
+    )
+    expired = expire_stale_refund_attempts()
+    assert expired >= 1
+    rec.refresh_from_db()
+    assert rec.status == OrderRefundRecord.Status.FAILED

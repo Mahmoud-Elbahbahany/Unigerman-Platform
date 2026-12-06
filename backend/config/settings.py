@@ -328,4 +328,8 @@ CELERY_BEAT_SCHEDULE = {
         "task": "authentication.infrastructure.tasks.cleanup_expired_sessions_task",
         "schedule": 86400.0,  # Daily (24 hours)
     },
+    "expire-stale-refund-attempts-every-minute": {
+        "task": "orders.expire_stale_refund_attempts",
+        "schedule": 60.0,  # Every 1 minute
+    },
 }

@@ -16,6 +16,8 @@ from orders.domain.payment_gateway import (
     PaymentGateway,
     PaymentIntentionResult,
     PaymentTransactionResult,
+    RefundTransactionResult,
+    TransactionInquiryResult,
 )
 from orders.infrastructure.gateways.factory import PaymentGatewayFactory
 from orders.infrastructure.gateways.paymob import PaymobGateway
@@ -54,6 +56,20 @@ class MockAlternativeGateway(PaymentGateway):
     def query_transaction(self, transaction_id: str) -> dict[str, Any] | None:
         return {"id": transaction_id, "success": True}
 
+    def refund_transaction(self, transaction_id: str, amount_cents: int) -> RefundTransactionResult:
+        return RefundTransactionResult(
+            gateway_refund_id=f"mock_refund_{transaction_id}",
+            is_success=True,
+            amount_cents=amount_cents,
+            raw_status="200",
+        )
+
+    def inquire_transaction(self, transaction_id: str) -> TransactionInquiryResult:
+        return TransactionInquiryResult(
+            known=True,
+            already_refunded=False,
+        )
+
 
 def test_default_factory_returns_paymob():
     """Verify PaymentGatewayFactory defaults to PaymobGateway."""
@@ -78,6 +94,14 @@ def test_register_and_resolve_alternative_gateway():
     assert result.checkout_url == "https://mockpsp.example.com/checkout/999"
     assert gateway.verify_webhook({}, "valid_mock_signature") is True
     assert gateway.verify_webhook({}, "invalid_sig") is False
+
+    refund_res = gateway.refund_transaction("tx_1", 150000)
+    assert refund_res.is_success is True
+    assert refund_res.gateway_refund_id == "mock_refund_tx_1"
+
+    inquiry_res = gateway.inquire_transaction("tx_1")
+    assert inquiry_res.known is True
+    assert inquiry_res.already_refunded is False
 
 
 def test_unsupported_gateway_raises_value_error():
